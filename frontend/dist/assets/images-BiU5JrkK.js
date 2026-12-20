@@ -1,0 +1,1 @@
+function e(e,t){return e&&(e.indexOf(`res.cloudinary.com`)!==-1&&e.indexOf(`/upload/`)!==-1&&t?e.replace(`/upload/`,`/upload/f_auto,q_auto,w_`+t+`/`):e)}export{e as t};

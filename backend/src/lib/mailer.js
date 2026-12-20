@@ -1,0 +1,435 @@
+import crypto from 'crypto';
+import { Resend } from 'resend';
+import EmailDelivery from '../models/EmailDelivery.js';
+import Message from '../models/Message.js';
+import { createNotification } from './notifications.js';
+import { emitToAdmins } from './realtime.js';
+import logger from './logger.js';
+
+const BACKOFF_MINUTES = [1, 5, 15, 60, 240];
+const SEND_TIMEOUT_MS = 10000;
+
+let resendClient = null;
+let resendClientKey = null;
+
+function getResend() {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return null;
+  if (!resendClient || resendClientKey !== key) {
+    resendClient = new Resend(key);
+    resendClientKey = key;
+  }
+  return resendClient;
+}
+
+export function emailConfigError() {
+  if (!process.env.RESEND_API_KEY) return 'RESEND_API_KEY is not configured.';
+  if (!process.env.EMAIL_FROM) return 'EMAIL_FROM is not configured.';
+  if (!process.env.ADMIN_NOTIFICATION_EMAIL) return 'ADMIN_NOTIFICATION_EMAIL is not configured.';
+  return '';
+}
+
+export function replyConfigError() {
+  if (!process.env.RESEND_API_KEY) return 'RESEND_API_KEY is not configured.';
+  if (!process.env.EMAIL_FROM) return 'EMAIL_FROM is not configured.';
+  return '';
+}
+
+export function emailConfigured() {
+  return !emailConfigError();
+}
+
+function appUrl() {
+  return (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim()
+    .replace(/\/$/, '');
+}
+
+function escapeHtml(value) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function layout(title, content) {
+  return [
+    '<!doctype html><html><body style="margin:0;padding:24px;background:#F7FCFB;font-family:Inter,Segoe UI,Arial,sans-serif;color:#243247;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">',
+    '<tr><td style="background:#0D9488;padding:18px 24px;color:#FFFFFF;font-size:15px;font-weight:600;letter-spacing:0.02em;">Portfolio notifications</td></tr>',
+    '<tr><td style="padding:24px;">',
+    '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#115E59;">' + escapeHtml(title) + '</h1>',
+    content,
+    '</td></tr>',
+    '<tr><td style="padding:14px 24px;background:#EEF8F6;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;">Sent automatically by your portfolio contact system.</td></tr>',
+    '</table></body></html>',
+  ].join('');
+}
+
+function paragraph(text) {
+  return '<p style="margin:0 0 12px;font-size:14px;line-height:1.65;color:#243247;">' + escapeHtml(text).replace(/\n/g, '<br />') + '</p>';
+}
+
+function detailRow(label, value) {
+  return (
+    '<tr><td style="padding:6px 0;font-size:12px;color:#64748B;width:120px;vertical-align:top;">' +
+    escapeHtml(label) +
+    '</td><td style="padding:6px 0;font-size:14px;color:#243247;">' +
+    escapeHtml(value) +
+    '</td></tr>'
+  );
+}
+
+export function buildAdminNotification(message) {
+  const subject = 'New portfolio message from ' + message.name + (message.subject ? ': ' + message.subject : '');
+  const preview = message.message.length > 400 ? message.message.slice(0, 400) + '...' : message.message;
+  const inboxUrl = appUrl() + '/admin/dashboard/inbox';
+  const html = layout(
+    'New contact message',
+    [
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin-bottom:16px;">',
+      detailRow('From', message.name),
+      detailRow('Email', message.email),
+      detailRow('Subject', message.subject || '(no subject)'),
+      detailRow('Received', new Date(message.createdAt || Date.now()).toUTCString()),
+      '</table>',
+      '<div style="padding:14px 16px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;margin:0 0 20px;">',
+      paragraph(preview),
+      '</div>',
+      '<a href="' + escapeHtml(inboxUrl) + '" style="display:inline-block;background:#0D9488;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">Open the inbox</a>',
+      '<p style="margin:18px 0 0;font-size:12px;color:#64748B;">Reply to this email to answer ' + escapeHtml(message.name) + ' directly.</p>',
+    ].join('')
+  );
+  const text = [
+    'New portfolio message',
+    'From: ' + message.name + ' <' + message.email + '>',
+    'Subject: ' + (message.subject || '(no subject)'),
+    'Received: ' + new Date(message.createdAt || Date.now()).toUTCString(),
+    '',
+    message.message,
+    '',
+    'Open the inbox: ' + inboxUrl,
+  ].join('\n');
+  return { subject, html, text };
+}
+
+export function buildVisitorAcknowledgement(message) {
+  const subject = 'Thanks for getting in touch';
+  const html = layout(
+    'Message received',
+    [
+      paragraph('Hi ' + message.name + ','),
+      paragraph('Thanks for reaching out. Your message has been received and I will reply to this email address (' + message.email + ').'),
+      '<div style="padding:14px 16px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;margin:0 0 12px;">' +
+        '<p style="margin:0 0 6px;font-size:12px;color:#64748B;">Your message' +
+        (message.subject ? ' &middot; ' + escapeHtml(message.subject) : '') +
+        '</p>' +
+        '<p style="margin:0;font-size:14px;line-height:1.6;color:#243247;white-space:pre-wrap;">' +
+        escapeHtml(message.message) +
+        '</p></div>',
+      '<p style="margin:0;font-size:12px;color:#64748B;">This is an automatic acknowledgement. You do not need to reply to it.</p>',
+    ].join('')
+  );
+  const text = [
+    'Hi ' + message.name + ',',
+    '',
+    'Thanks for reaching out. Your message has been received and I will reply to this email address (' + message.email + ').',
+    '',
+    message.subject ? 'Subject: ' + message.subject : '',
+    message.message,
+    '',
+    'This is an automatic acknowledgement.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return { subject, html, text };
+}
+
+export function buildReply(message, body) {
+  const subject = message.subject ? 'Re: ' + message.subject : 'Re: your message';
+  const html = layout(
+    'Reply from ' + (process.env.ADMIN_NOTIFICATION_EMAIL || 'the site owner'),
+    [
+      paragraph('Hi ' + message.name + ','),
+      '<div style="font-size:14px;line-height:1.7;color:#243247;white-space:pre-wrap;margin-bottom:18px;">' + escapeHtml(body) + '</div>',
+      '<div style="padding:12px 14px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;color:#64748B;font-size:13px;line-height:1.6;">' +
+        '<strong style="color:#243247;">Your original message:</strong><br />' +
+        escapeHtml(message.message) +
+        '</div>',
+    ].join('')
+  );
+  const text = ['Hi ' + message.name + ',', '', body, '', '--- Your original message ---', message.message].join('\n');
+  return { subject, html, text };
+}
+
+export async function createDelivery(input) {
+  try {
+    return await EmailDelivery.create(input);
+  } catch (err) {
+    if (err && err.code === 11000) return EmailDelivery.findOne({ idempotencyKey: input.idempotencyKey });
+    throw err;
+  }
+}
+
+function backoffMs(attempts) {
+  const index = Math.min(Math.max(attempts - 1, 0), BACKOFF_MINUTES.length - 1);
+  return BACKOFF_MINUTES[index] * 60 * 1000;
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise(function (_, reject) {
+    timer = setTimeout(function () {
+      reject(new Error('The email provider did not respond in time.'));
+    }, ms);
+  });
+  return Promise.race([promise, timeout]).finally(function () {
+    clearTimeout(timer);
+  });
+}
+
+async function sendViaResend(delivery) {
+  const resend = getResend();
+  if (!resend) throw new Error('RESEND_API_KEY is not configured.');
+  const payload = {
+    from: delivery.from,
+    to: [delivery.to],
+    subject: delivery.subject,
+    html: delivery.html,
+    text: delivery.text || undefined,
+  };
+  if (delivery.replyTo) payload.replyTo = delivery.replyTo;
+
+  let result;
+  try {
+    result = await withTimeout(resend.emails.send(payload, { idempotencyKey: delivery.idempotencyKey }), SEND_TIMEOUT_MS);
+  } catch (err) {
+    throw new Error(err && err.message ? err.message : 'The email provider could not be reached.');
+  }
+  if (result && result.error) {
+    const error = result.error;
+    throw new Error(error.message || error.name || 'The email provider rejected the message.');
+  }
+  const id = result && result.data && result.data.id;
+  if (!id) throw new Error('The email provider returned no message id.');
+  return id;
+}
+
+async function updateMessageForDelivery(delivery, fields) {
+  if (!delivery.message) return;
+  if (delivery.type !== 'admin_notification' && delivery.type !== 'reply') return;
+  const update = {};
+  if (delivery.type === 'admin_notification') update.$set = fields;
+  if (delivery.type === 'reply') {
+    update.$set = {};
+    if (fields.emailStatus === 'sent') {
+      update.$set.repliedAt = new Date();
+      update.$inc = { replyCount: 1 };
+    }
+  }
+  if (!update.$set || Object.keys(update.$set).length === 0) return;
+  try {
+    const message = await Message.findByIdAndUpdate(delivery.message, update, { returnDocument: 'after' });
+    if (message) emitToAdmins('inbox:update', { id: message.id, ...update.$set });
+  } catch (err) {
+    logger.error('Failed to update message delivery state', { error: err.message, deliveryId: String(delivery._id) });
+  }
+}
+
+async function markFailure(delivery, errorMessage, { retryable = true } = {}) {
+  const exhausted = !retryable || delivery.attempts >= delivery.maxAttempts;
+  const status = exhausted ? 'failed' : 'retrying';
+  const nextAttemptAt = exhausted ? null : new Date(Date.now() + backoffMs(delivery.attempts));
+  const updated = await EmailDelivery.findByIdAndUpdate(
+    delivery._id,
+    { $set: { status, lastError: String(errorMessage).slice(0, 500), nextAttemptAt, updatedAt: new Date() } },
+    { returnDocument: 'after' }
+  );
+
+  if (delivery.type === 'admin_notification' || delivery.type === 'reply') {
+    await updateMessageForDelivery(delivery, {
+      emailStatus: status,
+      emailLastError: String(errorMessage).slice(0, 500),
+      emailAttempts: delivery.attempts,
+      emailLastAttemptAt: new Date(),
+    });
+  }
+
+  if (exhausted) {
+    logger.warn('Email delivery failed permanently', {
+      deliveryId: String(delivery._id),
+      type: delivery.type,
+      attempts: delivery.attempts,
+      error: String(errorMessage).slice(0, 200),
+    });
+    await createNotification({
+      type: 'email_failed',
+      title: delivery.type === 'reply' ? 'Email reply could not be sent' : 'Email notification could not be sent',
+      body: 'Delivery to ' + delivery.to + ' failed: ' + String(errorMessage).slice(0, 200),
+      section: delivery.type === 'reply' ? 'inbox' : 'inbox',
+      data: { deliveryId: String(delivery._id), messageId: delivery.message ? String(delivery.message) : null },
+      dedupeKey: 'email-failed:' + String(delivery._id),
+    });
+  }
+  return updated;
+}
+
+// Attempts one delivery. Safe to call more than once: the delivery is claimed atomically,
+// and the provider receives the same idempotency key on every attempt.
+export async function attemptDelivery(deliveryId, { manual = false } = {}) {
+  const now = new Date();
+  let claimed;
+  if (manual) {
+    claimed = await EmailDelivery.findOneAndUpdate(
+      { _id: deliveryId, status: { $in: ['failed', 'retrying', 'pending'] } },
+      { $set: { status: 'pending', lastAttemptAt: now, nextAttemptAt: null, updatedAt: now }, $inc: { attempts: 1 } },
+      { returnDocument: 'after' }
+    );
+  } else {
+    claimed = await EmailDelivery.findOneAndUpdate(
+      {
+        _id: deliveryId,
+        status: { $in: ['pending', 'retrying'] },
+        $expr: { $lt: ['$attempts', '$maxAttempts'] },
+      },
+      { $set: { status: 'pending', lastAttemptAt: now, updatedAt: now }, $inc: { attempts: 1 } },
+      { returnDocument: 'after' }
+    );
+  }
+  if (!claimed) return null;
+
+  const configError = claimed.type === 'reply' ? replyConfigError() : emailConfigError();
+  if (configError) return markFailure(claimed, configError, { retryable: false });
+
+  try {
+    const providerMessageId = await sendViaResend(claimed);
+    const sentAt = new Date();
+    const updated = await EmailDelivery.findByIdAndUpdate(
+      claimed._id,
+      {
+        $set: {
+          status: 'sent',
+          providerMessageId,
+          sentAt,
+          lastError: '',
+          nextAttemptAt: null,
+          updatedAt: sentAt,
+        },
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (claimed.type === 'admin_notification') {
+      await updateMessageForDelivery(claimed, {
+        emailStatus: 'sent',
+        providerMessageId,
+        emailSentAt: sentAt,
+        emailLastError: '',
+        emailAttempts: claimed.attempts,
+        emailLastAttemptAt: sentAt,
+      });
+    } else if (claimed.type === 'reply') {
+      await updateMessageForDelivery(claimed, { emailStatus: 'sent' });
+    }
+    return updated;
+  } catch (err) {
+    return markFailure(claimed, err && err.message ? err.message : 'Email delivery failed.');
+  }
+}
+
+// Finds deliveries whose retry window has arrived and attempts them.
+export async function processDueDeliveries() {
+  const now = new Date();
+  const stalePending = new Date(Date.now() - 10 * 60 * 1000);
+  const due = await EmailDelivery.find({
+    $expr: { $lt: ['$attempts', '$maxAttempts'] },
+    $or: [
+      { status: 'retrying', nextAttemptAt: { $lte: now } },
+      { status: 'pending', lastAttemptAt: { $lte: stalePending } },
+    ],
+  })
+    .sort({ nextAttemptAt: 1 })
+    .limit(10)
+    .select('_id');
+
+  const results = [];
+  for (const item of due) {
+    const result = await attemptDelivery(item._id);
+    if (result) results.push(result);
+  }
+  return results;
+}
+
+// Saves the message's email notification job and immediately attempts the first send.
+export async function queueAdminNotification(message) {
+  const template = buildAdminNotification(message);
+  const delivery = await createDelivery({
+    type: 'admin_notification',
+    message: message._id,
+    to: process.env.ADMIN_NOTIFICATION_EMAIL || 'unconfigured@localhost',
+    from: process.env.EMAIL_FROM || 'unconfigured@localhost',
+    replyTo: message.email,
+    subject: template.subject,
+    html: template.html,
+    text: template.text,
+    idempotencyKey: 'contact-admin:' + String(message._id),
+  });
+  const attempted = await attemptDelivery(delivery._id);
+  return attempted || delivery;
+}
+
+export async function queueVisitorAcknowledgement(message) {
+  const template = buildVisitorAcknowledgement(message);
+  const delivery = await createDelivery({
+    type: 'visitor_acknowledgement',
+    message: message._id,
+    to: message.email,
+    from: process.env.EMAIL_FROM || 'unconfigured@localhost',
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.ADMIN_NOTIFICATION_EMAIL || '',
+    subject: template.subject,
+    html: template.html,
+    text: template.text,
+    idempotencyKey: 'contact-ack:' + String(message._id),
+  });
+  const attempted = await attemptDelivery(delivery._id);
+  return attempted || delivery;
+}
+
+export async function queueReply(message, body) {
+  const template = buildReply(message, body);
+  // Same message + same body always maps to the same job: a retried click after a timeout
+  // can never send the visitor a duplicate reply.
+  const fingerprint = crypto.createHash('sha256').update(String(body).trim()).digest('hex').slice(0, 24);
+  const delivery = await createDelivery({
+    type: 'reply',
+    message: message._id,
+    to: message.email,
+    from: process.env.EMAIL_FROM || 'unconfigured@localhost',
+    replyTo: process.env.EMAIL_REPLY_TO || process.env.ADMIN_NOTIFICATION_EMAIL || '',
+    subject: template.subject,
+    html: template.html,
+    text: template.text,
+    idempotencyKey: 'reply:' + String(message._id) + ':' + fingerprint,
+  });
+  if (delivery.status === 'sent' || delivery.status === 'delivered') return delivery;
+  const attempted = await attemptDelivery(delivery._id);
+  return attempted || delivery;
+}
+
+export default {
+  emailConfigError,
+  replyConfigError,
+  emailConfigured,
+  attemptDelivery,
+  processDueDeliveries,
+  queueAdminNotification,
+  queueVisitorAcknowledgement,
+  queueReply,
+  createDelivery,
+  buildAdminNotification,
+  buildVisitorAcknowledgement,
+  buildReply,
+};

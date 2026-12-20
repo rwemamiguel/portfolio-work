@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api } from '../api/client.js';
+import PageShell from '../components/PageShell.jsx';
+import Markdown from '../components/Markdown.jsx';
+import useSeo from '../lib/useSeo.js';
+import { formatDate } from '../lib/format.js';
+import { optimizeImage } from '../lib/images.js';
+import { trackEvent } from '../lib/track.js';
+
+export default function BlogPost() {
+  const { slug } = useParams();
+  const [post, setPost] = useState(null);
+  const [settings, setSettings] = useState(null);
+  const [state, setState] = useState('loading'); // loading | ready | missing
+  const trackedSlugRef = useRef('');
+
+  useEffect(function () {
+    let active = true;
+    setState('loading');
+    setPost(null);
+    api.getPost(slug)
+      .then(function (data) {
+        if (!active) return;
+        setPost(data);
+        setState('ready');
+      })
+      .catch(function () {
+        if (active) setState('missing');
+      });
+    return function () { active = false; };
+  }, [slug]);
+
+  useEffect(function () {
+    api.getSettings().then(setSettings).catch(function () {});
+  }, []);
+
+  // Count one real view per post load (guarded so re-renders never double count).
+  useEffect(function () {
+    if (state !== 'ready' || !post || !post.id) return;
+    const key = post.id;
+    if (trackedSlugRef.current === key) return;
+    trackedSlugRef.current = key;
+    trackEvent({ type: 'blog_view', postId: post.id, path: '/blog/' + post.slug });
+  }, [state, post]);
+
+  // Each post gets its own title, description and share image.
+  useSeo({
+    title: post
+      ? (post.seoTitle || post.title + (settings?.fullName ? ' | ' + settings.fullName : ''))
+      : (state === 'missing' ? 'Post not found' : undefined),
+    description: post ? (post.seoDescription || post.excerpt || settings?.tagline || '') : undefined,
+    image: post ? (post.coverImage || settings?.seoImage || settings?.photoUrl) : undefined,
+    type: 'article',
+    siteName: settings?.fullName,
+    path: '/blog/' + slug,
+    noindex: state === 'missing',
+  });
+
+  const tags = Array.isArray(post && post.tags) ? post.tags.filter(Boolean) : [];
+
+  return (
+    <PageShell>
+      {state === 'loading' && <p className="font-mono text-xs text-lightgrey">Loading article...</p>}
+
+      {state === 'missing' && (
+        <div>
+          <p className="eyebrow">404</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold text-whitish">Post not found</h1>
+          <p className="mt-3 max-w-lg text-sm leading-6 text-lightgrey">
+            This article may have been unpublished, or the link is incorrect.
+          </p>
+          <Link to="/blog" className="mt-5 inline-block font-mono text-xs text-teal-deep hover:text-teal">&larr; All articles</Link>
+        </div>
+      )}
+
+      {state === 'ready' && post && (
+        <article>
+          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-teal-deep">
+            {formatDate(post.publishedAt)}
+            {post.readingTime ? ' · ' + post.readingTime + ' min read' : ''}
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-whitish sm:text-5xl">{post.title}</h1>
+          {post.excerpt && <p className="mt-5 max-w-2xl text-base leading-7 text-lightgrey">{post.excerpt}</p>}
+          {tags.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {tags.map(function (tag) {
+                return (
+                  <span key={tag} className="border border-secondgrey bg-white px-2 py-0.5 font-mono text-[10px] text-lightgrey">
+                    {tag}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          {post.coverImage && (
+            <img
+              src={optimizeImage(post.coverImage, 1200)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="mt-9 w-full border border-secondgrey object-cover"
+            />
+          )}
+          <div className="mt-10"><Markdown text={post.content} /></div>
+          <Link to="/blog" className="mt-12 inline-block font-mono text-xs text-teal-deep hover:text-teal">&larr; All articles</Link>
+        </article>
+      )}
+    </PageShell>
+  );
+}

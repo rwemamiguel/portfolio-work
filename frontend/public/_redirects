@@ -1,0 +1,4 @@
+/api/*        https://YOUR-BACKEND-NAME.onrender.com/api/:splat  200
+/sitemap.xml  https://YOUR-BACKEND-NAME.onrender.com/sitemap.xml  200
+/robots.txt   https://YOUR-BACKEND-NAME.onrender.com/robots.txt   200
+/*            /index.html  200
