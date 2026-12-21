@@ -996,3 +996,53 @@ Resource item paths: `/api/projects` (published/featured flags, slug, descriptio
 - No SSR/prerender step, so per-page social previews are limited as described above.
 - Uploads are capped at 5 MB and limited to JPEG/PNG/WEBP/GIF images (PDF for the resume).
 - Live "online" analytics reflect current Socket.IO connections only, not all-time visitors; historical metrics come from aggregated events.
+
+
+
+
+
+
+Integrate the contents of `rm-portfolio-content-pack/` into my existing portfolio application.
+
+### Requirements
+
+1. Read `PORTFOLIO-CONTENT-GUIDE.md` and `data/portfolio-content.json` before implementation.
+2. Inspect the existing React, Express, MongoDB/Mongoose architecture and models. Preserve existing functionality and coding conventions.
+3. Populate the portfolio with the supplied profile information, Hero introduction, About section, engineering focus, engineering philosophy, strengths, interests, skills, projects, experience and education.
+4. Import the content into MongoDB using the existing Mongoose models. Resolve project skill names to actual Skill document ObjectIds.
+5. Create an idempotent database seed script that prevents duplicate records and preserves existing data.
+6. Create the supplied blog articles as unpublished drafts.
+7. Do not publish sample testimonials as genuine endorsements. Leave them out of public content until real testimonials are provided.
+8. Populate the public website sections and ensure the content is editable through the existing admin dashboard.
+9. Preserve the White + Teal + Mint light-only design throughout the public website and admin dashboard.
+
+### Image storage — IMPORTANT
+
+All supplied project images must be placed in the **backend `uploads` directory**, not `frontend/public`.
+
+Use an appropriate structure:
+
+`backend/uploads/projects/`
+
+Copy the images from `rm-portfolio-content-pack/assets/` into that directory.
+
+Ensure Express serves uploaded images correctly, MongoDB stores the correct accessible image paths, and React displays them correctly.
+
+Use the existing Cloudinary integration for future images uploaded dynamically through the admin dashboard. Do not break existing upload functionality or rely on local uploads as permanent production storage.
+
+Support both local uploaded image paths and Cloudinary URLs in the frontend.
+
+### Final verification
+
+Run the application and verify:
+- All portfolio sections display populated content.
+- Project images load correctly.
+- Skills and project relationships work.
+- Admin CRUD operations work.
+- Blog drafts remain unpublished.
+- Sample testimonials are not publicly displayed.
+- Existing functionality remains intact.
+
+Do not invent missing dates, qualifications, employment history, testimonials or project achievements. Leave unknown information editable for me to complete.
+
+Implement the changes directly, test them and report what was completed and what still needs my input. Do not unnecessarily rewrite the existing application. Additionally enhance design again reduce border radius, on navbar add hover bg when hovering on about or contact, enhance fonts . add admin login button where it will be placed appropriately then improve or change this side in screenshoo[Image 1] 

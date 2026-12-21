@@ -1,3 +1,16 @@
-node_modules
+# Environment files
 .env
-backups
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# MongoDB backups
+backend/backup/
+
+# Logs
+*.log
+
+# Build output
+dist/

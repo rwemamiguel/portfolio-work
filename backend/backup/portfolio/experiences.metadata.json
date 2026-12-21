@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"order":{"$numberInt":"1"},"createdAt":{"$numberInt":"-1"}},"name":"order_1_createdAt_-1"}],"uuid":"e4ef82b67fc24c4d82677dcbf1619259","collectionName":"experiences","type":"collection"}
