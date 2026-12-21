@@ -43,9 +43,18 @@ export default {
         body: ['"Inter"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
+      borderRadius: {
+        '4xl': '2rem',
+      },
       boxShadow: {
-        soft: '0 18px 50px rgba(13, 148, 136, 0.10)',
-        card: '0 10px 30px rgba(36, 50, 71, 0.06)',
+        soft: '0 24px 60px -24px rgba(13, 148, 136, 0.28), 0 8px 24px -14px rgba(36, 50, 71, 0.12)',
+        card: '0 1px 2px rgba(36, 50, 71, 0.04), 0 14px 34px -18px rgba(36, 50, 71, 0.18)',
+        lift: '0 28px 60px -24px rgba(13, 148, 136, 0.35), 0 10px 24px -16px rgba(36, 50, 71, 0.16)',
+        glow: '0 0 0 1px rgba(13, 148, 136, 0.08), 0 18px 48px -18px rgba(13, 148, 136, 0.45)',
+        inset: 'inset 0 1px 2px rgba(36, 50, 71, 0.06)',
+      },
+      transitionTimingFunction: {
+        smooth: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       keyframes: {
         float: {
@@ -60,11 +69,43 @@ export default {
           from: { transform: 'rotate(0deg)' },
           to: { transform: 'rotate(360deg)' },
         },
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(14px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'pop-in': {
+          from: { opacity: '0', transform: 'scale(0.94)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' },
+        },
+        'orbit-spin': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
+        'liquid-spin': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
+        'gradient-pan': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
       },
       animation: {
         float: 'float 5s ease-in-out infinite',
         'float-slow': 'float-slow 7s ease-in-out infinite',
         'spin-slow': 'spin-slow 18s linear infinite',
+        'fade-up': 'fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'fade-in': 'fade-in 0.4s ease-out both',
+        'pop-in': 'pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both',
+        shimmer: 'shimmer 1.8s ease-in-out infinite',
+        'gradient-pan': 'gradient-pan 10s ease infinite',
       },
     },
   },

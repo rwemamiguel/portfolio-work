@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAdminLive } from './AdminLive.jsx';
+import { LiveSummarySkeleton } from '../components/Skeleton.jsx';
 
 const CLICK_TYPES = ['click', 'external_click', 'github_click', 'resume_download', 'booking_click', 'project_click'];
 
 function Card({ title, children, className = '' }) {
   return (
-    <div className={'border border-secondgrey bg-white p-5 ' + className}>
+    <div className={'rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur ' + className}>
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">{title}</p>
       {children}
     </div>
@@ -18,7 +19,7 @@ function RankList({ items, empty }) {
   if (list.length === 0) return <p className="font-mono text-xs text-lightgrey">{empty}</p>;
   const max = Math.max(1, ...list.map(function (item) { return Number(item.count) || 0; }));
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {list.map(function (item) {
         return (
           <div key={item.label}>
@@ -26,10 +27,10 @@ function RankList({ items, empty }) {
               <span className="truncate text-whitish">{item.label}</span>
               <span className="shrink-0 font-mono text-lightgrey">{item.count}</span>
             </div>
-            <div className="mt-1 h-1 bg-mint">
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mint-soft/80">
               <div
-                className="h-1 bg-teal"
-                style={{ width: Math.max(2, ((Number(item.count) || 0) / max) * 100) + '%' }}
+                className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal"
+                style={{ width: Math.max(3, ((Number(item.count) || 0) / max) * 100) + '%' }}
               />
             </div>
           </div>
@@ -75,7 +76,8 @@ export default function LivePanel() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="border border-teal/30 bg-mint-soft p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-teal/15 bg-gradient-to-br from-mint-soft/90 to-white p-5 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
           <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
             <span className="relative flex h-2 w-2">
               {connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />}
@@ -83,24 +85,32 @@ export default function LivePanel() {
             </span>
             {connected ? 'Live - online right now' : 'Reconnecting...'}
           </p>
-          <p className="mt-3 font-display text-5xl font-semibold text-whitish" data-testid="online-now">{live.online}</p>
-          <p className="mt-1 font-mono text-[11px] text-lightgrey">{live.online === 1 ? 'visitor' : 'visitors'} on the site right now</p>
+          <p className="mt-3 font-display text-5xl font-semibold tracking-tight text-whitish" data-testid="online-now">{live.online}</p>
+          <p className="mt-1.5 font-mono text-[11px] text-lightgrey">{live.online === 1 ? 'visitor' : 'visitors'} on the site right now</p>
         </div>
-        <div className="border border-secondgrey bg-white p-5">
+        <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">Page views (last 30 days)</p>
-          <p className="mt-3 font-display text-4xl font-semibold text-whitish">
-            {overview ? Number(overview.pageviews).toLocaleString() : '—'}
-          </p>
+          {overview ? (
+            <p className="mt-3 font-display text-4xl font-semibold tracking-tight text-whitish">
+              {Number(overview.pageviews).toLocaleString()}
+            </p>
+          ) : (
+            <span className="skeleton mt-4 block h-9 w-28 rounded-xl" aria-hidden="true" />
+          )}
         </div>
-        <div className="border border-secondgrey bg-white p-5">
+        <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">Link clicks (last 30 days)</p>
-          <p className="mt-3 font-display text-4xl font-semibold text-whitish">
-            {summary ? Number(clicksInRange).toLocaleString() : '—'}
-          </p>
+          {summary ? (
+            <p className="mt-3 font-display text-4xl font-semibold tracking-tight text-whitish">
+              {Number(clicksInRange).toLocaleString()}
+            </p>
+          ) : (
+            <span className="skeleton mt-4 block h-9 w-28 rounded-xl" aria-hidden="true" />
+          )}
         </div>
       </div>
 
-      {error && <p className="font-mono text-xs text-error">Analytics unavailable: {error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">Analytics unavailable: {error}</p>}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Being viewed right now">
@@ -108,12 +118,12 @@ export default function LivePanel() {
         </Card>
         <Card title="Live click feed">
           {clicks.length === 0 ? (
-            <p className="font-mono text-xs text-lightgrey">Clicks on project links, GitHub links and the resume appear here as they happen.</p>
+            <p className="font-mono text-xs leading-5 text-lightgrey">Clicks on project links, GitHub links and the resume appear here as they happen.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {clicks.map(function (click, index) {
                 return (
-                  <div key={click.at + '-' + index} className="flex justify-between gap-3 text-xs">
+                  <div key={click.at + '-' + index} className="flex justify-between gap-3 rounded-lg bg-surface-0/60 px-3 py-2 text-xs">
                     <span className="truncate text-whitish">{click.label}</span>
                     <span className="shrink-0 font-mono text-lightgrey">
                       {new Date(click.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -126,6 +136,8 @@ export default function LivePanel() {
         </Card>
       </div>
 
+      {!summary && !error && <LiveSummarySkeleton />}
+
       {summary && (
         <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
           <Card title={'Page views, last ' + series.length + ' days'}>
@@ -136,9 +148,9 @@ export default function LivePanel() {
                 {series.map(function (day) {
                   const views = Number(day.pageviews) || 0;
                   return (
-                    <div key={day.date} className="flex flex-1 flex-col items-center gap-1" title={day.date + ': ' + views + ' page views'}>
+                    <div key={day.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={day.date + ': ' + views + ' page views'}>
                       <div
-                        className={'w-full ' + (views === 0 ? 'bg-mint' : 'bg-teal')}
+                        className={'w-full rounded-full ' + (views === 0 ? 'bg-mint' : 'bg-gradient-to-t from-teal-deep to-teal')}
                         style={{ height: (views === 0 ? 3 : 8 + (views / busiest) * 76) + 'px' }}
                       />
                       <span className="font-mono text-[8px] text-lightgrey">{day.date.slice(8)}</span>

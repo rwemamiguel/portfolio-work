@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAdminLive } from './AdminLive.jsx';
 import { formatShortDateTime } from '../lib/format.js';
+import { ConversationsSkeleton } from '../components/Skeleton.jsx';
 
 const STATUS_FILTERS = [
   { value: 'open', label: 'Open' },
@@ -190,17 +191,19 @@ export default function ChatPanel() {
   const totalUnread = sessions.filter(function (s) { return s.unreadByAdmin && s.status !== 'closed'; }).length;
 
   return (
-    <div className="space-y-4">
+    <div className="animate-enter space-y-4">
       {/* Availability bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-secondgrey bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 px-4 py-3.5 shadow-card backdrop-blur sm:px-5">
         <div className="flex items-center gap-3">
-          <span className={'h-2.5 w-2.5 rounded-full ' + (onlineNow ? 'bg-teal' : 'bg-muted')} />
+          <span className={'relative h-2.5 w-2.5 shrink-0 rounded-full ' + (onlineNow ? 'bg-teal' : 'bg-muted')}>
+            {onlineNow && <span className="absolute inset-0 animate-ping rounded-full bg-teal opacity-50" />}
+          </span>
           <div>
             <p className="text-sm font-medium text-whitish">
               {accepting ? 'Accepting live chats' : 'Chat is switched off'}
               {connected ? '' : ' · reconnecting'}
             </p>
-            <p className="font-mono text-[10px] text-lightgrey">
+            <p className="mt-0.5 font-mono text-[10px] leading-5 text-lightgrey">
               {chatOnline
                 ? 'Visitors can start a chat right now. Live chat is available only while a dashboard tab stays open.'
                 : 'No dashboard tab is accepting chats, so the public chat button tells visitors you are offline.'}
@@ -218,7 +221,7 @@ export default function ChatPanel() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="flex gap-1 border border-secondgrey bg-white p-1" role="group" aria-label="Filter conversations">
+        <div className="flex gap-1 rounded-full border border-secondgrey/80 bg-white p-1 shadow-card" role="group" aria-label="Filter conversations">
           {STATUS_FILTERS.map(function (option) {
             const active = statusFilter === option.value;
             return (
@@ -227,7 +230,7 @@ export default function ChatPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setStatusFilter(option.value); }}
-                className={'px-3 py-1.5 font-mono text-[11px] transition-colors ' + (active ? 'bg-teal text-white' : 'text-lightgrey hover:bg-mint-soft hover:text-whitish')}
+                className={'rounded-full px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'text-lightgrey hover:bg-mint-soft hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -245,16 +248,16 @@ export default function ChatPanel() {
       </div>
 
       {chatsLoading && sessions.length === 0 ? (
-        <p className="font-mono text-xs text-lightgrey">Loading conversations...</p>
+        <ConversationsSkeleton />
       ) : visible.length === 0 ? (
-        <p className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center text-sm leading-6 text-lightgrey">
+        <p className="rounded-3xl border border-dashed border-secondgrey bg-white/80 px-6 py-14 text-center text-sm leading-6 text-lightgrey">
           {sessions.length === 0
             ? 'No conversations yet. They appear here the moment a visitor writes in the chat widget.'
             : 'No conversations match these filters.'}
         </p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <div className="max-h-[65vh] overflow-y-auto border border-secondgrey bg-white">
+          <div className="max-h-[65vh] overflow-y-auto rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
             {visible.map(function (session) {
               const last = (session.messages || [])[(session.messages || []).length - 1];
               const active = session.id === selectedId;
@@ -264,10 +267,11 @@ export default function ChatPanel() {
                   type="button"
                   onClick={function () { select(session); }}
                   className={
-                    'block w-full border-b border-secondgrey px-4 py-3 text-left transition-colors last:border-b-0 ' +
-                    (active ? 'bg-mint-soft' : 'hover:bg-mint-soft/50')
+                    'relative block w-full border-b border-secondgrey/60 px-4 py-3.5 text-left transition-colors last:border-b-0 ' +
+                    (active ? 'bg-mint-soft/70' : 'hover:bg-mint-soft/35')
                   }
                 >
+                  {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-teal" />}
                   <div className="flex items-center gap-2">
                     {session.unreadByAdmin && session.status !== 'closed' && <span className="h-2 w-2 shrink-0 rounded-full bg-teal" aria-label="Unread" />}
                     <span className={'truncate text-sm ' + (session.unreadByAdmin ? 'font-semibold text-whitish' : 'text-whitish')}>{session.name || 'Visitor'}</span>
@@ -280,15 +284,20 @@ export default function ChatPanel() {
             })}
           </div>
 
-          <div className="flex h-[65vh] min-h-[420px] flex-col border border-secondgrey bg-white">
+          <div className="flex h-[65vh] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
             {!selected ? (
               <div className="m-auto max-w-xs px-6 text-center">
-                <p className="font-display text-lg text-whitish">Select a conversation</p>
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+                  </svg>
+                </span>
+                <p className="mt-4 font-display text-lg font-semibold text-whitish">Select a conversation</p>
                 <p className="mt-2 text-sm leading-6 text-lightgrey">Replies you send here appear in the visitor&apos;s chat widget in real time.</p>
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-secondgrey px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-secondgrey/70 bg-gradient-to-r from-mint-soft/50 to-white px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-whitish">
                       {selected.name || 'Visitor'}
@@ -319,11 +328,11 @@ export default function ChatPanel() {
                   </div>
                 </div>
 
-                {actionError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-2 font-mono text-[11px] text-error">{actionError}</p>}
+                {actionError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-2.5 font-mono text-[11px] text-error">{actionError}</p>}
 
-                <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+                <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-surface-0/35 px-4 py-4">
                   {(selected.messages || []).length === 0 && (
-                    <p className="font-mono text-[11px] text-lightgrey">This conversation has no messages yet.</p>
+                    <p className="rounded-2xl border border-dashed border-secondgrey/70 bg-white/60 px-4 py-3 text-center font-mono text-[11px] text-lightgrey">This conversation has no messages yet.</p>
                   )}
                   {(selected.messages || []).map(function (message, index) {
                     const mine = message.from === 'admin';
@@ -332,8 +341,8 @@ export default function ChatPanel() {
                         <div className="max-w-[80%]">
                           <p
                             className={
-                              'whitespace-pre-wrap break-words px-3 py-2 text-sm leading-6 text-whitish ' +
-                              (mine ? 'border border-teal/40 bg-mint-soft' : 'border border-secondgrey bg-surface-0')
+                              'whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 text-whitish shadow-[0_8px_20px_-18px_rgba(36,50,71,0.4)] ' +
+                              (mine ? 'rounded-2xl rounded-br-md border border-teal/20 bg-mint-soft' : 'rounded-2xl rounded-bl-md border border-secondgrey/80 bg-white')
                             }
                           >
                             {message.text}
@@ -346,17 +355,17 @@ export default function ChatPanel() {
                 </div>
 
                 {selectedClosed && (
-                  <p className="border-t border-secondgrey bg-surface-0 px-4 py-2 font-mono text-[10px] leading-5 text-lightgrey">
+                  <p className="border-t border-secondgrey/70 bg-surface-0/70 px-4 py-2.5 font-mono text-[10px] leading-5 text-lightgrey">
                     This conversation is archived. The visitor sees it as closed and cannot send new messages. Reopen it to continue the chat.
                   </p>
                 )}
                 {!selectedClosed && !connected && (
-                  <p className="border-t border-secondgrey bg-warning/5 px-4 py-2 font-mono text-[10px] leading-5 text-warning">
+                  <p className="border-t border-warning/20 bg-warning/5 px-4 py-2.5 font-mono text-[10px] leading-5 text-warning">
                     Reconnecting to the live server... replies are disabled until the connection returns.
                   </p>
                 )}
-                {error && <p role="alert" className="px-4 pb-1 font-mono text-[11px] text-error">{error}</p>}
-                <form onSubmit={send} className="flex gap-2 border-t border-secondgrey p-3">
+                {error && <p role="alert" className="border-t border-error/20 bg-error/5 px-4 py-2 font-mono text-[11px] text-error">{error}</p>}
+                <form onSubmit={send} className="flex items-center gap-2 border-t border-secondgrey/70 bg-white p-3">
                   <label htmlFor="chat-reply-input" className="sr-only">Write a reply</label>
                   <input
                     id="chat-reply-input"
@@ -367,7 +376,7 @@ export default function ChatPanel() {
                     disabled={selectedClosed}
                     className="input min-w-0 flex-1 py-2.5"
                   />
-                  <button type="submit" disabled={!text.trim() || selectedClosed || sending || !connected} className="btn-primary">
+                  <button type="submit" disabled={!text.trim() || selectedClosed || sending || !connected} className="btn-primary shrink-0">
                     {sending ? 'Sending...' : 'Send'}
                   </button>
                 </form>

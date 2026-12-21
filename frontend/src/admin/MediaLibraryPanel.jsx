@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { formatBytes, formatDateTime } from '../lib/format.js';
+import { MediaGridSkeleton } from '../components/Skeleton.jsx';
 
 const LIMIT = 24;
 const TYPE_FILTERS = [
@@ -8,6 +9,8 @@ const TYPE_FILTERS = [
   { value: 'image', label: 'Images' },
   { value: 'resume', label: 'Resumes' },
 ];
+
+const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-mint';
 
 // Media Library: every file uploaded to Cloudinary (project images, blog covers, profile
 // photos, resume PDFs). Uploads here return a URL you can paste or use via the forms' image picker.
@@ -140,10 +143,10 @@ export default function MediaLibraryPanel({ settings }) {
   const hasFilters = query !== '' || typeFilter !== '';
 
   return (
-    <div className="space-y-4">
+    <div className="animate-enter space-y-4">
       {/* Upload */}
-      <form onSubmit={upload} className="flex flex-wrap items-end gap-3 border border-secondgrey bg-white p-4">
-        <div className="min-w-[220px] flex-1">
+      <form onSubmit={upload} className="flex flex-wrap items-end gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:p-5">
+        <div className="min-w-[240px] flex-1">
           <label className="label" htmlFor="media-upload">Upload image</label>
           <input
             id="media-upload"
@@ -151,23 +154,23 @@ export default function MediaLibraryPanel({ settings }) {
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={function (e) { setFile((e.target.files && e.target.files[0]) || null); setUploadError(''); }}
-            className="block w-full font-mono text-xs text-lightgrey file:mr-3 file:border file:border-secondgrey file:bg-surface-0 file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-whitish hover:file:border-teal"
+            className={FILE_INPUT_CLASS}
           />
-          <p className="mt-1.5 font-mono text-[10px] text-lightgrey">JPEG, PNG, WEBP or GIF · up to 5 MB. Files go to Cloudinary folder portfolio/images.</p>
+          <p className="mt-2 font-mono text-[10px] leading-4 text-lightgrey">JPEG, PNG, WEBP or GIF · up to 5 MB. Files go to Cloudinary folder portfolio/images.</p>
         </div>
         <button type="submit" className="btn-primary" disabled={!file || uploading}>
           {uploading ? 'Uploading...' : 'Upload image'}
         </button>
       </form>
 
-      {uploadError && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{uploadError}</p>}
-      {error && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
-      {actionError && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{actionError}</p>}
-      {notice && <p role="status" className="break-all border border-success/30 bg-success/5 px-4 py-3 font-mono text-xs text-success">{notice}</p>}
+      {uploadError && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{uploadError}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{error}</p>}
+      {actionError && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{actionError}</p>}
+      {notice && <p role="status" className="break-all rounded-xl border border-success/25 bg-success/5 px-4 py-3 font-mono text-xs leading-5 text-success">{notice}</p>}
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 border border-secondgrey bg-white p-4">
-        <div className="flex gap-1" role="group" aria-label="Filter files by type">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur">
+        <div className="flex gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Filter files by type">
           {TYPE_FILTERS.map(function (option) {
             const active = typeFilter === option.value;
             return (
@@ -176,7 +179,7 @@ export default function MediaLibraryPanel({ settings }) {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setTypeFilter(option.value); }}
-                className={'border px-3 py-1.5 font-mono text-[11px] transition-colors ' + (active ? 'border-teal bg-teal text-white' : 'border-secondgrey bg-white text-lightgrey hover:border-teal/50 hover:text-whitish')}
+                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -191,16 +194,21 @@ export default function MediaLibraryPanel({ settings }) {
           onChange={function (e) { setQueryInput(e.target.value); }}
           className="input-sm min-w-[200px] flex-1"
         />
-        <span className="font-mono text-[10px] text-lightgrey">
+        <span className="chip font-mono">
           {result ? result.total + (result.total === 1 ? ' file' : ' files') : '...'}
         </span>
       </div>
 
       {loading && items.length === 0 ? (
-        <p className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center font-mono text-xs text-lightgrey">Loading media...</p>
+        <MediaGridSkeleton count={6} />
       ) : items.length === 0 ? (
-        <div className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center">
-          <p className="font-display text-lg text-whitish">No files here</p>
+        <div className="rounded-3xl border border-dashed border-secondgrey bg-white/85 px-6 py-14 text-center shadow-card">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
+            </svg>
+          </span>
+          <p className="mt-4 font-display text-lg font-semibold text-whitish">No files here</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-lightgrey">
             {hasFilters
               ? 'No files match these filters.'
@@ -218,14 +226,14 @@ export default function MediaLibraryPanel({ settings }) {
             const isImage = item.type !== 'resume';
             const activeResume = item.type === 'resume' && settings && settings.resumeUrl && settings.resumeUrl === item.url;
             return (
-              <article key={item.id} className="flex min-w-0 flex-col border border-secondgrey bg-white">
+              <article key={item.id} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-secondgrey/80 bg-white shadow-card transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-teal/35 hover:shadow-lift">
                 {isImage && item.url ? (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-secondgrey bg-surface-0">
-                    <img src={item.url} alt={item.originalName || 'Uploaded image'} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-secondgrey/70 bg-surface-0">
+                    <img src={item.url} alt={item.originalName || 'Uploaded image'} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-smooth group-hover:scale-[1.03]" />
                   </a>
                 ) : (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex aspect-video flex-col items-center justify-center gap-1 border-b border-secondgrey bg-surface-0 font-mono text-xs text-teal-deep">
-                    <span className="border border-teal/40 bg-mint-soft px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em]">PDF</span>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex aspect-video flex-col items-center justify-center gap-2 border-b border-secondgrey/70 bg-gradient-to-br from-surface-0 via-white to-mint-soft font-mono text-xs text-teal-deep">
+                    <span className="rounded-lg border border-teal/30 bg-mint-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em]">PDF</span>
                     <span className="max-w-full truncate px-4 text-[10px] text-lightgrey">{item.originalName || 'Resume PDF'}</span>
                   </a>
                 )}
@@ -235,11 +243,11 @@ export default function MediaLibraryPanel({ settings }) {
                     <span className="badge shrink-0 border-secondgrey bg-surface-0 text-lightgrey">{item.type || 'image'}</span>
                   </div>
                   <p className="mt-1 break-all font-mono text-[10px] text-lightgrey">{item.publicId}</p>
-                  <p className="mt-1 font-mono text-[10px] text-lightgrey">
+                  <p className="mt-1 font-mono text-[10px] leading-4 text-lightgrey">
                     {[item.format ? String(item.format).toUpperCase() : '', formatBytes(item.bytes), item.width && item.height ? item.width + '×' + item.height : '', formatDateTime(item.createdAt)].filter(Boolean).join(' · ')}
                   </p>
                   {activeResume && (
-                    <p className="mt-2 border border-teal/30 bg-mint-soft px-2 py-1.5 font-mono text-[10px] leading-4 text-teal-deep">
+                    <p className="mt-2.5 rounded-xl border border-teal/25 bg-mint-soft px-3 py-2 font-mono text-[10px] leading-4 text-teal-deep">
                       This is the active resume shown on the public site. Replace or reset it under Resume before deleting it here.
                     </p>
                   )}
@@ -266,7 +274,7 @@ export default function MediaLibraryPanel({ settings }) {
       )}
 
       {result && result.pages > 1 && (
-        <div className="flex items-center justify-between gap-2 border border-secondgrey bg-white px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-secondgrey/80 bg-white/95 px-3 py-2.5 shadow-card backdrop-blur">
           <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
           <span className="font-mono text-[10px] text-lightgrey">Page {result.page} of {result.pages}</span>
           <button type="button" className="btn-secondary btn-xs" disabled={page >= result.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>

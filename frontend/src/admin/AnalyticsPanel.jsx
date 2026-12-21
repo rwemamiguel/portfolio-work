@@ -14,6 +14,7 @@ import {
 import { api } from '../api/client.js';
 import { toDateInput } from '../lib/format.js';
 import { useAdminLive } from './AdminLive.jsx';
+import { AnalyticsSkeleton } from '../components/Skeleton.jsx';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -42,9 +43,9 @@ function presetRange(days) {
 
 function Stat({ label, value, note }) {
   return (
-    <div className="border border-secondgrey bg-white p-4">
-      <p className="font-display text-2xl font-semibold text-whitish">{value}</p>
-      <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
+    <div className="rounded-2xl border border-secondgrey/70 bg-surface-0/55 p-4 transition-colors hover:border-teal/25 hover:bg-white">
+      <p className="font-display text-2xl font-semibold tracking-tight text-whitish">{value}</p>
+      <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
       {note && <p className="mt-1 font-mono text-[9px] leading-4 text-muted">{note}</p>}
     </div>
   );
@@ -52,7 +53,7 @@ function Stat({ label, value, note }) {
 
 function Card({ title, caption, children, className = '' }) {
   return (
-    <div className={'border border-secondgrey bg-white p-5 ' + className}>
+    <div className={'rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur ' + className}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">{title}</p>
         {caption && <p className="font-mono text-[9px] text-muted">{caption}</p>}
@@ -67,7 +68,7 @@ function RankList({ items, empty }) {
   if (list.length === 0) return <p className="font-mono text-xs leading-5 text-lightgrey">{empty}</p>;
   const max = Math.max(1, ...list.map(function (item) { return Number(item.count) || 0; }));
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       {list.map(function (item, index) {
         const count = Number(item.count) || 0;
         return (
@@ -76,8 +77,8 @@ function RankList({ items, empty }) {
               <span className="truncate text-whitish" title={item.label}>{item.label}</span>
               <span className="shrink-0 font-mono text-lightgrey">{count.toLocaleString()}</span>
             </div>
-            <div className="mt-1 h-1 bg-mint">
-              <div className="h-1 bg-teal" style={{ width: Math.max(2, (count / max) * 100) + '%' }} />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mint">
+              <div className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal" style={{ width: Math.max(3, (count / max) * 100) + '%' }} />
             </div>
           </div>
         );
@@ -90,10 +91,12 @@ const CHART_TOOLTIP = {
   contentStyle: {
     fontSize: 12,
     border: '1px solid #E2E8F0',
-    borderRadius: 0,
-    boxShadow: '0 10px 30px rgba(36, 50, 71, 0.08)',
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    padding: '10px 12px',
+    boxShadow: '0 18px 40px -18px rgba(36, 50, 71, 0.28)',
   },
-  labelStyle: { fontSize: 11, color: '#243247', fontFamily: 'JetBrains Mono, monospace' },
+  labelStyle: { fontSize: 11, color: '#243247', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 },
 };
 
 // Visitor analytics. Every number comes from /api/analytics/summary (MongoDB aggregation
@@ -194,9 +197,9 @@ export default function AnalyticsPanel() {
   const singlePoint = chartData.length === 1;
 
   return (
-    <div className="space-y-5">
+    <div className="animate-enter space-y-5">
       {/* Range controls */}
-      <div className="flex flex-wrap items-end gap-3 border border-secondgrey bg-white p-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:p-5">
         <div>
           <label className="label" htmlFor="analytics-from">From</label>
           <input id="analytics-from" type="date" className="input-sm" value={from} max={to || undefined} onChange={function (e) { changeFrom(e.target.value); }} />
@@ -205,7 +208,7 @@ export default function AnalyticsPanel() {
           <label className="label" htmlFor="analytics-to">To</label>
           <input id="analytics-to" type="date" className="input-sm" value={to} min={from || undefined} onChange={function (e) { changeTo(e.target.value); }} />
         </div>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Date range presets">
+        <div className="flex flex-wrap gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Date range presets">
           {PRESETS.map(function (option) {
             const active = preset === option.key;
             return (
@@ -214,7 +217,7 @@ export default function AnalyticsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { applyPreset(option); }}
-                className={'border px-3 py-1.5 font-mono text-[11px] transition-colors ' + (active ? 'border-teal bg-teal text-white' : 'border-secondgrey bg-white text-lightgrey hover:border-teal/50 hover:text-whitish')}
+                className={'rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -227,26 +230,27 @@ export default function AnalyticsPanel() {
       </div>
 
       {error && (
-        <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">
+        <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">
           {error}
         </p>
       )}
 
       {/* Realtime presence (not affected by the date range) */}
       <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="border border-teal/30 bg-mint-soft p-5">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+        <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft to-white p-5 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
+          <p className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
             <span className="relative flex h-2 w-2">
               {live && live.connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />}
               <span className={'relative inline-flex h-2 w-2 rounded-full ' + (live && live.connected ? 'bg-teal' : 'bg-muted')} />
             </span>
             {live && live.connected ? 'Live right now' : 'Realtime reconnecting...'}
           </p>
-          <p className="mt-3 font-display text-5xl font-semibold text-whitish">{live ? live.live.online : (summary && summary.live ? summary.live.online : 0)}</p>
-          <p className="mt-1 font-mono text-[11px] text-lightgrey">
+          <p className="relative mt-3 font-display text-5xl font-semibold tracking-tight text-whitish">{live ? live.live.online : (summary && summary.live ? summary.live.online : 0)}</p>
+          <p className="relative mt-1.5 font-mono text-[11px] text-lightgrey">
             {(live ? live.live.online : 0) === 1 ? 'visitor' : 'visitors'} on the public site right now
           </p>
-          <p className="mt-3 border-t border-teal/20 pt-3 font-mono text-[9px] leading-4 text-lightgrey">
+          <p className="relative mt-3.5 border-t border-teal/15 pt-3.5 font-mono text-[9px] leading-4 text-lightgrey">
             Live presence is shown separately from the historical unique visitor counts and is not limited by the date range.
           </p>
         </div>
@@ -255,9 +259,7 @@ export default function AnalyticsPanel() {
         </Card>
       </div>
 
-      {loading && !summary ? (
-        <p className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center font-mono text-xs text-lightgrey">Loading analytics...</p>
-      ) : null}
+      {loading && !summary ? <AnalyticsSkeleton /> : null}
 
       {overview && (
         <>
@@ -353,9 +355,9 @@ export default function AnalyticsPanel() {
                         }}
                       />
                       <Legend wrapperStyle={{ fontSize: 11, fontFamily: 'JetBrains Mono, monospace' }} />
-                      <Bar dataKey="contactSubmits" name="Contact submissions" fill={CHART_COLORS.contactSubmits} radius={[0, 0, 0, 0]} />
-                      <Bar dataKey="resumeDownloads" name="Resume downloads" fill={CHART_COLORS.resumeDownloads} radius={[0, 0, 0, 0]} />
-                      <Bar dataKey="bookings" name="Bookings (webhooks)" fill={CHART_COLORS.bookings} radius={[0, 0, 0, 0]} />
+                      <Bar dataKey="contactSubmits" name="Contact submissions" fill={CHART_COLORS.contactSubmits} radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="resumeDownloads" name="Resume downloads" fill={CHART_COLORS.resumeDownloads} radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="bookings" name="Bookings (webhooks)" fill={CHART_COLORS.bookings} radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -396,7 +398,7 @@ export default function AnalyticsPanel() {
                     <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} />
                     <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 10, fill: '#243247', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
                     <Tooltip {...CHART_TOOLTIP} />
-                    <Bar dataKey="count" name="Events" fill={CHART_COLORS.pageviews} radius={[0, 0, 0, 0]} />
+                    <Bar dataKey="count" name="Events" fill={CHART_COLORS.pageviews} radius={[0, 6, 6, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

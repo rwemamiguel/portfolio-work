@@ -78,14 +78,14 @@ export default function ProjectCard({ project, spotlight = false }) {
     <article
       ref={cardRef}
       className={
-        'group relative overflow-hidden border border-secondgrey bg-surface-1 transition-all duration-500 ease-out hover:-translate-y-1 hover:border-teal/40 hover:shadow-soft motion-reduce:transition-none ' +
+        'group card-hover relative flex flex-col overflow-hidden rounded-3xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur motion-reduce:transition-none ' +
         (spotlight ? 'sm:col-span-2' : '')
       }
     >
       {/* IMAGE */}
       <div
         className={
-          'relative w-full overflow-hidden border-b border-secondgrey bg-surface-0 ' +
+          'relative w-full shrink-0 overflow-hidden border-b border-secondgrey/70 bg-gradient-to-br from-mint-soft to-surface-0 ' +
           (spotlight ? 'h-60 sm:h-72' : 'h-48 sm:h-52')
         }
       >
@@ -99,39 +99,41 @@ export default function ProjectCard({ project, spotlight = false }) {
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none"
               onError={function (event) { event.currentTarget.style.display = 'none'; }}
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/45 via-ink/5 to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/50 via-ink/5 to-transparent" />
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center">
-            <span className="font-mono text-3xl text-muted" aria-hidden="true">{'</>'}</span>
-            <span className="mt-2 font-mono text-[9px] uppercase tracking-[0.25em] text-muted">No preview</span>
+            <span className="grid h-14 w-14 place-items-center rounded-2xl border border-teal/15 bg-white/80 font-mono text-xl text-teal shadow-card" aria-hidden="true">
+              &lt;/&gt;
+            </span>
+            <span className="mt-3 font-mono text-[9px] uppercase tracking-[0.25em] text-lightgrey">No preview</span>
           </div>
         )}
 
-        <div className="absolute left-4 top-4 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 bg-teal" />
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white">{spotlight ? 'Featured project' : 'Project'}</span>
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/25 bg-ink/35 px-3 py-1.5 backdrop-blur">
+          <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
+          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white">{spotlight ? 'Featured project' : 'Project'}</span>
         </div>
 
         {featured && (
-          <span className="absolute right-4 top-4 border border-teal/40 bg-white/90 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-teal-deep backdrop-blur-sm">
+          <span className="absolute right-4 top-4 rounded-full border border-teal/20 bg-white/95 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-teal-deep shadow-card backdrop-blur">
             Featured
           </span>
         )}
 
-        <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-teal transition-all duration-500 group-hover:w-full" />
+        <span className="absolute bottom-0 left-0 h-[3px] w-0 rounded-r-full bg-gradient-to-r from-teal-deep to-teal transition-all duration-500 group-hover:w-full" aria-hidden="true" />
       </div>
 
       {/* CONTENT */}
-      <div className="p-5 sm:p-6">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-5">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-semibold leading-tight text-whitish transition-colors duration-300 group-hover:text-teal-deep sm:text-xl">
+            <h3 className="font-display text-lg font-semibold leading-tight tracking-tight text-whitish transition-colors duration-300 group-hover:text-teal-deep sm:text-xl">
               {title}
             </h3>
             {role && <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-teal-deep">{role}</p>}
           </div>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-secondgrey text-muted transition-all duration-300 group-hover:border-teal/50 group-hover:text-teal" aria-hidden="true">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-secondgrey/80 bg-surface-0/70 text-lightgrey transition-all duration-300 group-hover:border-teal/40 group-hover:bg-mint-soft group-hover:text-teal-deep" aria-hidden="true">
             <ArrowIcon />
           </span>
         </div>
@@ -139,15 +141,15 @@ export default function ProjectCard({ project, spotlight = false }) {
         <p className={'mt-4 text-sm leading-6 text-lightgrey ' + (spotlight ? 'line-clamp-3' : 'line-clamp-2')}>{description}</p>
 
         {impactMetrics.length > 0 && (
-          <div className="mt-5 grid grid-cols-2 border-y border-secondgrey sm:flex sm:flex-wrap">
+          <div className="mt-5 flex flex-wrap gap-2">
             {impactMetrics.map(function (metric, index) {
               return (
                 <div
                   key={(metric.label || 'metric') + '-' + index}
-                  className="border-b border-secondgrey px-3 py-3 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
+                  className="min-w-[7.5rem] flex-1 rounded-xl border border-teal/10 bg-mint-soft/60 px-3.5 py-2.5"
                 >
                   <p className="font-mono text-sm font-semibold text-teal-deep">{metric.value}</p>
-                  <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-lightgrey">{metric.label}</p>
+                  <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-lightgrey">{metric.label}</p>
                 </div>
               );
             })}
@@ -158,21 +160,18 @@ export default function ProjectCard({ project, spotlight = false }) {
           <div className="mt-5 flex flex-wrap gap-1.5">
             {visibleSkills.map(function (skill, index) {
               return (
-                <span
-                  key={(skill && skill.id) || index}
-                  className="border border-secondgrey bg-surface-0 px-2 py-1.5 font-mono text-[9px] text-teal-deep"
-                >
+                <span key={(skill && skill.id) || index} className="chip">
                   {typeof skill === 'string' ? skill : skill.name}
                 </span>
               );
             })}
             {skills.length > visibleSkills.length && (
-              <span className="px-1 py-1.5 font-mono text-[9px] text-lightgrey">+{skills.length - visibleSkills.length}</span>
+              <span className="px-1 py-1 font-mono text-[10px] text-lightgrey">+{skills.length - visibleSkills.length}</span>
             )}
           </div>
         )}
 
-        <div className="mt-5 flex items-center gap-5 border-t border-secondgrey pt-4 font-mono text-[10px]">
+        <div className="mt-auto flex items-center gap-2 border-t border-secondgrey/70 pt-5 font-mono text-[10px]">
           {liveUrl && (
             <a
               href={liveUrl}
@@ -180,7 +179,7 @@ export default function ProjectCard({ project, spotlight = false }) {
               rel="noopener noreferrer"
               aria-label={'View live ' + title + ' project'}
               onClick={function () { trackEvent({ type: 'project_click', label: title + ' - Live demo', projectId: project.id }); }}
-              className="inline-flex items-center gap-2 text-whitish transition-colors hover:text-teal"
+              className="inline-flex items-center gap-2 rounded-full border border-teal/15 bg-mint-soft/60 px-3 py-1.5 text-teal-deep transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/40 hover:bg-white"
             >
               <ExternalLinkIcon />
               <span>Live project</span>
@@ -194,7 +193,7 @@ export default function ProjectCard({ project, spotlight = false }) {
               rel="noopener noreferrer"
               aria-label={'View source code for ' + title}
               onClick={function () { trackEvent({ type: 'click', label: title + ' - Source code', projectId: project.id }); }}
-              className="inline-flex items-center gap-2 text-lightgrey transition-colors hover:text-whitish"
+              className="inline-flex items-center gap-2 rounded-full border border-secondgrey/80 bg-white px-3 py-1.5 text-lightgrey transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/40 hover:text-teal-deep"
             >
               <GithubGlyph />
               <span>Source</span>
@@ -204,9 +203,6 @@ export default function ProjectCard({ project, spotlight = false }) {
           {!liveUrl && !githubUrl && <span className="text-muted">No public links</span>}
         </div>
       </div>
-
-      <span className="pointer-events-none absolute right-0 top-0 h-7 w-7 border-r border-t border-teal/0 transition-colors duration-300 group-hover:border-teal/50" />
-      <span className="pointer-events-none absolute bottom-0 left-0 h-7 w-7 border-b border-l border-teal/0 transition-colors duration-300 group-hover:border-teal/50" />
     </article>
   );
 }

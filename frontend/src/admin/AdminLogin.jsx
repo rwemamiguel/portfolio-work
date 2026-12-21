@@ -47,48 +47,57 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-slate px-6">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate px-5 py-16">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-teal/15 blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-mint blur-[120px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-soft opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]" />
+
       <Link
         to="/"
-        className="absolute left-6 top-6 flex items-center gap-1.5 font-mono text-xs text-lightgrey transition-colors hover:text-whitish"
+        className="btn-secondary btn-xs absolute left-5 top-5 sm:left-8 sm:top-8"
       >
         &larr; Back to site
       </Link>
 
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
-          <Logo showWordmark={false} size={40} />
+      <div className="relative w-full max-w-sm animate-enter">
+        <div className="mb-7 flex justify-center">
+          <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-white shadow-soft">
+            <Logo showWordmark={false} size={38} />
+          </span>
         </div>
-        <form onSubmit={handleSubmit} className="border border-secondgrey bg-white p-8 shadow-card">
-          <p className="eyebrow">Admin console</p>
-          <h1 className="mt-1 font-display text-xl font-semibold text-whitish">{siteName || 'Portfolio admin'}</h1>
-          <p className="mb-6 mt-1 font-mono text-xs text-lightgrey">Enter your password to continue.</p>
+        <form onSubmit={handleSubmit} className="panel relative overflow-hidden p-8 shadow-soft">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-mint-soft/80 blur-3xl" />
+          <div className="relative">
+            <p className="eyebrow">Admin console</p>
+            <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-whitish">{siteName || 'Portfolio admin'}</h1>
+            <p className="mb-6 mt-1.5 font-mono text-xs text-lightgrey">Enter your password to continue.</p>
 
-          <label className="label" htmlFor="admin-password">Password</label>
-          <input
-            id="admin-password"
-            type="password"
-            value={password}
-            onChange={function (e) { setPassword(e.target.value); }}
-            required
-            autoFocus
-            autoComplete="current-password"
-            maxLength={200}
-            placeholder="Password"
-            className="input mb-5"
-          />
+            <label className="label" htmlFor="admin-password">Password</label>
+            <input
+              id="admin-password"
+              type="password"
+              value={password}
+              onChange={function (e) { setPassword(e.target.value); }}
+              required
+              autoFocus
+              autoComplete="current-password"
+              maxLength={200}
+              placeholder="Password"
+              className="input mb-5"
+            />
 
-          {error && (
-            <p role="alert" className="mb-4 border border-error/30 bg-error/5 px-3 py-2 font-mono text-xs text-error">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p role="alert" className="mb-4 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">
+                {error}
+              </p>
+            )}
 
-          <button type="submit" disabled={submitting || !password} className="btn-primary w-full">
-            {submitting ? 'Checking...' : 'Sign in'}
-          </button>
+            <button type="submit" disabled={submitting || !password} className="btn-primary w-full">
+              {submitting ? 'Checking...' : 'Sign in'}
+            </button>
+          </div>
         </form>
-        <p className="mt-4 text-center font-mono text-[10px] leading-5 text-lightgrey">
+        <p className="mx-auto mt-4 max-w-xs text-center font-mono text-[10px] leading-5 text-lightgrey">
           Protected by rate limiting, an HTTP-only session cookie and CSRF tokens.
         </p>
       </div>

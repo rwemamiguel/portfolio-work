@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { formatDateTime } from '../lib/format.js';
 import { useAdminLive } from './AdminLive.jsx';
+import { InboxListSkeleton } from '../components/Skeleton.jsx';
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Active (not archived)' },
@@ -247,9 +248,9 @@ export default function InboxPanel({ onChange }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="animate-enter space-y-4">
       {/* Filters */}
-      <div className="grid gap-3 border border-secondgrey bg-white p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <label className="label" htmlFor="inbox-search">Search</label>
           <input
@@ -279,29 +280,29 @@ export default function InboxPanel({ onChange }) {
         </div>
       </div>
 
-      {error && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
         {/* List */}
-        <div className="border border-secondgrey bg-white">
-          <div className="flex items-center justify-between border-b border-secondgrey px-4 py-3">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">
-              {result ? result.total + (result.total === 1 ? ' message' : ' messages') : 'Loading...'}
+        <div className="flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+          <div className="flex items-center justify-between border-b border-secondgrey/70 px-4 py-3.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">
+              {result ? result.total + (result.total === 1 ? ' message' : ' messages') : 'Messages'}
             </span>
             {result && result.unread > 0 && (
-              <span className="font-mono text-[10px] text-teal-deep">{result.unread} unread</span>
+              <span className="rounded-full border border-teal/20 bg-mint-soft px-2 py-0.5 font-mono text-[10px] text-teal-deep">{result.unread} unread</span>
             )}
           </div>
 
-          <div className={'max-h-[75vh] overflow-y-auto ' + (loading && items.length === 0 ? 'px-4 py-10' : '')}>
+          <div className="max-h-[70vh] flex-1 overflow-y-auto">
             {loading && items.length === 0 ? (
-              <p className="font-mono text-xs text-lightgrey">Loading messages...</p>
+              <InboxListSkeleton rows={5} />
             ) : items.length === 0 ? (
               <p className="px-5 py-10 text-center text-sm leading-6 text-lightgrey">
                 {hasFilters ? (
                   <>
                     No messages match these filters.{' '}
-                    <button type="button" onClick={clearFilters} className="text-teal-deep underline">Clear filters</button>
+                    <button type="button" onClick={clearFilters} className="text-teal-deep underline underline-offset-2">Clear filters</button>
                   </>
                 ) : (
                   'No messages yet. They appear here the moment someone uses the contact form.'
@@ -316,10 +317,11 @@ export default function InboxPanel({ onChange }) {
                     type="button"
                     onClick={function () { open(message); }}
                     className={
-                      'block w-full border-b border-secondgrey px-4 py-3 text-left transition-colors last:border-b-0 ' +
-                      (active ? 'bg-mint-soft' : 'hover:bg-mint-soft/50')
+                      'relative block w-full border-b border-secondgrey/60 px-4 py-3.5 text-left transition-colors last:border-b-0 ' +
+                      (active ? 'bg-mint-soft/70' : 'hover:bg-mint-soft/35')
                     }
                   >
+                    {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-teal" />}
                     <div className="flex items-center gap-2">
                       {!message.read && <span className="h-2 w-2 shrink-0 rounded-full bg-teal" aria-label="Unread" />}
                       <span className={'truncate text-sm ' + (message.read ? 'text-lightgrey' : 'font-semibold text-whitish')}>
@@ -333,7 +335,7 @@ export default function InboxPanel({ onChange }) {
                         {message.emailStatus || 'pending'}
                       </span>
                       {message.status === 'archived' && <span className="badge border-secondgrey text-lightgrey">Archived</span>}
-                      {message.replyCount > 0 && <span className="badge border-teal/40 text-teal-deep">Replied</span>}
+                      {message.replyCount > 0 && <span className="badge border-teal/40 bg-mint-soft/60 text-teal-deep">Replied</span>}
                     </div>
                   </button>
                 );
@@ -342,7 +344,7 @@ export default function InboxPanel({ onChange }) {
           </div>
 
           {paged && (
-            <div className="flex items-center justify-between gap-2 border-t border-secondgrey px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 border-t border-secondgrey/70 px-3 py-3">
               <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>
                 &larr; Prev
               </button>
@@ -355,18 +357,23 @@ export default function InboxPanel({ onChange }) {
         </div>
 
         {/* Detail */}
-        <div className="min-w-0 border border-secondgrey bg-white p-5 sm:p-6">
+        <div className="min-w-0 rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur sm:p-6">
           {!selected ? (
-            <div className="py-10 text-center">
-              <p className="font-display text-lg text-whitish">Select a message to read it</p>
-              <p className="mt-2 text-sm text-lightgrey">Contact form submissions live here. Calendar bookings are under Appointments.</p>
+            <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-secondgrey/70 bg-surface-0/40 px-6 py-10 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M3 12l3-7h12l3 7v7H3zM3 12h5l1 3h6l1-3h5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <p className="mt-4 font-display text-lg font-semibold text-whitish">Select a message to read it</p>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-lightgrey">Contact form submissions live here. Calendar bookings are under Appointments.</p>
             </div>
           ) : (
             <div>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="break-words font-display text-xl font-semibold text-whitish">{selected.subject || '(No subject)'}</h2>
-                  <p className="mt-1 break-all font-mono text-xs text-lightgrey">
+                  <h2 className="break-words font-display text-xl font-semibold tracking-tight text-whitish">{selected.subject || '(No subject)'}</h2>
+                  <p className="mt-1.5 break-all font-mono text-xs text-lightgrey">
                     {selected.name} &lt;{selected.email}&gt;
                   </p>
                   <p className="mt-0.5 font-mono text-[10px] text-lightgrey">{formatDateTime(selected.createdAt)}</p>
@@ -380,17 +387,17 @@ export default function InboxPanel({ onChange }) {
                 </div>
               </div>
 
-              <div className="mt-5 whitespace-pre-wrap break-words border border-secondgrey bg-mint-soft/60 p-4 text-sm leading-7 text-whitish">
+              <div className="mt-5 whitespace-pre-wrap break-words rounded-2xl border border-teal/10 bg-mint-soft/45 p-4 text-sm leading-7 text-whitish sm:p-5">
                 {selected.message}
               </div>
 
-              <dl className="mt-4 grid gap-x-6 gap-y-2 font-mono text-[11px] sm:grid-cols-2">
+              <dl className="mt-4 grid gap-x-6 gap-y-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/40 p-4 font-mono text-[11px] sm:grid-cols-2">
                 {selected.pageUrl && (
-                  <div><dt className="text-lightgrey">Sent from</dt><dd className="break-all text-whitish">{selected.pageUrl}</dd></div>
+                  <div><dt className="text-lightgrey">Sent from</dt><dd className="mt-0.5 break-all text-whitish">{selected.pageUrl}</dd></div>
                 )}
                 <div>
                   <dt className="text-lightgrey">Notification email</dt>
-                  <dd className="text-whitish">
+                  <dd className="mt-0.5 text-whitish">
                     {selected.emailStatus || 'pending'}
                     {selected.emailAttempts ? ' · ' + selected.emailAttempts + (selected.emailAttempts === 1 ? ' attempt' : ' attempts') : ''}
                     {selected.emailSentAt ? ' · ' + formatDateTime(selected.emailSentAt) : ''}
@@ -399,26 +406,26 @@ export default function InboxPanel({ onChange }) {
                 {selected.replyCount > 0 && (
                   <div>
                     <dt className="text-lightgrey">Replies sent</dt>
-                    <dd className="text-whitish">{selected.replyCount}{selected.repliedAt ? ' · last ' + formatDateTime(selected.repliedAt) : ''}</dd>
+                    <dd className="mt-0.5 text-whitish">{selected.replyCount}{selected.repliedAt ? ' · last ' + formatDateTime(selected.repliedAt) : ''}</dd>
                   </div>
                 )}
               </dl>
 
               {selected.emailLastError && (
-                <p className="mt-3 border border-error/30 bg-error/5 px-3 py-2 font-mono text-[11px] leading-5 text-error">
+                <p className="mt-3 rounded-xl border border-error/25 bg-error/5 px-3.5 py-2.5 font-mono text-[11px] leading-5 text-error">
                   Last delivery error: {selected.emailLastError}
                 </p>
               )}
 
               {actionError && (
-                <p role="alert" className="mt-4 border border-error/30 bg-error/5 px-3 py-2 font-mono text-xs text-error">{actionError}</p>
+                <p role="alert" className="mt-4 rounded-xl border border-error/25 bg-error/5 px-3.5 py-2.5 font-mono text-xs text-error">{actionError}</p>
               )}
               {notice && (
-                <p role="status" className="mt-4 border border-success/30 bg-success/5 px-3 py-2 font-mono text-xs text-success">{notice}</p>
+                <p role="status" className="mt-4 rounded-xl border border-success/25 bg-success/5 px-3.5 py-2.5 font-mono text-xs text-success">{notice}</p>
               )}
 
               {/* Actions */}
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap items-center gap-2">
                 <button type="button" className="btn-secondary btn-xs" disabled={busy !== ''} onClick={function () { toggleRead(selected); }}>
                   {selected.read ? 'Mark unread' : 'Mark read'}
                 </button>
@@ -439,9 +446,9 @@ export default function InboxPanel({ onChange }) {
               </div>
 
               {/* Reply by email */}
-              <form onSubmit={sendReply} className="mt-6 border-t border-secondgrey pt-5">
+              <form onSubmit={sendReply} className="mt-6 rounded-2xl border border-secondgrey/70 bg-surface-0/40 p-4 sm:p-5">
                 <p className="eyebrow">Reply by email</p>
-                <p className="mt-1 font-mono text-[10px] text-lightgrey">
+                <p className="mt-2 font-mono text-[10px] leading-5 text-lightgrey">
                   Sent from your verified Resend address to {selected.email}. Replies land in their inbox, not in this list.
                 </p>
                 <div className="mt-4">
@@ -458,7 +465,7 @@ export default function InboxPanel({ onChange }) {
                   <label className="label" htmlFor="reply-body">Message</label>
                   <textarea
                     id="reply-body"
-                    className="input-sm min-h-[120px] leading-6"
+                    className="input-sm min-h-[120px] py-3 leading-6"
                     value={replyBody}
                     maxLength={10000}
                     onChange={function (e) { setReplyBody(e.target.value); }}

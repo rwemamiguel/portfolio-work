@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client.js';
 import PageShell from '../components/PageShell.jsx';
 import { PostCard } from '../components/BlogSection.jsx';
+import { BlogGridSkeleton } from '../components/Skeleton.jsx';
 import useSeo from '../lib/useSeo.js';
 
 function postTags(post) {
@@ -51,11 +52,13 @@ export default function BlogIndex() {
 
   return (
     <PageShell>
-      <p className="eyebrow">Writing</p>
-      <h1 className="mt-2 font-display text-4xl font-semibold text-whitish sm:text-5xl">Blog</h1>
-      {settings?.blogIntro && (
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-lightgrey sm:text-base">{settings.blogIntro}</p>
-      )}
+      <div className="animate-enter">
+        <p className="eyebrow">Writing</p>
+        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-whitish sm:text-5xl">Blog</h1>
+        {settings?.blogIntro && (
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-lightgrey sm:text-base">{settings.blogIntro}</p>
+        )}
+      </div>
 
       {tags.length > 2 && (
         <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter posts by tag">
@@ -68,10 +71,10 @@ export default function BlogIndex() {
                 aria-pressed={active}
                 onClick={function () { setTag(t); }}
                 className={
-                  'border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ' +
+                  'rounded-full border px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all duration-200 ' +
                   (active
-                    ? 'border-teal bg-teal text-white'
-                    : 'border-secondgrey bg-white text-lightgrey hover:border-teal/50 hover:text-whitish')
+                    ? 'border-teal bg-teal text-white shadow-[0_10px_20px_-14px_rgba(13,148,136,0.9)]'
+                    : 'border-secondgrey/80 bg-white text-lightgrey hover:-translate-y-0.5 hover:border-teal/40 hover:text-teal-deep')
                 }
               >
                 {t}
@@ -82,17 +85,17 @@ export default function BlogIndex() {
       )}
 
       {loadError && (
-        <p role="alert" className="mt-8 border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{loadError}</p>
+        <p role="alert" className="mt-8 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{loadError}</p>
       )}
 
       {posts === null ? (
-        <p className="mt-10 font-mono text-xs text-lightgrey">Loading articles...</p>
+        <BlogGridSkeleton count={4} />
       ) : visible.length === 0 ? (
-        <p className="mt-10 border border-dashed border-secondgrey bg-white px-6 py-12 text-center text-sm text-lightgrey">
+        <p className="mt-10 rounded-3xl border border-dashed border-secondgrey bg-white/80 px-6 py-14 text-center text-sm text-lightgrey">
           {activeTag === 'All' ? 'No articles published yet.' : 'No articles use the ' + activeTag + ' tag yet.'}
         </p>
       ) : (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
           {visible.map(function (post) { return <PostCard key={post.id} post={post} />; })}
         </div>
       )}

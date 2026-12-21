@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
 
+const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-mint';
+
 function resolveAssetUrl(value) {
   if (!value) return '';
   if (/^https?:\/\//i.test(value)) return value;
@@ -67,30 +69,33 @@ export default function ResumePanel({ settings, onSettingsChange }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="border border-teal/30 bg-mint-soft p-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">Active resume</p>
-        <p className="mt-2 font-display text-xl font-semibold text-whitish">
-          {hasUpload ? 'Uploaded PDF' : 'Generated from your portfolio data'}
-        </p>
-        <p className="mt-1 font-mono text-[10px] leading-5 text-lightgrey">
-          {hasUpload
-            ? 'The public Resume buttons open the Cloudinary PDF below. The generated PDF is still available at /api/resume.'
-            : 'Every Resume button serves a PDF generated on request from your saved profile, experience, projects and skills.'}
-        </p>
-        {hasUpload && <p className="mt-2 break-all font-mono text-[10px] text-lightgrey">{uploadedUrl}</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="btn-primary btn-xs">Open current resume &#8599;</a>
-          <a href={generatedUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-xs">Open generated PDF</a>
+    <div className="animate-enter space-y-4">
+      <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft via-white to-white p-5 shadow-card sm:p-6">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-teal/10 blur-2xl" />
+        <div className="relative">
+          <p className="eyebrow">Active resume</p>
+          <p className="mt-3 font-display text-xl font-semibold tracking-tight text-whitish">
+            {hasUpload ? 'Uploaded PDF' : 'Generated from your portfolio data'}
+          </p>
+          <p className="mt-2 max-w-2xl font-mono text-[10px] leading-5 text-lightgrey">
+            {hasUpload
+              ? 'The public Resume buttons open the Cloudinary PDF below. The generated PDF is still available at /api/resume.'
+              : 'Every Resume button serves a PDF generated on request from your saved profile, experience, projects and skills.'}
+          </p>
+          {hasUpload && <p className="mt-2 break-all font-mono text-[10px] text-lightgrey">{uploadedUrl}</p>}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={currentUrl} target="_blank" rel="noopener noreferrer" className="btn-primary btn-xs">Open current resume &#8599;</a>
+            <a href={generatedUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-xs">Open generated PDF</a>
+          </div>
         </div>
       </div>
 
-      {error && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
-      {notice && <p role="status" className="border border-success/30 bg-success/5 px-4 py-3 font-mono text-xs text-success">{notice}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{error}</p>}
+      {notice && <p role="status" className="rounded-xl border border-success/25 bg-success/5 px-4 py-3 font-mono text-xs leading-5 text-success">{notice}</p>}
 
-      <form onSubmit={upload} className="border border-secondgrey bg-white p-6">
+      <form onSubmit={upload} className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Upload a resume PDF</p>
-        <p className="mt-1 text-sm leading-6 text-lightgrey">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
           Replaces the public Resume link for every visitor. PDF only, up to 5 MB. The file is stored in Cloudinary folder portfolio/resumes.
         </p>
         <div className="mt-4 max-w-xl">
@@ -101,25 +106,25 @@ export default function ResumePanel({ settings, onSettingsChange }) {
             type="file"
             accept="application/pdf,.pdf"
             onChange={function (e) { setFile((e.target.files && e.target.files[0]) || null); setError(''); }}
-            className="block w-full font-mono text-xs text-lightgrey file:mr-3 file:border file:border-secondgrey file:bg-surface-0 file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-whitish hover:file:border-teal"
+            className={FILE_INPUT_CLASS}
           />
-          {file && <p className="mt-1.5 font-mono text-[10px] text-lightgrey">Selected: {file.name}</p>}
+          {file && <p className="mt-2 font-mono text-[10px] text-lightgrey">Selected: {file.name}</p>}
         </div>
         <button type="submit" className="btn-primary mt-5" disabled={!file || uploading || resetting}>
           {uploading ? 'Uploading...' : 'Upload resume'}
         </button>
       </form>
 
-      <div className="border border-secondgrey bg-white p-6">
+      <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Generated PDF</p>
-        <p className="mt-2 text-sm leading-6 text-lightgrey">
-          The generated resume is always available at <span className="font-mono text-xs text-whitish">GET /api/resume</span>. It is built from:
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
+          The generated resume is always available at <span className="rounded-md bg-surface-0 px-1.5 py-0.5 font-mono text-xs text-teal-deep">GET /api/resume</span>. It is built from:
         </p>
-        <ul className="mt-3 grid gap-1.5 text-sm text-lightgrey sm:grid-cols-2">
+        <ul className="mt-4 grid gap-2.5 text-sm text-lightgrey sm:grid-cols-2">
           {['Full name, title, tagline and contact line', 'Profile bio', 'Experience entries with highlights', 'Up to four featured projects', 'Skills grouped by category', 'Interests'].map(function (line) {
             return (
-              <li key={line} className="flex gap-2">
-                <span className="mt-2 h-1 w-1 shrink-0 bg-teal" aria-hidden="true" />
+              <li key={line} className="flex items-start gap-2.5">
+                <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-teal/20 bg-mint-soft text-[9px] text-teal-deep" aria-hidden="true">&#10003;</span>
                 <span>{line}</span>
               </li>
             );

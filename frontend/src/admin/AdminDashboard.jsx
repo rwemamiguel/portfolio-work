@@ -58,18 +58,21 @@ function Dashboard() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate">
+    <div className="relative flex min-h-screen bg-slate">
+      <div aria-hidden="true" className="pointer-events-none fixed -right-40 -top-40 -z-0 h-[420px] w-[420px] rounded-full bg-teal/10 blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none fixed -left-44 bottom-0 -z-0 h-[380px] w-[380px] rounded-full bg-mint/60 blur-[120px]" />
+
       <AdminSidebar active={section} onSelect={setSection} onLogout={logout} settings={settings} badges={badges} />
       <ToastStack onNavigate={setSection} />
 
-      <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
+      <main className="relative z-10 min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-8">
         {/* Phones and tablets: the sidebar is replaced by a dropdown */}
         <div className="mb-6 flex items-center gap-3 lg:hidden">
           <select
             aria-label="Dashboard section"
             value={section}
             onChange={function (e) { setSection(e.target.value); }}
-            className="min-w-0 flex-1 border border-secondgrey bg-white px-3 py-2 font-mono text-sm text-whitish"
+            className="input min-w-0 flex-1 py-2.5 font-mono text-xs"
           >
             {ITEMS.map(function (item) {
               const count = badges[item.key];
@@ -80,12 +83,20 @@ function Dashboard() {
         </div>
 
         <div className={section === 'analytics' || section === 'appointments' ? 'max-w-7xl' : 'max-w-6xl'}>
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="eyebrow">Admin dashboard</p>
-              <h1 className="mt-1 font-display text-2xl font-semibold text-whitish sm:text-3xl">{current ? current.label : ''}</h1>
+              <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-whitish sm:text-3xl">{current ? current.label : ''}</h1>
             </div>
-            <p className="font-mono text-[10px] text-lightgrey">
+            <p
+              className={
+                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] ' +
+                (live.connected
+                  ? 'border-teal/20 bg-mint-soft/70 text-teal-deep'
+                  : 'border-warning/25 bg-warning/5 text-warning')
+              }
+            >
+              <span className={'h-1.5 w-1.5 rounded-full ' + (live.connected ? 'bg-teal' : 'animate-pulse bg-warning')} aria-hidden="true" />
               {live.connected ? 'Realtime connected' : 'Realtime reconnecting...'}
             </p>
           </div>

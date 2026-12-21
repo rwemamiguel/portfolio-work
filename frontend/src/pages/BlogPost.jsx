@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import PageShell from '../components/PageShell.jsx';
 import Markdown from '../components/Markdown.jsx';
+import { BlogArticleSkeleton } from '../components/Skeleton.jsx';
 import useSeo from '../lib/useSeo.js';
 import { formatDate } from '../lib/format.js';
 import { optimizeImage } from '../lib/images.js';
@@ -61,32 +62,32 @@ export default function BlogPost() {
 
   return (
     <PageShell>
-      {state === 'loading' && <p className="font-mono text-xs text-lightgrey">Loading article...</p>}
+      {state === 'loading' && <BlogArticleSkeleton />}
 
       {state === 'missing' && (
-        <div>
+        <div className="animate-enter rounded-3xl border border-dashed border-secondgrey bg-white/80 px-6 py-14 text-center">
           <p className="eyebrow">404</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold text-whitish">Post not found</h1>
-          <p className="mt-3 max-w-lg text-sm leading-6 text-lightgrey">
+          <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-whitish">Post not found</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-lightgrey">
             This article may have been unpublished, or the link is incorrect.
           </p>
-          <Link to="/blog" className="mt-5 inline-block font-mono text-xs text-teal-deep hover:text-teal">&larr; All articles</Link>
+          <Link to="/blog" className="btn-secondary btn-xs mt-6">&larr; All articles</Link>
         </div>
       )}
 
       {state === 'ready' && post && (
-        <article>
-          <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-teal-deep">
-            {formatDate(post.publishedAt)}
-            {post.readingTime ? ' · ' + post.readingTime + ' min read' : ''}
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-whitish sm:text-5xl">{post.title}</h1>
+        <article className="animate-enter">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="eyebrow">{formatDate(post.publishedAt)}</span>
+            {post.readingTime && <span className="chip">{post.readingTime} min read</span>}
+          </div>
+          <h1 className="mt-5 font-display text-4xl font-semibold leading-tight tracking-tight text-whitish sm:text-5xl">{post.title}</h1>
           {post.excerpt && <p className="mt-5 max-w-2xl text-base leading-7 text-lightgrey">{post.excerpt}</p>}
           {tags.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {tags.map(function (tag) {
                 return (
-                  <span key={tag} className="border border-secondgrey bg-white px-2 py-0.5 font-mono text-[10px] text-lightgrey">
+                  <span key={tag} className="chip">
                     {tag}
                   </span>
                 );
@@ -94,16 +95,20 @@ export default function BlogPost() {
             </div>
           )}
           {post.coverImage && (
-            <img
-              src={optimizeImage(post.coverImage, 1200)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="mt-9 w-full border border-secondgrey object-cover"
-            />
+            <div className="mt-9 overflow-hidden rounded-3xl border border-secondgrey/80 bg-surface-0 shadow-soft">
+              <img
+                src={optimizeImage(post.coverImage, 1200)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="w-full object-cover"
+              />
+            </div>
           )}
           <div className="mt-10"><Markdown text={post.content} /></div>
-          <Link to="/blog" className="mt-12 inline-block font-mono text-xs text-teal-deep hover:text-teal">&larr; All articles</Link>
+          <div className="mt-12 border-t border-secondgrey/70 pt-8">
+            <Link to="/blog" className="btn-secondary btn-xs">&larr; All articles</Link>
+          </div>
         </article>
       )}
     </PageShell>

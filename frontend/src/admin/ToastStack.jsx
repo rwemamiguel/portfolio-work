@@ -13,7 +13,7 @@ export default function ToastStack({ onNavigate }) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed right-4 top-4 z-[80] flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
+    <div className="fixed right-4 top-4 z-[80] flex w-[330px] max-w-[calc(100vw-2rem)] flex-col gap-2.5" aria-live="polite">
       {toasts.map(function (toast) {
         return (
           <button
@@ -24,7 +24,7 @@ export default function ToastStack({ onNavigate }) {
               if (onNavigate && toast.go) onNavigate(toast.go);
               dismissToast(toast.id);
             }}
-            className="border border-teal/40 bg-white px-4 py-3 text-left shadow-card transition-colors hover:border-teal hover:bg-mint-soft"
+            className="animate-pop rounded-2xl border border-teal/25 bg-white/95 px-4 py-3 text-left shadow-soft backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:bg-mint-soft/60"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
               {LABELS[toast.go] || 'Update'}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import FieldForm from './FieldForm.jsx';
+import { ResourceListSkeleton } from '../components/Skeleton.jsx';
 
 // The list + add/edit screen used by Projects, Skills, Experience, Blog and Testimonials.
 export default function ResourceManager({ config }) {
@@ -74,8 +75,10 @@ export default function ResourceManager({ config }) {
 
   if (editing !== undefined) {
     return (
-      <div>
-        <p className="mb-4 font-mono text-xs text-lightgrey">{editing ? 'Editing' : 'New'} {config.singular}</p>
+      <div className="animate-enter">
+        <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal/15 bg-mint-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-teal-deep">
+          {editing ? 'Editing' : 'New'} {config.singular}
+        </p>
         <FieldForm
           fields={config.fields}
           initial={editing || undefined}
@@ -94,7 +97,7 @@ export default function ResourceManager({ config }) {
   });
 
   return (
-    <div>
+    <div className="animate-enter">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
@@ -108,40 +111,42 @@ export default function ResourceManager({ config }) {
             value={query}
             onChange={function (e) { setQuery(e.target.value); }}
             placeholder={'Search ' + config.title.toLowerCase() + '...'}
-            className="input-sm min-w-[180px] flex-1"
+            className="input-sm min-w-[180px] flex-1 sm:max-w-xs"
           />
         )}
-        <span className="ml-auto font-mono text-[10px] text-lightgrey">{items.length} total</span>
+        <span className="chip ml-auto">{items.length} total</span>
       </div>
 
-      {error && <p role="alert" className="mb-4 border border-error/30 bg-error/5 px-3 py-2 font-mono text-xs text-error">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
 
       {loading ? (
-        <p className="font-mono text-xs text-lightgrey">Loading...</p>
+        <ResourceListSkeleton rows={4} />
       ) : items.length === 0 ? (
-        <p className="border border-dashed border-secondgrey px-6 py-12 text-center text-sm text-lightgrey">
+        <p className="rounded-3xl border border-dashed border-secondgrey bg-white/70 px-6 py-14 text-center text-sm text-lightgrey">
           Nothing here yet. Add your first {config.singular}.
         </p>
       ) : (
-        <div className="border border-secondgrey bg-surface-1">
+        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white shadow-card">
           {visible.map(function (item, index) {
             return (
-              <div key={item.id} className="flex items-center gap-4 border-b border-secondgrey px-4 py-3 last:border-b-0">
-                <span className="w-6 shrink-0 font-mono text-[10px] text-muted">{String(index + 1).padStart(2, '0')}</span>
+              <div key={item.id} className="flex flex-wrap items-center gap-3 border-b border-secondgrey/70 px-4 py-3.5 transition-colors last:border-b-0 hover:bg-mint-soft/30 sm:flex-nowrap sm:gap-4">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface-0 font-mono text-[10px] text-lightgrey">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-whitish">{config.rowTitle(item)}</p>
+                  <p className="truncate text-sm font-medium text-whitish">{config.rowTitle(item)}</p>
                   <p className="mt-0.5 truncate font-mono text-[11px] text-lightgrey">{config.rowSubtitle(item)}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-3 font-mono text-xs">
+                <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px]">
                   {config.reorderable && (
-                    <span className="flex gap-1">
-                      <button type="button" title="Move up" aria-label="Move up" disabled={searching || index === 0} onClick={function () { move(index, -1); }} className="px-1 text-lightgrey hover:text-teal-deep disabled:opacity-25">&uarr;</button>
-                      <button type="button" title="Move down" aria-label="Move down" disabled={searching || index === visible.length - 1} onClick={function () { move(index, 1); }} className="px-1 text-lightgrey hover:text-teal-deep disabled:opacity-25">&darr;</button>
+                    <span className="mr-1 flex gap-1">
+                      <button type="button" title="Move up" aria-label="Move up" disabled={searching || index === 0} onClick={function () { move(index, -1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&uarr;</button>
+                      <button type="button" title="Move down" aria-label="Move down" disabled={searching || index === visible.length - 1} onClick={function () { move(index, 1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&darr;</button>
                     </span>
                   )}
-                  <button type="button" onClick={function () { setEditing(item); }} className="text-teal-deep hover:underline">edit</button>
-                  {config.copy && <button type="button" onClick={function () { duplicate(item); }} className="text-lightgrey hover:text-whitish">duplicate</button>}
-                  <button type="button" onClick={function () { remove(item); }} className="text-lightgrey hover:text-error">delete</button>
+                  <button type="button" onClick={function () { setEditing(item); }} className="rounded-lg border border-teal/15 bg-mint-soft/60 px-2.5 py-1.5 text-teal-deep transition-colors hover:border-teal/40 hover:bg-white">edit</button>
+                  {config.copy && <button type="button" onClick={function () { duplicate(item); }} className="rounded-lg border border-secondgrey/80 bg-white px-2.5 py-1.5 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep">duplicate</button>}
+                  <button type="button" onClick={function () { remove(item); }} className="rounded-lg border border-transparent px-2.5 py-1.5 text-lightgrey transition-colors hover:border-error/25 hover:bg-error/5 hover:text-error">delete</button>
                 </div>
               </div>
             );

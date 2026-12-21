@@ -6,6 +6,7 @@ import LiveTracker from './components/LiveTracker.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
 import useSeo from './lib/useSeo.js';
 import PageShell from './components/PageShell.jsx';
+import InitialLoader from './components/InitialLoader.jsx';
 
 // Route-level code splitting keeps the public landing page light; the admin dashboard
 // (with charts and calendar views) and the blog only load when opened.
@@ -14,14 +15,6 @@ const BlogIndex = lazy(function () { return import('./pages/BlogIndex.jsx'); });
 const BlogPost = lazy(function () { return import('./pages/BlogPost.jsx'); });
 const AdminLogin = lazy(function () { return import('./admin/AdminLogin.jsx'); });
 const AdminDashboard = lazy(function () { return import('./admin/AdminDashboard.jsx'); });
-
-function Loading() {
-  return (
-    <div className="grid min-h-screen place-items-center bg-slate font-mono text-xs text-lightgrey" role="status">
-      Loading...
-    </div>
-  );
-}
 
 function NotFound() {
   useSeo({ title: 'Page not found', description: 'The page you requested does not exist.', noindex: true });
@@ -45,7 +38,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <LiveTracker />
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={<InitialLoader />}>
           <Routes>
             <Route path="/" element={<PublicSite />} />
             <Route path="/blog" element={<BlogIndex />} />

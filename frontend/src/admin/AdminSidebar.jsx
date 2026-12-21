@@ -25,16 +25,18 @@ export default function AdminSidebar({ active, onSelect, onLogout, settings, bad
   const name = settings && settings.fullName ? settings.fullName : 'Admin';
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-secondgrey bg-white px-4 py-6 lg:flex">
-      <div className="flex items-center gap-2.5 px-2">
-        <Logo showWordmark={false} size={28} />
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-secondgrey/70 bg-white/80 px-4 py-5 backdrop-blur-xl lg:flex">
+      <div className="flex items-center gap-3 rounded-2xl border border-teal/10 bg-mint-soft/50 px-3 py-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-teal/15 bg-white shadow-card">
+          <Logo showWordmark={false} size={26} />
+        </span>
         <div className="min-w-0">
           <p className="truncate font-display text-sm font-semibold text-whitish">{name}</p>
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Admin console</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-lightgrey">Admin console</p>
         </div>
       </div>
 
-      <nav aria-label="Dashboard sections" className="mt-6 flex flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
+      <nav aria-label="Dashboard sections" className="mt-5 flex flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
         {ITEMS.map(function (item) {
           const isActive = active === item.key;
           const count = Number(badges[item.key]) || 0;
@@ -45,15 +47,17 @@ export default function AdminSidebar({ active, onSelect, onLogout, settings, bad
               aria-current={isActive ? 'page' : undefined}
               onClick={function () { onSelect(item.key); }}
               className={
-                'flex items-center gap-3 border px-3 py-2 text-left text-[13px] transition-colors ' +
+                'group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-[13px] transition-all duration-200 ' +
                 (isActive
-                  ? 'border-teal/30 bg-mint-soft font-medium text-teal-deep'
-                  : 'border-transparent text-lightgrey hover:bg-mint-soft/60 hover:text-whitish')
+                  ? 'border-teal/20 bg-mint-soft font-medium text-teal-deep shadow-[0_8px_20px_-18px_rgba(13,148,136,0.8)]'
+                  : 'border-transparent text-lightgrey hover:bg-mint-soft/50 hover:text-whitish')
               }
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-                <path d={item.icon} />
-              </svg>
+              <span className={'grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors ' + (isActive ? 'bg-white text-teal-deep shadow-card' : 'bg-surface-0/70 text-lightgrey group-hover:bg-white group-hover:text-teal-deep')}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={item.icon} />
+                </svg>
+              </span>
               <span className="flex-1 truncate">{item.label}</span>
               {count > 0 && (
                 <span className="grid h-5 min-w-5 place-items-center rounded-full bg-teal px-1.5 font-mono text-[10px] font-semibold text-white">
@@ -65,11 +69,11 @@ export default function AdminSidebar({ active, onSelect, onLogout, settings, bad
         })}
       </nav>
 
-      <div className="mt-4 space-y-2 border-t border-secondgrey pt-4">
+      <div className="mt-4 space-y-2 border-t border-secondgrey/70 pt-4">
         <a href="/" target="_blank" rel="noreferrer" className="btn-secondary w-full">
           View live site &#8599;
         </a>
-        <button type="button" onClick={onLogout} className="btn-ghost w-full border border-transparent hover:border-secondgrey">
+        <button type="button" onClick={onLogout} className="btn-ghost w-full">
           Log out
         </button>
       </div>

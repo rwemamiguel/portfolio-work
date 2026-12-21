@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import FieldForm from './FieldForm.jsx';
 import { SETTINGS_FIELDS } from './resources.js';
+import { FormSkeleton } from '../components/Skeleton.jsx';
 
 // Website Settings. The White + Teal + Mint palette is fixed, so there is no theme
 // preview here - only content, sections, links, SEO and email options.
@@ -30,17 +31,17 @@ export default function SettingsPanel({ settings: external, onSettingsChange }) 
     if (onSettingsChange) onSettingsChange(updated);
   }
 
-  if (loadError) return <p role="alert" className="font-mono text-xs text-error">{loadError}</p>;
-  if (!current) return <p className="font-mono text-xs text-lightgrey">Loading settings...</p>;
+  if (loadError) return <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{loadError}</p>;
+  if (!current) return <FormSkeleton rows={5} />;
 
   return (
-    <div>
+    <div className="animate-enter">
       {saved && (
-        <p role="status" className="mb-4 border border-success/30 bg-success/5 px-3 py-2 font-mono text-xs text-success">
+        <p role="status" className="mb-4 rounded-xl border border-success/25 bg-success/5 px-4 py-3 font-mono text-xs leading-5 text-success">
           Settings saved. Open public tabs update immediately.
         </p>
       )}
-      <p className="mb-4 font-mono text-[10px] leading-5 text-lightgrey">
+      <p className="mb-4 rounded-xl border border-teal/15 bg-mint-soft/60 px-4 py-3 font-mono text-[10px] leading-5 text-lightgrey">
         The visual identity (White + Teal + Mint, light mode) is fixed. The Resume upload and active resume link live under Resume.
       </p>
       <FieldForm key={current.id || 'settings'} fields={SETTINGS_FIELDS} initial={current} onSubmit={save} submitLabel="Save settings" />

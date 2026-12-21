@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
 import { useAdminLive } from './AdminLive.jsx';
 import LivePanel from './LivePanel.jsx';
+import { OverviewSkeleton } from '../components/Skeleton.jsx';
 
 function Card({ label, value, note, go, highlight, onNavigate }) {
   return (
@@ -9,12 +10,12 @@ function Card({ label, value, note, go, highlight, onNavigate }) {
       type="button"
       onClick={function () { if (onNavigate) onNavigate(go); }}
       className={
-        'border bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-teal/50 hover:shadow-card ' +
-        (highlight ? 'border-teal/50' : 'border-secondgrey')
+        'group rounded-2xl border bg-white/95 p-5 text-left shadow-card backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-lift ' +
+        (highlight ? 'border-teal/50 bg-mint-soft/40' : 'border-secondgrey/80')
       }
     >
-      <p className="font-display text-3xl font-semibold text-whitish">{value}</p>
-      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
+      <p className="font-display text-3xl font-semibold tracking-tight text-whitish">{value}</p>
+      <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
       {note && <p className="mt-1 font-mono text-[10px] text-lightgrey">{note}</p>}
     </button>
   );
@@ -67,8 +68,8 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
     return function () { window.clearTimeout(timer); };
   }, [tick, load]);
 
-  if (error && !data) return <p className="font-mono text-xs text-error">{error}</p>;
-  if (!data) return <p className="font-mono text-xs text-lightgrey">Loading...</p>;
+  if (error && !data) return <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>;
+  if (!data) return <OverviewSkeleton />;
 
   const unread = Number(data.inbox.unread) || 0;
   const published = data.posts.filter(function (p) { return p.published; }).length;
@@ -104,10 +105,10 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
   const source = settings.resumeUrl ? 'Uploaded PDF' : 'Generated from your profile data';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <LivePanel />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
         {cards.map(function (card) {
           return (
             <Card
@@ -124,36 +125,41 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="border border-secondgrey bg-white p-6">
-          <div className="mb-4 flex items-center justify-between">
+        <div className="panel p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <p className="eyebrow">Setup checklist</p>
-            <p className="font-mono text-xs text-lightgrey">{doneCount} / {checklist.length} done</p>
+            <p className="font-mono text-[11px] text-lightgrey">{doneCount} / {checklist.length} done</p>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {checklist.map(function (item) {
               return (
-                <button key={item.text} type="button" onClick={function () { onNavigate(item.go); }} className="flex w-full items-center gap-3 py-1 text-left text-sm">
-                  <span className={'grid h-4 w-4 shrink-0 place-items-center border text-[10px] ' + (item.done ? 'border-teal bg-teal text-white' : 'border-secondgrey text-transparent')}>
+                <button
+                  key={item.text}
+                  type="button"
+                  onClick={function () { onNavigate(item.go); }}
+                  className="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition-colors hover:bg-mint-soft/50"
+                >
+                  <span className={'grid h-5 w-5 shrink-0 place-items-center rounded-md border text-[10px] transition-colors ' + (item.done ? 'border-teal bg-teal text-white' : 'border-secondgrey bg-white text-transparent')}>
                     &#10003;
                   </span>
-                  <span className={item.done ? 'text-lightgrey line-through' : 'text-whitish hover:text-teal-deep'}>{item.text}</span>
+                  <span className={item.done ? 'text-lightgrey line-through' : 'text-whitish group-hover:text-teal-deep'}>{item.text}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {data.upcoming.length > 0 && (
-            <div className="border border-secondgrey bg-white p-6">
-              <div className="mb-3 flex items-center justify-between">
+            <div className="panel p-6">
+              <div className="mb-4 flex items-center justify-between gap-2">
                 <p className="eyebrow">Next appointments</p>
                 <button type="button" onClick={function () { onNavigate('appointments'); }} className="font-mono text-[10px] text-teal-deep hover:underline">View all</button>
               </div>
               <ul className="space-y-3">
                 {data.upcoming.slice(0, 3).map(function (appointment) {
                   return (
-                    <li key={appointment.id} className="border-b border-secondgrey pb-3 text-sm last:border-b-0 last:pb-0">
+                    <li key={appointment.id} className="rounded-xl border border-secondgrey/70 bg-surface-0/50 px-3.5 py-3 text-sm">
                       <p className="truncate font-medium text-whitish">{appointment.eventTitle || 'Appointment'}</p>
                       <p className="mt-0.5 truncate font-mono text-[11px] text-lightgrey">
                         {new Date(appointment.startTime).toLocaleString()} · {appointment.attendeeName || appointment.attendeeEmail}
@@ -165,9 +171,9 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
             </div>
           )}
 
-          <div className="border border-secondgrey bg-white p-6">
+          <div className="panel p-6">
             <p className="eyebrow">Resume</p>
-            <p className="mt-2 text-sm text-whitish">{source}</p>
+            <p className="mt-3 text-sm font-medium text-whitish">{source}</p>
             <p className="mt-1 font-mono text-[10px] text-lightgrey">Public link: /api/resume</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={function () { onNavigate('resume'); }} className="btn-secondary btn-xs">Manage resume</button>

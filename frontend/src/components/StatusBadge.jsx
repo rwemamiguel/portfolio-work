@@ -17,7 +17,7 @@ export default function StatusBadge({ settings }) {
   if (!settings) return null;
   const info = statusInfo(settings);
   return (
-    <div className="mb-5 inline-flex items-center gap-2 border border-secondgrey bg-surface-1 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey shadow-card sm:text-[11px]">
+    <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-teal/20 bg-white/85 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-teal-deep shadow-card backdrop-blur sm:text-[11px]">
       <span className="relative flex h-2 w-2">
         {info.ping && <span className={'absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ' + info.dot} />}
         <span className={'relative inline-flex h-2 w-2 rounded-full ' + info.dot} />

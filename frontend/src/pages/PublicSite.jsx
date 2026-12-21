@@ -14,6 +14,7 @@ import Testimonials from '../components/Testimonials.jsx';
 import BlogSection from '../components/BlogSection.jsx';
 import Contact from '../components/Contact.jsx';
 import Footer from '../components/Footer.jsx';
+import { HomeSkeleton } from '../components/Skeleton.jsx';
 
 // Fallback order used until settings load or if the saved order is incomplete.
 const DEFAULT_ORDER = ['hero', 'about', 'skills', 'projects', 'experience', 'github', 'testimonials', 'blog', 'contact'];
@@ -28,21 +29,28 @@ export default function PublicSite() {
   const [github, setGithub] = useState(null);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollPct, setScrollPct] = useState(0);
+  const [booted, setBooted] = useState(false);
 
   // ------------------------------------------------------------------ data
   useEffect(function () {
     initCalEmbed();
     let active = true;
+    let remaining = 7;
+    function settle() {
+      remaining -= 1;
+      if (active && remaining <= 0) setBooted(true);
+    }
 
-    api.getSettings().then(function (data) { if (active) setSettings(data); }).catch(function () {});
-    api.getProjects().then(function (data) { if (active) setProjects(Array.isArray(data) ? data : []); }).catch(function () {});
-    api.getSkills().then(function (data) { if (active) setSkills(Array.isArray(data) ? data : []); }).catch(function () {});
-    api.getExperience().then(function (data) { if (active) setExperience(Array.isArray(data) ? data : []); }).catch(function () {});
-    api.getTestimonials().then(function (data) { if (active) setTestimonials(Array.isArray(data) ? data : []); }).catch(function () {});
-    api.getPosts().then(function (data) { if (active) setPosts(Array.isArray(data) ? data : []); }).catch(function () {});
+    api.getSettings().then(function (data) { if (active) setSettings(data); }).catch(function () {}).finally(settle);
+    api.getProjects().then(function (data) { if (active) setProjects(Array.isArray(data) ? data : []); }).catch(function () {}).finally(settle);
+    api.getSkills().then(function (data) { if (active) setSkills(Array.isArray(data) ? data : []); }).catch(function () {}).finally(settle);
+    api.getExperience().then(function (data) { if (active) setExperience(Array.isArray(data) ? data : []); }).catch(function () {}).finally(settle);
+    api.getTestimonials().then(function (data) { if (active) setTestimonials(Array.isArray(data) ? data : []); }).catch(function () {}).finally(settle);
+    api.getPosts().then(function (data) { if (active) setPosts(Array.isArray(data) ? data : []); }).catch(function () {}).finally(settle);
     api.getGithub()
       .then(function (data) { if (active) setGithub({ state: 'ready', data: data }); })
-      .catch(function () { if (active) setGithub({ state: 'error', data: null }); });
+      .catch(function () { if (active) setGithub({ state: 'error', data: null }); })
+      .finally(settle);
 
     return function () { active = false; };
   }, []);
@@ -154,7 +162,7 @@ export default function PublicSite() {
     );
     nodes.forEach(function (node) { observer.observe(node); });
     return function () { observer.disconnect(); };
-  }, [sectionSignature, settings]);
+  }, [sectionSignature, settings, booted]);
 
   const sections = {
     hero: (
@@ -189,9 +197,13 @@ export default function PublicSite() {
       />
 
       <main>
-        {sectionState.visible.map(function (key) {
-          return <div key={key} className="contents">{sections[key]}</div>;
-        })}
+        {!booted ? (
+          <HomeSkeleton />
+        ) : (
+          sectionState.visible.map(function (key) {
+            return <div key={key} className="contents">{sections[key]}</div>;
+          })
+        )}
       </main>
 
       <Footer settings={settings} hiddenSections={sectionState.hidden} />

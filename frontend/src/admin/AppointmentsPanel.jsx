@@ -14,6 +14,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { api } from '../api/client.js';
 import { toDateInput } from '../lib/format.js';
 import { useAdminLive } from './AdminLive.jsx';
+import { TableSkeleton, CalendarSkeleton, Skeleton } from '../components/Skeleton.jsx';
 
 const BROWSER_TZ = (function () {
   try {
@@ -275,10 +276,10 @@ export default function AppointmentsPanel() {
   const selectedZoneDiffers = Boolean(selectedZone && selectedZone !== BROWSER_TZ);
 
   return (
-    <div className="space-y-4">
+    <div className="animate-enter space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-secondgrey bg-white p-4">
-        <div className="flex gap-1" role="group" aria-label="Appointments view">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur">
+        <div className="flex gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Appointments view">
           {[{ value: 'list', label: 'List' }, { value: 'calendar', label: 'Calendar' }].map(function (option) {
             const active = view === option.value;
             return (
@@ -287,7 +288,7 @@ export default function AppointmentsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setView(option.value); }}
-                className={'px-4 py-2 font-mono text-xs transition-colors ' + (active ? 'bg-teal-deep text-white' : 'text-lightgrey hover:bg-mint-soft hover:text-whitish')}
+                className={'rounded-full px-4 py-2 font-mono text-xs transition-all duration-200 ' + (active ? 'bg-teal-deep text-white shadow-[0_8px_16px_-12px_rgba(17,94,89,0.9)]' : 'text-lightgrey hover:bg-white hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -301,7 +302,7 @@ export default function AppointmentsPanel() {
 
       {/* List filters */}
       {view === 'list' && (
-        <div className="grid gap-3 border border-secondgrey bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
           <div>
             <label className="label" htmlFor="appt-scope">When</label>
             <select id="appt-scope" className="input-sm" value={scope} onChange={function (e) { setScope(e.target.value); }}>
@@ -338,14 +339,21 @@ export default function AppointmentsPanel() {
 
       {/* Calendar controls */}
       {view === 'calendar' && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-secondgrey bg-white px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 px-4 py-3 shadow-card backdrop-blur">
           <div className="flex items-center gap-2">
             <button type="button" className="btn-secondary btn-xs" onClick={function () { setMonthDate(function (d) { return subMonths(d, 1); }); }} aria-label="Previous month">&larr;</button>
             <button type="button" className="btn-secondary btn-xs" onClick={function () { setMonthDate(startOfMonth(new Date())); }}>Today</button>
             <button type="button" className="btn-secondary btn-xs" onClick={function () { setMonthDate(function (d) { return addMonths(d, 1); }); }} aria-label="Next month">&rarr;</button>
           </div>
-          <p className="font-display text-lg font-semibold text-whitish">{format(monthDate, 'MMMM yyyy')}</p>
-          <span className="font-mono text-[10px] text-lightgrey">{calLoading ? 'Loading...' : monthItems.length + (monthItems.length === 1 ? ' booking' : ' bookings')}</span>
+          <p className="font-display text-lg font-semibold tracking-tight text-whitish">{format(monthDate, 'MMMM yyyy')}</p>
+          {calLoading ? (
+            <span role="status" aria-label="Loading bookings" className="chip font-mono">
+              <span className="sr-only">Loading bookings...</span>
+              <Skeleton className="skeleton-pill h-3 w-16" />
+            </span>
+          ) : (
+            <span className="chip font-mono">{monthItems.length + (monthItems.length === 1 ? ' booking' : ' bookings')}</span>
+          )}
         </div>
       )}
 
@@ -353,108 +361,123 @@ export default function AppointmentsPanel() {
         {/* Main: list or calendar */}
         <div className="min-w-0">
           {view === 'list' ? (
-            <div className="border border-secondgrey bg-white">
-              {listError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{listError}</p>}
-              {listLoading && listItems.length === 0 ? (
-                <p className="px-5 py-10 font-mono text-xs text-lightgrey">Loading appointments...</p>
-              ) : listItems.length === 0 ? (
-                <div className="px-6 py-12 text-center">
-                  <p className="font-display text-lg text-whitish">No appointments found</p>
-                  <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-lightgrey">
-                    {hasListFilters
-                      ? 'No bookings match these filters. Try a wider date range or "All".'
-                      : 'When a visitor books through Cal.com, the signed webhook creates an appointment here automatically.'}
-                  </p>
-                  {hasListFilters && (
-                    <button
-                      type="button"
-                      className="btn-secondary btn-xs mt-4"
-                      onClick={function () { setScope('upcoming'); setStatus(''); setQueryInput(''); setQuery(''); setFromDate(''); setToDate(''); }}
-                    >
-                      Clear filters
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[640px] border-collapse text-left">
-                    <thead>
-                      <tr>
-                        <th className="table-head">When ({BROWSER_TZ})</th>
-                        <th className="table-head">Attendee</th>
-                        <th className="table-head">Event</th>
-                        <th className="table-head">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {listItems.map(function (item) {
-                        const active = selected && selected.id === item.id;
-                        const zone = attendeeZone(item);
-                        return (
-                          <tr
-                            key={item.id}
-                            onClick={function () { openAppointment(item); }}
-                            className={'cursor-pointer border-b border-secondgrey align-top transition-colors last:border-b-0 ' + (active ? 'bg-mint-soft' : 'hover:bg-mint-soft/50')}
-                          >
-                            <td className="px-4 py-3">
-                              <button
-                                type="button"
-                                onClick={function (e) { e.stopPropagation(); openAppointment(item); }}
-                                className="text-left text-sm text-whitish hover:text-teal-deep"
-                              >
-                                {inZone(item.startTime, BROWSER_TZ, 'EEE, MMM d yyyy')}
-                                <span className="block font-mono text-[11px] text-lightgrey">
-                                  {inZone(item.startTime, BROWSER_TZ, 'HH:mm')} – {inZone(item.endTime, BROWSER_TZ, 'HH:mm')}
-                                </span>
-                                {zone && zone !== BROWSER_TZ && (
-                                  <span className="mt-0.5 block font-mono text-[10px] text-muted">their time {inZone(item.startTime, zone, 'HH:mm')}</span>
-                                )}
-                              </button>
-                            </td>
-                            <td className="px-4 py-3">
-                              <p className="text-sm text-whitish">{item.attendeeName || '(No name)'}</p>
-                              <p className="break-all font-mono text-[11px] text-lightgrey">{item.attendeeEmail || ''}</p>
-                            </td>
-                            <td className="px-4 py-3">
-                              <p className="text-sm text-whitish">{item.eventTitle || 'Appointment'}</p>
-                              {item.meetingUrl && <p className="mt-0.5 font-mono text-[10px] text-teal-deep">Meeting link attached</p>}
-                            </td>
-                            <td className="px-4 py-3"><StatusBadge status={item.status} /></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+            listLoading && listItems.length === 0 ? (
+              <TableSkeleton rows={6} />
+            ) : (
+              <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+                {listError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{listError}</p>}
+                {listItems.length === 0 ? (
+                  <div className="px-6 py-14 text-center">
+                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <rect x="4" y="6" width="16" height="15" rx="2" />
+                        <path d="M4 10h16M8 3v4M16 3v4" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                    <p className="mt-4 font-display text-lg font-semibold text-whitish">No appointments found</p>
+                    <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-lightgrey">
+                      {hasListFilters
+                        ? 'No bookings match these filters. Try a wider date range or "All".'
+                        : 'When a visitor books through Cal.com, the signed webhook creates an appointment here automatically.'}
+                    </p>
+                    {hasListFilters && (
+                      <button
+                        type="button"
+                        className="btn-secondary btn-xs mt-4"
+                        onClick={function () { setScope('upcoming'); setStatus(''); setQueryInput(''); setQuery(''); setFromDate(''); setToDate(''); }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[640px] border-collapse text-left">
+                      <thead>
+                        <tr>
+                          <th className="table-head">When ({BROWSER_TZ})</th>
+                          <th className="table-head">Attendee</th>
+                          <th className="table-head">Event</th>
+                          <th className="table-head">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {listItems.map(function (item) {
+                          const active = selected && selected.id === item.id;
+                          const zone = attendeeZone(item);
+                          return (
+                            <tr
+                              key={item.id}
+                              onClick={function () { openAppointment(item); }}
+                              className={'cursor-pointer border-b border-secondgrey/60 align-top transition-colors last:border-b-0 ' + (active ? 'bg-mint-soft/70' : 'hover:bg-mint-soft/35')}
+                            >
+                              <td className="px-4 py-3.5">
+                                <button
+                                  type="button"
+                                  onClick={function (e) { e.stopPropagation(); openAppointment(item); }}
+                                  className="text-left text-sm font-medium text-whitish hover:text-teal-deep"
+                                >
+                                  {inZone(item.startTime, BROWSER_TZ, 'EEE, MMM d yyyy')}
+                                  <span className="block font-mono text-[11px] font-normal text-lightgrey">
+                                    {inZone(item.startTime, BROWSER_TZ, 'HH:mm')} – {inZone(item.endTime, BROWSER_TZ, 'HH:mm')}
+                                  </span>
+                                  {zone && zone !== BROWSER_TZ && (
+                                    <span className="mt-0.5 block font-mono text-[10px] font-normal text-muted">their time {inZone(item.startTime, zone, 'HH:mm')}</span>
+                                  )}
+                                </button>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <p className="text-sm text-whitish">{item.attendeeName || '(No name)'}</p>
+                                <p className="break-all font-mono text-[11px] text-lightgrey">{item.attendeeEmail || ''}</p>
+                              </td>
+                              <td className="px-4 py-3.5">
+                                <p className="text-sm text-whitish">{item.eventTitle || 'Appointment'}</p>
+                                {item.meetingUrl && <p className="mt-0.5 font-mono text-[10px] text-teal-deep">Meeting link attached</p>}
+                              </td>
+                              <td className="px-4 py-3.5"><StatusBadge status={item.status} /></td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-              {list && list.pages > 1 && (
-                <div className="flex items-center justify-between gap-2 border-t border-secondgrey px-3 py-2.5">
-                  <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
-                  <span className="font-mono text-[10px] text-lightgrey">Page {list.page} of {list.pages} · {list.total} total</span>
-                  <button type="button" className="btn-secondary btn-xs" disabled={page >= list.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>
-                </div>
-              )}
-            </div>
+                {list && list.pages > 1 && (
+                  <div className="flex items-center justify-between gap-2 border-t border-secondgrey/70 px-3 py-3">
+                    <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
+                    <span className="font-mono text-[10px] text-lightgrey">Page {list.page} of {list.pages} · {list.total} total</span>
+                    <button type="button" className="btn-secondary btn-xs" disabled={page >= list.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>
+                  </div>
+                )}
+              </div>
+            )
+          ) : calLoading && monthItems.length === 0 ? (
+            <>
+              {calError && <p role="alert" className="mb-3 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{calError}</p>}
+              <CalendarSkeleton />
+            </>
           ) : (
-            <div className="border border-secondgrey bg-white">
+            <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
               {calError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{calError}</p>}
-              <div className="grid grid-cols-7 border-b border-secondgrey bg-surface-0">
+              <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
-                  return <div key={day} className="px-2 py-2 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
+                  return <div key={day} className="px-2 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
                 })}
               </div>
               <div className="grid grid-cols-7">
-                {gridDays.map(function (day) {
+                {gridDays.map(function (day, dayIndex) {
                   const key = format(day, 'yyyy-MM-dd');
                   const dayItems = byDay[key] || [];
                   const inMonth = isSameMonth(day, monthDate);
                   const today = format(new Date(), 'yyyy-MM-dd') === key;
+                  const lastCol = dayIndex % 7 === 6;
                   return (
                     <div
                       key={key}
                       className={
-                        'min-h-[112px] border-b border-r border-secondgrey p-1.5 [&:nth-child(7n)]:border-r-0 ' +
+                        'min-h-[112px] border-b border-secondgrey/60 p-1.5 ' +
+                        (lastCol ? '' : 'border-r ') +
                         (inMonth ? 'bg-white' : 'bg-surface-0/60')
                       }
                     >
@@ -479,7 +502,7 @@ export default function AppointmentsPanel() {
                               title={(item.attendeeName || 'Appointment') + ' · ' + (STATUS_META[item.status] || {}).label}
                               onClick={function () { openAppointment(item); }}
                               className={
-                                'block w-full truncate border px-1.5 py-0.5 text-left font-mono text-[10px] transition-colors ' +
+                                'block w-full truncate rounded-md border px-1.5 py-0.5 text-left font-mono text-[10px] transition-colors ' +
                                 (CHIP_META[item.status] || CHIP_META.scheduled) +
                                 (active ? ' ring-1 ring-teal' : '')
                               }
@@ -503,7 +526,7 @@ export default function AppointmentsPanel() {
               {Object.keys(STATUS_META).map(function (key) {
                 return (
                   <span key={key} className="flex items-center gap-1.5">
-                    <span className={'inline-block h-2.5 w-2.5 border ' + CHIP_META[key]} />
+                    <span className={'inline-block h-2.5 w-2.5 rounded-sm border ' + CHIP_META[key]} />
                     {STATUS_META[key].label}
                   </span>
                 );
@@ -513,10 +536,16 @@ export default function AppointmentsPanel() {
         </div>
 
         {/* Detail */}
-        <aside className="min-w-0 border border-secondgrey bg-white p-5">
+        <aside className="min-w-0 self-start rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
           {!selected ? (
-            <div className="py-8 text-center">
-              <p className="font-display text-lg text-whitish">Select an appointment</p>
+            <div className="py-6 text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <rect x="4" y="6" width="16" height="15" rx="2" />
+                  <path d="M4 10h16M8 3v4M16 3v4" strokeLinecap="round" />
+                </svg>
+              </span>
+              <p className="mt-4 font-display text-lg font-semibold text-whitish">Select an appointment</p>
               <p className="mt-2 text-sm leading-6 text-lightgrey">
                 Pick a booking from the list or calendar to see the attendee details, meeting link and your private notes.
               </p>
@@ -526,14 +555,14 @@ export default function AppointmentsPanel() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="eyebrow">Appointment</p>
-                  <h2 className="mt-1 break-words font-display text-xl font-semibold text-whitish">{selected.eventTitle || 'Appointment'}</h2>
+                  <h2 className="mt-2 break-words font-display text-xl font-semibold tracking-tight text-whitish">{selected.eventTitle || 'Appointment'}</h2>
                 </div>
                 <StatusBadge status={selected.status} />
               </div>
 
-              <dl className="mt-5 space-y-3 text-sm">
-                <div>
-                  <dt className="label mb-0.5">When ({BROWSER_TZ})</dt>
+              <dl className="mt-5 space-y-3.5 text-sm">
+                <div className="rounded-xl border border-secondgrey/70 bg-surface-0/50 px-3.5 py-3">
+                  <dt className="label mb-1">When ({BROWSER_TZ})</dt>
                   <dd className="text-whitish">
                     {inZone(selected.startTime, BROWSER_TZ, 'EEEE, MMM d, yyyy')}
                     <span className="block font-mono text-xs text-lightgrey">
@@ -582,13 +611,13 @@ export default function AppointmentsPanel() {
                 {selected.cancellationReason && (
                   <div>
                     <dt className="label mb-0.5">Cancellation reason</dt>
-                    <dd className="border border-error/30 bg-error/5 px-3 py-2 text-sm text-error">{selected.cancellationReason}</dd>
+                    <dd className="rounded-xl border border-error/25 bg-error/5 px-3.5 py-2.5 text-sm text-error">{selected.cancellationReason}</dd>
                   </div>
                 )}
                 {selected.additionalInfo && (
                   <div>
                     <dt className="label mb-0.5">Notes from the visitor</dt>
-                    <dd className="whitespace-pre-wrap break-words border border-secondgrey bg-surface-0 p-3 text-sm leading-6 text-lightgrey">{selected.additionalInfo}</dd>
+                    <dd className="whitespace-pre-wrap break-words rounded-xl border border-secondgrey/80 bg-surface-0/70 p-3.5 text-sm leading-6 text-lightgrey">{selected.additionalInfo}</dd>
                   </div>
                 )}
                 <div>
@@ -606,17 +635,17 @@ export default function AppointmentsPanel() {
               </dl>
 
               {selected.rescheduleUid && (
-                <p className="mt-3 border border-warning/30 bg-warning/5 px-3 py-2 font-mono text-[10px] leading-5 text-warning">
+                <p className="mt-3 rounded-xl border border-warning/25 bg-warning/5 px-3.5 py-2.5 font-mono text-[10px] leading-5 text-warning">
                   This booking replaced an earlier one (previous booking id {selected.rescheduleUid}). The earlier record is kept for history.
                 </p>
               )}
               {selected.rescheduledToUid && (
-                <p className="mt-3 border border-warning/30 bg-warning/5 px-3 py-2 font-mono text-[10px] leading-5 text-warning">
+                <p className="mt-3 rounded-xl border border-warning/25 bg-warning/5 px-3.5 py-2.5 font-mono text-[10px] leading-5 text-warning">
                   Superseded: this booking was moved to a new time. The newer record holds the active booking.
                 </p>
               )}
 
-              <form onSubmit={saveNote} className="mt-6 border-t border-secondgrey pt-5">
+              <form onSubmit={saveNote} className="mt-6 border-t border-secondgrey/70 pt-5">
                 <label className="label" htmlFor="appt-note">Private internal note</label>
                 <textarea
                   id="appt-note"
@@ -633,7 +662,7 @@ export default function AppointmentsPanel() {
                 </button>
               </form>
 
-              <p className="mt-5 border-t border-secondgrey pt-4 font-mono text-[10px] leading-5 text-lightgrey">
+              <p className="mt-5 border-t border-secondgrey/70 pt-4 font-mono text-[10px] leading-5 text-lightgrey">
                 Booking state (scheduled, rescheduled, cancelled, rejected) changes only through verified Cal.com webhooks, so this panel is read-only for dates and status.
               </p>
             </div>

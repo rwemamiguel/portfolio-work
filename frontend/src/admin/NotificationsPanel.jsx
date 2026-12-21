@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { formatDateTime } from '../lib/format.js';
 import { useAdminLive } from './AdminLive.jsx';
+import { NotificationsSkeleton } from '../components/Skeleton.jsx';
 
 const TYPES = [
   { value: '', label: 'All types' },
@@ -141,9 +142,9 @@ export default function NotificationsPanel({ onNavigate }) {
   const hasFilters = statusFilter !== 'all' || typeFilter !== '';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3 border border-secondgrey bg-white p-4">
-        <div className="flex gap-1" role="group" aria-label="Filter notifications by read state">
+    <div className="animate-enter space-y-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur">
+        <div className="flex gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Filter notifications by read state">
           {[{ value: 'all', label: 'All' }, { value: 'unread', label: 'Unread' }].map(function (option) {
             const active = statusFilter === option.value;
             return (
@@ -152,7 +153,7 @@ export default function NotificationsPanel({ onNavigate }) {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setStatusFilter(option.value); }}
-                className={'border px-3 py-1.5 font-mono text-[11px] transition-colors ' + (active ? 'border-teal bg-teal text-white' : 'border-secondgrey bg-white text-lightgrey hover:border-teal/50 hover:text-whitish')}
+                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -175,15 +176,20 @@ export default function NotificationsPanel({ onNavigate }) {
         </div>
       </div>
 
-      {error && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
-      {actionError && <p role="alert" className="border border-error/30 bg-error/5 px-4 py-3 font-mono text-xs text-error">{actionError}</p>}
-      {notice && <p role="status" className="border border-success/30 bg-success/5 px-4 py-3 font-mono text-xs text-success">{notice}</p>}
+      {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{error}</p>}
+      {actionError && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{actionError}</p>}
+      {notice && <p role="status" className="rounded-xl border border-success/25 bg-success/5 px-4 py-3 font-mono text-xs leading-5 text-success">{notice}</p>}
 
       {loading && items.length === 0 ? (
-        <p className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center font-mono text-xs text-lightgrey">Loading notifications...</p>
+        <NotificationsSkeleton rows={5} />
       ) : items.length === 0 ? (
-        <div className="border border-dashed border-secondgrey bg-white px-6 py-12 text-center">
-          <p className="font-display text-lg text-whitish">No notifications here</p>
+        <div className="rounded-3xl border border-dashed border-secondgrey bg-white/85 px-6 py-14 text-center shadow-card">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4" />
+            </svg>
+          </span>
+          <p className="mt-4 font-display text-lg font-semibold text-whitish">No notifications here</p>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-lightgrey">
             {hasFilters
               ? 'Nothing matches these filters.'
@@ -196,11 +202,11 @@ export default function NotificationsPanel({ onNavigate }) {
           )}
         </div>
       ) : (
-        <div className="border border-secondgrey bg-white">
+        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
           {items.map(function (item) {
             return (
-              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey px-4 py-3.5 last:border-b-0 ' + (item.read ? 'bg-white' : 'bg-mint-soft/60')}>
-                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal')} aria-label={item.read ? 'Read' : 'Unread'} />
+              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-white hover:bg-mint-soft/25' : 'bg-mint-soft/55 hover:bg-mint-soft/70')}>
+                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal shadow-[0_0_0_4px_rgba(13,148,136,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={'badge ' + (TYPE_CLASS[item.type] || 'border-secondgrey bg-surface-0 text-lightgrey')}>
@@ -231,7 +237,7 @@ export default function NotificationsPanel({ onNavigate }) {
       )}
 
       {result && result.pages > 1 && (
-        <div className="flex items-center justify-between gap-2 border border-secondgrey bg-white px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-secondgrey/80 bg-white/95 px-3 py-2.5 shadow-card backdrop-blur">
           <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
           <span className="font-mono text-[10px] text-lightgrey">Page {result.page} of {result.pages}</span>
           <button type="button" className="btn-secondary btn-xs" disabled={page >= result.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>

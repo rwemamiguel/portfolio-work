@@ -20,76 +20,83 @@ export default function About({ settings }) {
   const location = settings?.location || '';
 
   return (
-    <section id="about" className="relative overflow-hidden border-t border-secondgrey">
-      <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
-        <div className="mb-12 flex items-center gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-teal">01</span>
-          <h2 className="reveal font-display text-3xl font-semibold text-whitish sm:text-4xl">About</h2>
-          <span className="h-px flex-1 bg-secondgrey" />
+    <section id="about" className="relative overflow-hidden border-t border-secondgrey/70">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-28">
+        <div className="mb-12 flex items-center gap-3">
+          <span className="inline-grid h-7 min-w-7 place-items-center rounded-full bg-teal-deep px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white shadow-[0_8px_18px_-10px_rgba(17,94,89,0.9)]">01</span>
+          <h2 className="reveal font-display text-3xl font-semibold tracking-tight text-whitish sm:text-4xl">About</h2>
+          <span className="h-px flex-1 bg-gradient-to-r from-secondgrey to-transparent" />
         </div>
 
-        <div className="grid items-start gap-12 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-20">
+        <div className="grid items-start gap-12 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
           {/* Profile image */}
-          <div className="group relative">
-            <div className="relative aspect-square overflow-hidden border border-secondgrey bg-surface-0 shadow-card">
+          <div className="group relative isolate max-w-[340px] animate-enter">
+            <div aria-hidden="true" className="absolute -inset-3 -z-10 rounded-[2.25rem] bg-gradient-to-br from-mint via-white to-teal/10 opacity-80 blur-[1px]" />
+            <div className="relative aspect-square overflow-hidden rounded-3xl border border-white/80 bg-surface-0 shadow-soft">
               <img
                 src={photoUrl}
                 alt={settings?.fullName ? 'Portrait of ' + settings.fullName : 'Profile photo'}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 onError={function (event) {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = '/images/profile.jpg';
                 }}
               />
-              <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-teal transition-all duration-500 group-hover:w-full" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-3xl shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]" />
+              <span className="absolute bottom-0 left-0 h-1 w-0 rounded-r-full bg-gradient-to-r from-teal-deep to-teal transition-all duration-500 group-hover:w-full" />
             </div>
 
-            <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">
+            <div className="mt-4 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">
               <span>Profile / 01</span>
-              {location && <span>{location}</span>}
+              {location && <span className="rounded-full border border-secondgrey/70 bg-white/80 px-2.5 py-1 text-teal-deep shadow-[0_6px_16px_-12px_rgba(36,50,71,0.5)]">{location}</span>}
             </div>
 
-            <span className="pointer-events-none absolute -right-2 -top-2 h-8 w-8 border-r border-t border-teal/40" />
-            <span className="pointer-events-none absolute -bottom-2 -left-2 h-8 w-8 border-b border-l border-teal/30" />
+            <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 h-8 w-8 rounded-tr-2xl border-r-2 border-t-2 border-teal/25" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-3 -left-3 h-8 w-8 rounded-bl-2xl border-b-2 border-l-2 border-teal/20" />
           </div>
 
           {/* Content */}
           <div className="max-w-3xl">
             {bio && (
               <div className="mb-8">
-                <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-teal-deep">Who I am</span>
-                <p className="mt-4 max-w-2xl font-display text-xl leading-relaxed text-whitish sm:text-2xl">{bio}</p>
+                <span className="inline-flex items-center gap-2 rounded-full border border-teal/15 bg-mint-soft px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-teal-deep">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal" />
+                  Who I am
+                </span>
+                <p className="mt-5 max-w-2xl font-display text-xl leading-relaxed tracking-tight text-whitish sm:text-2xl">{bio}</p>
               </div>
             )}
 
             {strengths.length > 0 && (
-              <div className="border-y border-secondgrey">
-                <div className="grid sm:grid-cols-3">
-                  {strengths.slice(0, 6).map(function (strength, index) {
-                    return (
-                      <div
-                        key={strength + '-' + index}
-                        className="group/strength border-b border-secondgrey px-4 py-5 transition-colors duration-300 last:border-b-0 hover:bg-surface-2 sm:border-b-0 sm:border-r sm:last:border-r-0"
-                      >
-                        <div className="mb-3 flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-lightgrey">0{index + 1}</span>
-                          <span className="h-1.5 w-1.5 bg-secondgrey transition-colors duration-300 group-hover/strength:bg-teal" />
-                        </div>
-                        <p className="font-mono text-xs leading-relaxed text-teal-deep">{strength}</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {strengths.slice(0, 6).map(function (strength, index) {
+                  return (
+                    <div
+                      key={strength + '-' + index}
+                      className="group/strength rounded-2xl border border-secondgrey/70 bg-white/80 p-4 shadow-[0_12px_30px_-26px_rgba(36,50,71,0.45)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-teal/30 hover:bg-white hover:shadow-card"
+                    >
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-surface-0 font-mono text-[9px] text-lightgrey transition-colors duration-300 group-hover/strength:bg-mint group-hover/strength:text-teal-deep">0{index + 1}</span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-secondgrey transition-colors duration-300 group-hover/strength:bg-teal" />
                       </div>
-                    );
-                  })}
-                </div>
+                      <p className="font-mono text-xs leading-relaxed text-teal-deep">{strength}</p>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
             {interests && (
-              <div className="mt-8 flex gap-4">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-teal" />
+              <div className="mt-8 flex gap-4 rounded-2xl border border-teal/15 bg-mint-soft/70 p-5">
+                <span className="mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-teal shadow-[0_8px_18px_-14px_rgba(13,148,136,0.6)]">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M12 3l2.6 5.6L21 9.3l-4.5 4.3 1.1 6.2L12 17l-5.6 2.8 1.1-6.2L3 9.3l6.4-.7z" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
                 <div>
-                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.25em] text-lightgrey">Beyond the code</p>
+                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-lightgrey">Beyond the code</p>
                   <p className="max-w-2xl text-sm leading-7 text-lightgrey">{interests}</p>
                 </div>
               </div>

@@ -120,18 +120,22 @@ export default function ContactForm() {
     }
   }
 
-  const inputClass = 'w-full border border-secondgrey bg-surface-0 px-3 py-2.5 text-sm text-whitish placeholder:text-muted transition-colors focus:border-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal/15';
-  const labelClass = 'mb-1.5 block font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey';
-
   if (state === 'sent') {
-    return (      <div className="border border-teal/30 bg-surface-1 p-7 shadow-card sm:p-8" role="status">
-        <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-teal-deep">Message sent</p>
-        <h3 className="mt-4 font-display text-2xl font-semibold text-whitish">Thanks, I got it.</h3>
+    return (
+      <div className="panel relative overflow-hidden p-7 shadow-soft sm:p-8" role="status">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-teal/10 blur-3xl" />
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-mint-soft text-teal-deep">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.3em] text-teal-deep">Message sent</p>
+        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-whitish">Thanks, I got it.</h3>
         <p className="mt-3 text-sm leading-7 text-lightgrey">I will reply to the email address you gave me.</p>
         <button
           type="button"
           onClick={function () { setState('idle'); }}
-          className="mt-6 font-mono text-xs text-teal underline underline-offset-4 hover:text-teal-deep"
+          className="btn-secondary btn-xs mt-6"
         >
           Send another message
         </button>
@@ -140,18 +144,21 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate={false} className="relative border border-secondgrey bg-surface-1 p-7 shadow-card sm:p-8">
-      <span className="absolute right-0 top-0 h-12 w-12 border-r border-t border-teal/30" aria-hidden="true" />
-      <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-teal-deep">Send a message</span>
+    <form onSubmit={submit} noValidate={false} className="panel relative overflow-hidden p-6 shadow-soft sm:p-8">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-mint-soft/80 blur-3xl" />
+      <span className="relative inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-teal-deep">
+        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
+        Send a message
+      </span>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="relative mt-6 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelClass} htmlFor="cf-name">Name</label>
+          <label className="label" htmlFor="cf-name">Name</label>
           <input
             id="cf-name"
             name="name"
             autoComplete="name"
-            className={inputClass}
+            className="input"
             value={form.name}
             onChange={function (e) { update('name', e.target.value); }}
             required
@@ -159,13 +166,13 @@ export default function ContactForm() {
           />
         </div>
         <div>
-          <label className={labelClass} htmlFor="cf-email">Email</label>
+          <label className="label" htmlFor="cf-email">Email</label>
           <input
             id="cf-email"
             name="email"
             type="email"
             autoComplete="email"
-            className={inputClass}
+            className="input"
             value={form.email}
             onChange={function (e) { update('email', e.target.value); }}
             required
@@ -174,25 +181,25 @@ export default function ContactForm() {
         </div>
       </div>
 
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="cf-subject">Subject (optional)</label>
+      <div className="relative mt-4">
+        <label className="label" htmlFor="cf-subject">Subject (optional)</label>
         <input
           id="cf-subject"
           name="subject"
-          className={inputClass}
+          className="input"
           value={form.subject}
           onChange={function (e) { update('subject', e.target.value); }}
           maxLength={200}
         />
       </div>
 
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="cf-message">Message</label>
+      <div className="relative mt-4">
+        <label className="label" htmlFor="cf-message">Message</label>
         <textarea
           id="cf-message"
           name="message"
           rows={5}
-          className={inputClass}
+          className="input resize-y"
           value={form.message}
           onChange={function (e) { update('message', e.target.value); }}
           required
@@ -214,7 +221,7 @@ export default function ContactForm() {
       </div>
 
       {TURNSTILE_SITE_KEY && (
-        <div className="mt-5">
+        <div className="relative mt-5 rounded-2xl border border-secondgrey/70 bg-surface-0/60 p-3">
           <div ref={widgetRef} />
           {widgetError && <p className="mt-2 font-mono text-[10px] text-error" role="alert">{widgetError}</p>}
           {!token && !widgetError && <p className="mt-2 font-mono text-[10px] text-lightgrey">Complete the verification above to enable sending.</p>}
@@ -222,13 +229,13 @@ export default function ContactForm() {
       )}
 
       {state === 'error' && (
-        <p className="mt-4 border border-error/30 bg-error/5 px-3 py-2 font-mono text-xs text-error" role="alert">{error}</p>
+        <p className="relative mt-4 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error" role="alert">{error}</p>
       )}
 
       <button
         type="submit"
         disabled={state === 'sending' || (Boolean(TURNSTILE_SITE_KEY) && !token)}
-        className="mt-6 border border-teal-deep bg-teal-deep px-6 py-3 font-mono text-[11px] font-medium uppercase tracking-wider text-white transition-colors hover:bg-teal disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn-primary relative mt-6 w-full sm:w-auto"
       >
         {state === 'sending' ? 'Sending...' : 'Send message'}
       </button>

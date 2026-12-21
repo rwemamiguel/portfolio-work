@@ -101,8 +101,8 @@ function endValue(field, value) {
   return value;
 }
 
-const inputClass = 'w-full border border-secondgrey bg-white px-3 py-2 text-sm text-whitish placeholder:text-muted/70 transition-colors focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15';
-const labelClass = 'mb-1.5 block font-mono text-[10px] uppercase tracking-[0.15em] text-lightgrey';
+const inputClass = 'input';
+const labelClass = 'label';
 
 export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onCancel, submitLabel = 'Save' }) {
   const [values, setValues] = useState(function () {
@@ -171,7 +171,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
       const rows = field.type === 'tall' ? 16 : field.type === 'lines' ? 4 : 4;
       return (
         <textarea
-          className={inputClass + (field.type === 'tall' ? ' font-mono text-xs leading-6' : '')}
+          className={inputClass + ' resize-y leading-6' + (field.type === 'tall' ? ' font-mono text-xs leading-6' : '')}
           rows={rows}
           value={value}
           required={field.required}
@@ -191,7 +191,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
     }
     if (field.type === 'checkbox') {
       return (
-        <label className="flex cursor-pointer items-center gap-2 py-1.5 text-sm text-whitish">
+        <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/40 px-3.5 py-2 text-sm text-whitish transition-colors hover:border-teal/30">
           <input type="checkbox" checked={Boolean(value)} onChange={function (e) { set(e.target.checked); }} className="h-4 w-4 accent-teal" />
           {field.checkboxLabel || 'Yes'}
         </label>
@@ -199,11 +199,11 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
     }
     if (field.type === 'checkboxes') {
       return (
-        <div className="grid gap-2 border border-secondgrey bg-surface-0 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2.5 rounded-2xl border border-secondgrey/70 bg-surface-0/45 p-4 sm:grid-cols-2 lg:grid-cols-3">
           {(field.options || []).map(function (option) {
             const key = optionValue(option);
             return (
-              <label key={key} className="flex cursor-pointer items-center gap-2 text-sm text-whitish">
+              <label key={key} className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-white/70 px-3 py-2 text-sm text-whitish transition-colors hover:bg-white">
                 <input
                   type="checkbox"
                   checked={value ? value[key] !== false : true}
@@ -221,18 +221,18 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
       const labels = {};
       (field.options || []).forEach(function (option) { labels[optionValue(option)] = optionLabel(option); });
       return (
-        <ol className="divide-y divide-secondgrey border border-secondgrey bg-white">
+        <ol className="divide-y divide-secondgrey/70 overflow-hidden rounded-2xl border border-secondgrey/80 bg-white">
           {(value || []).map(function (key, index) {
             return (
-              <li key={key} className="flex items-center gap-3 px-3 py-2">
-                <span className="w-6 shrink-0 font-mono text-[10px] text-lightgrey">{String(index + 1).padStart(2, '0')}</span>
+              <li key={key} className="flex items-center gap-3 px-4 py-2.5">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-mint-soft font-mono text-[10px] text-teal-deep">{String(index + 1).padStart(2, '0')}</span>
                 <span className="flex-1 text-sm text-whitish">{labels[key] || key}</span>
                 <button
                   type="button"
                   aria-label={'Move ' + (labels[key] || key) + ' up'}
                   disabled={index === 0}
                   onClick={function () { moveOrder(field.name, value, index, -1); }}
-                  className="px-1.5 font-mono text-xs text-lightgrey hover:text-teal-deep disabled:opacity-25"
+                  className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white font-mono text-xs text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25"
                 >
                   &uarr;
                 </button>
@@ -241,7 +241,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                   aria-label={'Move ' + (labels[key] || key) + ' down'}
                   disabled={index === value.length - 1}
                   onClick={function () { moveOrder(field.name, value, index, 1); }}
-                  className="px-1.5 font-mono text-xs text-lightgrey hover:text-teal-deep disabled:opacity-25"
+                  className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white font-mono text-xs text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25"
                 >
                   &darr;
                 </button>
@@ -253,17 +253,17 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
     }
     if (field.type === 'range') {
       return (
-        <div className="flex items-center gap-4 py-1.5">
+        <div className="flex items-center gap-4 rounded-xl border border-secondgrey/70 bg-surface-0/40 px-4 py-2.5">
           <input type="range" min="0" max="100" value={value} onChange={function (e) { set(e.target.value); }} className="flex-1 accent-teal" />
-          <span className="w-12 text-right font-mono text-sm text-teal-deep">{value}%</span>
+          <span className="w-12 rounded-lg bg-white px-2 py-1 text-right font-mono text-xs text-teal-deep">{value}%</span>
         </div>
       );
     }
     if (field.type === 'image') {
       return (
-        <div className="flex items-center gap-4">
-          {value && <img src={value} alt="" className="h-16 w-16 border border-secondgrey bg-surface-0 object-cover" />}
-          <div>
+        <div className="flex items-center gap-4 rounded-2xl border border-dashed border-secondgrey bg-surface-0/40 p-4">
+          {value && <img src={value} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-secondgrey/80 bg-white object-cover shadow-card" />}
+          <div className="min-w-0">
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
@@ -272,11 +272,11 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                 uploadFor(field.name, file);
                 e.target.value = '';
               }}
-              className="font-mono text-xs text-lightgrey"
+              className="max-w-full font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-secondgrey/80 file:bg-white file:px-3 file:py-1.5 file:font-mono file:text-xs file:text-teal-deep hover:file:border-teal/40"
             />
-            {uploading === field.name && <p className="mt-1 font-mono text-[10px] text-teal-deep">Uploading...</p>}
+            {uploading === field.name && <p className="mt-2 animate-pulse font-mono text-[10px] text-teal-deep">Uploading...</p>}
             {value && (
-              <button type="button" onClick={function () { set(''); }} className="mt-1 block font-mono text-[10px] text-lightgrey hover:text-error">
+              <button type="button" onClick={function () { set(''); }} className="mt-2 block rounded-full border border-error/20 bg-white px-2.5 py-1 font-mono text-[10px] text-lightgrey transition-colors hover:border-error/40 hover:text-error">
                 remove image
               </button>
             )}
@@ -289,9 +289,9 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
         <div>
           {value.map(function (row, index) {
             return (
-              <div key={index} className="mb-2 flex gap-2">
+              <div key={index} className="mb-2.5 flex flex-wrap gap-2 sm:flex-nowrap">
                 <input
-                  className={inputClass}
+                  className={inputClass + ' min-w-0 flex-1'}
                   placeholder="Label (e.g. P95 latency)"
                   value={row.label}
                   onChange={function (e) {
@@ -301,7 +301,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                   }}
                 />
                 <input
-                  className={inputClass}
+                  className={inputClass + ' min-w-0 flex-1'}
                   placeholder="Value (e.g. 180ms)"
                   value={row.value}
                   onChange={function (e) {
@@ -312,7 +312,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                 />
                 <button
                   type="button"
-                  className="shrink-0 px-2 font-mono text-xs text-lightgrey hover:text-error"
+                  className="shrink-0 rounded-xl border border-error/20 bg-white px-3 font-mono text-xs text-lightgrey transition-colors hover:border-error/40 hover:bg-error/5 hover:text-error"
                   onClick={function () { set(value.filter(function (_, n) { return n !== index; })); }}
                 >
                   remove
@@ -322,7 +322,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
           })}
           <button
             type="button"
-            className="font-mono text-xs text-teal-deep hover:underline"
+            className="inline-flex items-center rounded-full border border-dashed border-teal/40 bg-mint-soft/50 px-3.5 py-1.5 font-mono text-[11px] text-teal-deep transition-colors hover:border-teal hover:bg-mint-soft"
             onClick={function () { set(value.concat([{ label: '', value: '' }])); }}
           >
             + add metric
@@ -344,8 +344,8 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                 aria-pressed={on}
                 onClick={function () { set(on ? value.filter(function (id) { return id !== skill.id; }) : value.concat([skill.id])); }}
                 className={
-                  'border px-2.5 py-1 font-mono text-xs transition-colors ' +
-                  (on ? 'border-teal bg-teal/10 text-teal-deep' : 'border-secondgrey bg-white text-lightgrey hover:border-teal/50 hover:text-whitish')
+                  'rounded-full border px-3 py-1.5 font-mono text-xs transition-all duration-200 ' +
+                  (on ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-secondgrey bg-white text-lightgrey hover:border-teal/40 hover:text-teal-deep')
                 }
               >
                 {skill.name}
@@ -371,15 +371,15 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
   }
 
   return (
-    <form onSubmit={submit} className="border border-secondgrey bg-white p-6">
+    <form onSubmit={submit} className="animate-enter rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map(function (field, index) {
           if (field.type !== 'heading' && field.hideWhen && field.hideWhen(values)) return null;
 
           if (field.type === 'heading') {
             return (
-              <div key={'h' + index} className="border-b border-secondgrey pb-2 pt-3 first:pt-0 sm:col-span-2">
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-teal-deep">{field.label}</p>
+              <div key={'h' + index} className="border-b border-secondgrey/70 pb-2.5 pt-3 first:pt-0 sm:col-span-2">
+                <p className="eyebrow">{field.label}</p>
               </div>
             );
           }
@@ -388,15 +388,15 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
             <div key={field.name} className={field.half ? '' : 'sm:col-span-2'}>
               <label className={labelClass}>{field.label}{field.required ? ' *' : ''}</label>
               {renderInput(field)}
-              {field.hint && <p className="mt-1.5 font-mono text-[10px] leading-4 text-lightgrey">{field.hint}</p>}
+              {field.hint && <p className="mt-2 font-mono text-[10px] leading-4 text-lightgrey">{field.hint}</p>}
             </div>
           );
         })}
       </div>
 
-      {error && <p role="alert" className="mt-5 border border-error/30 bg-error/5 px-3 py-2 font-mono text-xs text-error">{error}</p>}
+      {error && <p role="alert" className="mt-5 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{error}</p>}
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <button type="submit" disabled={saving || uploading !== ''} className="btn-primary">
           {saving ? 'Saving...' : submitLabel}
         </button>
