@@ -7,6 +7,7 @@
     "dev": "node --watch src/server.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "create-admin": "node src/scripts/createAdmin.js",
+    "migrate": "node src/scripts/migrate.js",
     "import-mysql": "node src/scripts/importFromMySql.js",
     "backup": "node src/scripts/backup.js"
   },

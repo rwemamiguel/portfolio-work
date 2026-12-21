@@ -124,7 +124,7 @@ portfolio-mongo/
 ├─ README.md
 ├─ backend/
 │  ├─ .env.example            # every backend variable with safe placeholders
-│  ├─ package.json            # start, dev, test, create-admin, import-mysql, backup
+│  ├─ package.json            # start, dev, test, create-admin, migrate, import-mysql, backup
 │  ├─ src/
 │  │  ├─ server.js            # env validation, DB, HTTP + Socket.IO, email retry worker (60 s)
 │  │  ├─ app.js               # middleware order, route mounts, error handler
@@ -140,7 +140,7 @@ portfolio-mongo/
 │  │  │                       # turnstile, uploadValidation, cookies, crudRouter, origins, logger
 │  │  ├─ validation/          # Zod schemas
 │  │  ├─ sockets/             # Socket.IO handshake + visitor/admin events
-│  │  └─ scripts/             # createAdmin.js, backup.js, importFromMySql.js
+│  │  └─ scripts/             # createAdmin.js, migrate.js, backup.js, importFromMySql.js
 │  └─ test/                   # 8 integration test files + helpers.js (116 tests)
 └─ frontend/
    ├─ .env.example
@@ -227,6 +227,91 @@ npm run build      # outputs to frontend/dist
 npm run preview
 ```
 
+### 4. Local MongoDB and data migration
+
+Local development can use a MongoDB server running on `localhost:27017` instead of Atlas.
+
+**a. Make sure the local MongoDB service is running.** On Windows (PowerShell as Administrator if the service is stopped):
+
+```powershell
+Get-Service MongoDB
+Start-Service MongoDB          # only if Status is Stopped
+```
+
+The Windows MongoDB installer registers `MongoDB` as an automatic service, so it normally starts with Windows and listens on `127.0.0.1:27017`.
+
+**b. Point the backend at the local database.** In `backend/.env`:
+
+```env
+MONGODB_URI=mongodb://localhost:27017/portfolio
+```
+
+Restart the backend after changing `.env`. `GET http://localhost:4000/api/health` and the startup log (`MongoDB connected`, `Portfolio API listening`) confirm the connection. On an empty `portfolio` database, `GET /api/settings` creates the default settings document and the public site still renders; add your content from the admin dashboard or migrate existing data (below).
+
+**c. Create the local admin account (fresh database only).**
+
+```bash
+cd backend
+npm run create-admin -- "<at-least-10-char-password>"
+```
+
+If you are migrating from a database that already has an `admins` collection, the migration copies that admin hash too, so the existing password keeps working.
+
+**d. Migrate existing data from another MongoDB (for example an old Atlas cluster) into local MongoDB.**
+
+1. Backup the source first (optional but recommended): point `MONGODB_URI` at the source temporarily and run `npm run backup`, or use Atlas/your host's snapshot.
+2. In `backend/.env`, keep the target local URI and add the source connection string:
+
+   ```env
+   MONGODB_URI=mongodb://localhost:27017/portfolio
+   MONGODB_SOURCE_URI=mongodb+srv://<user>:<password>@<cluster>/<old-db>
+   MIGRATE_DROP=false
+   ```
+
+3. Run the migration from `backend`:
+
+   ```bash
+   npm run migrate
+   # clean re-sync: drop matching collections in the target first
+   npm run migrate -- --drop
+   # or set MIGRATE_DROP=true in backend/.env
+   ```
+
+   What the script does:
+   - Copies every non-system collection (projects, skills, experience, posts, categories, testimonials, settings, messages, appointments, chats, notifications, media, analytics, visitors, admins, etc.) from `MONGODB_SOURCE_URI` to `MONGODB_URI`.
+   - Upserts documents by their original `_id` in batches of 500, so it is safe to run again.
+   - Recreates secondary indexes (unique, TTL, compound, text) with the same names.
+   - Never drops the whole target database; with `--drop` / `MIGRATE_DROP=true` it only drops the target collections that exist in the source before copying.
+   - Refuses to run if `MONGODB_SOURCE_URI` is missing or identical to `MONGODB_URI`.
+
+4. Verify: start the backend and check the counts or load the admin dashboard. Example check:
+
+   ```bash
+   npm run backup      # writes backend/backups/backup-<date>.json from the target local DB
+   ```
+
+   Or confirm in the admin dashboard that Projects, Blog, Inbox and Settings show the expected records. Remove or clear `MONGODB_SOURCE_URI` after migration if you do not want to keep the source credentials in `.env`.
+
+> Note: `MIGRATE_DROP=true` or `--drop` is the cleanest option when copying into a database that already has overlapping data with different `_id`s; without it, conflicting unique values (for example two different documents with the same slug/email) can make the batch fail. Cloudinary-hosted media files keep their URLs and stay on Cloudinary.
+
+**e. Migrating from the legacy MySQL version instead?** Use the existing one-time importer (requires a running MySQL server, not needed for normal MongoDB operation):
+
+```env
+MYSQL_HOST=127.0.0.1
+MYSQL_USER=root
+MYSQL_PASSWORD=
+MYSQL_DATABASE=portfolio_db
+```
+
+```bash
+cd backend
+npm run import-mysql
+```
+
+It imports skills, projects, testimonials and settings into the database configured by `MONGODB_URI`. Project images are not copied (re-upload them in the admin dashboard).
+
+**f. Run both sides together.** Terminal 1: `cd backend && npm run dev` → `http://localhost:4000`. Terminal 2: `cd frontend && npm run dev` → `http://localhost:5173`. Vite proxies `/api` and `/socket.io` to the backend, so the public site, admin login and live features all use the local MongoDB database.
+
 ## 5. Environment variables
 
 ### Backend (`backend/.env`)
@@ -240,6 +325,8 @@ npm run preview
 | `NODE_ENV` | Recommended | `development` locally, `production` when deployed. Enables Secure cookies, mandatory `FRONTEND_URL`, and mandatory Turnstile on contact submissions. |
 | `PORT` | No | Default `4000`. Most hosts inject their own port automatically. |
 | `MONGODB_URI` | **Yes** | MongoDB Atlas SRV or standard connection string. Startup fails if missing. |
+| `MONGODB_SOURCE_URI` | No | Source database used only by `npm run migrate` to copy existing collections into `MONGODB_URI`. |
+| `MIGRATE_DROP` | No | `true` makes `npm run migrate` drop matching target collections before copying (same as `npm run migrate -- --drop`). |
 | `JWT_SECRET` | **Yes** | At least 32 characters. Signs admin sessions, visitor cookies, Socket.IO tokens, CSRF derivation and duplicate hashes. Startup fails if missing or shorter than 32. |
 
 #### Admin bootstrap
