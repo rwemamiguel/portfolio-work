@@ -442,7 +442,7 @@ body {
   }
 
   .card-hover {
-    @apply transition-all duration-300 ease-smooth hover:-translate-y-1 hover:border-teal/40 hover:shadow-lift;
+    @apply transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-teal/40 hover:shadow-lift;
   }
 
   .eyebrow {
@@ -462,7 +462,7 @@ body {
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-body text-sm font-medium leading-none transition-all duration-200 ease-smooth active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-body text-sm font-medium leading-none transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
