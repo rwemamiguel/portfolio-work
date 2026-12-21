@@ -1,20 +1,22 @@
-import { API_URL } from '../api/client.js';
+import { resolveMediaUrl } from '../lib/media.js';
 
 /**
  * About
  *
- * Editorial profile section: photo, bio, strengths and interests. Everything is driven
- * by Website Settings; optional blocks stay hidden when their field is empty.
+ * Editorial profile section: photo, bio, problem-solving approach, strengths, engineering
+ * focus/philosophy and interests. Everything is driven by Website Settings; optional blocks
+ * stay hidden when their field is empty.
  */
 function resolveImageUrl(url) {
-  if (!url) return '/images/profile.jpg';
-  if (/^(https?:|data:)/i.test(url)) return url;
-  return API_URL + (url.charAt(0) === '/' ? url : '/' + url);
+  return resolveMediaUrl(url) || '/images/profile.jpg';
 }
 
 export default function About({ settings }) {
   const bio = settings?.bio || '';
+  const approach = settings?.approach || '';
   const strengths = Array.isArray(settings?.strengths) ? settings.strengths.filter(Boolean) : [];
+  const engineeringFocus = settings?.engineeringFocus || '';
+  const engineeringPhilosophy = settings?.engineeringPhilosophy || '';
   const interests = settings?.interests || '';
   const photoUrl = resolveImageUrl(settings?.photoUrl);
   const location = settings?.location || '';
@@ -31,7 +33,7 @@ export default function About({ settings }) {
         <div className="grid items-start gap-12 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-20">
           {/* Profile image */}
           <div className="group relative isolate max-w-[340px] animate-enter">
-            <div aria-hidden="true" className="absolute -inset-3 -z-10 rounded-[2.25rem] bg-gradient-to-br from-mint via-white to-teal/10 opacity-80 blur-[1px]" />
+            <div aria-hidden="true" className="absolute -inset-2.5 -z-10 rounded-[1.25rem] bg-gradient-to-br from-mint via-white to-teal/10 opacity-80 blur-[1px]" />
             <div className="relative aspect-square overflow-hidden rounded-3xl border border-white/80 bg-surface-0 shadow-soft">
               <img
                 src={photoUrl}
@@ -69,6 +71,12 @@ export default function About({ settings }) {
               </div>
             )}
 
+            {approach && (
+              <p className="mb-8 max-w-2xl border-l-2 border-teal/25 pl-4 text-sm leading-7 text-lightgrey">
+                {approach}
+              </p>
+            )}
+
             {strengths.length > 0 && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {strengths.slice(0, 6).map(function (strength, index) {
@@ -85,6 +93,29 @@ export default function About({ settings }) {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {(engineeringFocus || engineeringPhilosophy) && (
+              <div className="mt-8 grid gap-4 lg:grid-cols-2">
+                {engineeringFocus && (
+                  <div className="rounded-2xl border border-secondgrey/70 bg-white/85 p-5 shadow-[0_12px_30px_-26px_rgba(36,50,71,0.45)]">
+                    <p className="mb-2.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
+                      Engineering focus
+                    </p>
+                    <p className="text-sm leading-7 text-lightgrey">{engineeringFocus}</p>
+                  </div>
+                )}
+                {engineeringPhilosophy && (
+                  <div className="rounded-2xl border border-teal/15 bg-mint-soft/55 p-5">
+                    <p className="mb-2.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
+                      Engineering philosophy
+                    </p>
+                    <p className="whitespace-pre-line text-sm leading-7 text-lightgrey">{engineeringPhilosophy}</p>
+                  </div>
+                )}
               </div>
             )}
 

@@ -39,12 +39,16 @@ export default {
         black: '#000000',
       },
       fontFamily: {
-        display: ['"Space Grotesk"', 'sans-serif'],
-        body: ['"Inter"', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        display: ['"Space Grotesk"', '"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        body: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
-        '4xl': '2rem',
+        // Tighter corners across the whole UI while keeping pills (rounded-full) intact.
+        xl: '0.625rem',
+        '2xl': '0.75rem',
+        '3xl': '1rem',
+        '4xl': '1.5rem',
       },
       boxShadow: {
         soft: '0 24px 60px -24px rgba(13, 148, 136, 0.28), 0 8px 24px -14px rgba(36, 50, 71, 0.12)',

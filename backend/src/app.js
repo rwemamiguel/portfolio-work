@@ -3,6 +3,8 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import authRoutes from './routes/auth.js';
 import settingsRoutes from './routes/settings.js';
@@ -29,6 +31,8 @@ import { requestContext, requireTrustedOrigin, sanitizeRequestKeys } from './mid
 import logger from './lib/logger.js';
 
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadsDir = path.resolve(__dirname, '../uploads');
 
 // Render (and most hosts) put a proxy in front of the app; this lets
 // Express see the visitor's real IP, which the rate limiters need.
@@ -54,6 +58,16 @@ app.use(
 );
 
 app.use(requestContext);
+
+// Seed project images (and any future local uploads) are served from backend/uploads.
+app.use(
+  '/uploads',
+  express.static(uploadsDir, {
+    index: false,
+    dotfiles: 'deny',
+    maxAge: '7d',
+  })
+);
 
 // Webhooks need the exact raw bytes for signature verification, so they are mounted
 // before the JSON body parser. They are authenticated by their provider signatures.

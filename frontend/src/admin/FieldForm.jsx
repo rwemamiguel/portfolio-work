@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api/client.js';
+import { resolveMediaUrl } from '../lib/media.js';
 
 // One form component for every admin screen. Each screen describes its form as a list of fields:
 //   { name, label, type, hint, required, half, options, hideWhen, default }
@@ -66,6 +67,11 @@ function startValue(field, initial) {
   if (field.type === 'select') {
     if (value === undefined || value === null || value === '') return firstOptionValue(field);
     return value;
+  }
+  if (field.type === 'month') {
+    // Seed placeholders such as TBD are not valid <input type="month"> values; show the
+    // field empty so the admin must enter the real YYYY-MM before saving.
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(value || '')) ? String(value) : '';
   }
   if (value === undefined || value === null) return '';
   return value;
@@ -262,7 +268,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
     if (field.type === 'image') {
       return (
         <div className="flex items-center gap-4 rounded-2xl border border-dashed border-secondgrey bg-surface-0/40 p-4">
-          {value && <img src={value} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-secondgrey/80 bg-white object-cover shadow-card" />}
+          {value && <img src={resolveMediaUrl(value)} alt="" className="h-20 w-20 shrink-0 rounded-xl border border-secondgrey/80 bg-white object-cover shadow-card" />}
           <div className="min-w-0">
             <input
               type="file"

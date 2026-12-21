@@ -44,6 +44,25 @@ body {
   background-attachment: fixed;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  letter-spacing: -0.006em;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.font-display {
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
 }
 
 ::selection {
@@ -147,7 +166,7 @@ body {
   display: block;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   background-color: rgb(var(--c-surface-0));
   background-image: linear-gradient(135deg, rgba(217, 243, 238, 0.7), rgba(238, 248, 246, 0.92));
 }
@@ -300,7 +319,7 @@ body {
   width: 108px;
   height: 108px;
   overflow: hidden;
-  border-radius: 2rem;
+  border-radius: 1.35rem;
   border: 1px solid rgba(13, 148, 136, 0.2);
   background: linear-gradient(160deg, #FFFFFF 0%, #EEF8F6 100%);
   box-shadow:

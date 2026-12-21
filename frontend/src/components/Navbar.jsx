@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import BookCallButton from './BookCallButton.jsx';
 import { API_URL } from '../api/client.js';
+import { resolveMediaUrl } from '../lib/media.js';
 import { trackEvent } from '../lib/track.js';
 
 // Same-page section anchors. Each one is dropped when its section is hidden (empty or
@@ -18,9 +19,7 @@ const SECTION_LINKS = [
 ];
 
 function resumeHref(resumeUrl) {
-  if (!resumeUrl) return API_URL + '/api/resume';
-  if (/^https?:\/\//i.test(resumeUrl)) return resumeUrl;
-  return API_URL + (resumeUrl.charAt(0) === '/' ? '' : '/') + resumeUrl;
+  return resolveMediaUrl(resumeUrl) || API_URL + '/api/resume';
 }
 
 /**
@@ -76,7 +75,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
 
         {/* Desktop links */}
         <div className="hidden items-center gap-3 lg:flex">
-          <div className="flex items-center gap-0.5 rounded-full border border-secondgrey/70 bg-white/70 p-1 shadow-[0_10px_28px_-22px_rgba(36,50,71,0.45)] backdrop-blur">
+          <div className="flex items-center gap-0.5 rounded-full border border-secondgrey/80 bg-white/85 p-1 shadow-[0_10px_28px_-22px_rgba(36,50,71,0.45)] backdrop-blur">
             {links.map(function (link) {
               const isActive = onHome && activeSection === link.id;
               return (
@@ -87,8 +86,8 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   className={
                     'rounded-full px-3.5 py-1.5 font-body text-[13px] transition-all duration-200 ' +
                     (isActive
-                      ? 'bg-mint-soft font-medium text-teal-deep shadow-[inset_0_0_0_1px_rgba(13,148,136,0.14)]'
-                      : 'text-lightgrey hover:bg-white hover:text-whitish')
+                      ? 'bg-teal-deep font-medium text-white shadow-[0_8px_18px_-12px_rgba(17,94,89,0.9)]'
+                      : 'text-lightgrey hover:bg-mint hover:text-teal-deep')
                   }
                 >
                   {link.label}
@@ -101,7 +100,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
             target="_blank"
             rel="noopener noreferrer"
             onClick={onResumeClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-teal/20 bg-white px-3.5 py-2 font-mono text-[11px] font-medium text-teal-deep shadow-[0_10px_24px_-18px_rgba(13,148,136,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:bg-mint-soft"
+            className="inline-flex items-center gap-1.5 rounded-full border border-teal/20 bg-white px-3.5 py-2 font-mono text-[11px] font-medium text-teal-deep shadow-[0_10px_24px_-18px_rgba(13,148,136,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:bg-mint"
           >
             Resume <span aria-hidden="true">&#8599;</span>
           </a>
@@ -155,7 +154,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   onClick={closeMenu}
                   className={
                     'flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ' +
-                    (isActive ? 'bg-mint-soft font-medium text-teal-deep' : 'text-lightgrey hover:bg-mint-soft/50 hover:text-whitish')
+                    (isActive ? 'bg-mint font-medium text-teal-deep' : 'text-lightgrey hover:bg-mint hover:text-teal-deep')
                   }
                 >
                   {link.label}
@@ -170,7 +169,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
               target="_blank"
               rel="noopener noreferrer"
               onClick={onResumeClick}
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-teal-deep transition-colors hover:bg-mint-soft/50"
+              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-teal-deep transition-colors hover:bg-mint"
             >
               Resume <span aria-hidden="true">&#8599;</span>
             </a>

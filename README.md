@@ -24,11 +24,11 @@ There is no dark mode and there are no orange accents. The theme is enforced by 
 
 ## Verification status
 
-Last verified on 2026-12-20 in this workspace:
+Last verified on 2026-12-21 in this workspace:
 
 | Check | Result |
 | --- | --- |
-| Backend integration tests (`cd backend && npm test`) | **116 tests, 116 pass, 0 fail** (~76 s) |
+| Backend integration tests (`cd backend && npm test`) | **116 tests, 116 pass, 0 fail** (~1–3 min in this workspace) |
 | Backend dependency audit (`cd backend && npm audit`) | **0 vulnerabilities** |
 | Frontend production build (`cd frontend && npm run build`) | **Passes** (Vite 8.4.4); one non-fatal warning that the lazy `AdminDashboard` chunk is >500 kB (charting library) |
 | Frontend dependency audit (`cd frontend && npm audit`) | **0 vulnerabilities** |
@@ -124,7 +124,7 @@ portfolio-mongo/
 ├─ README.md
 ├─ backend/
 │  ├─ .env.example            # every backend variable with safe placeholders
-│  ├─ package.json            # start, dev, test, create-admin, migrate, import-mysql, backup
+│  ├─ package.json            # start, dev, test, create-admin, seed-content, migrate, import-mysql, backup
 │  ├─ src/
 │  │  ├─ server.js            # env validation, DB, HTTP + Socket.IO, email retry worker (60 s)
 │  │  ├─ app.js               # middleware order, route mounts, error handler
@@ -140,18 +140,20 @@ portfolio-mongo/
 │  │  │                       # turnstile, uploadValidation, cookies, crudRouter, origins, logger
 │  │  ├─ validation/          # Zod schemas
 │  │  ├─ sockets/             # Socket.IO handshake + visitor/admin events
-│  │  └─ scripts/             # createAdmin.js, migrate.js, backup.js, importFromMySql.js
-│  └─ test/                   # 8 integration test files + helpers.js (116 tests)
+│  │  ├─ data/                # portfolio-content.json imported by seedContent.js
+│  │  ├─ scripts/             # createAdmin.js, seedContent.js, migrate.js, backup.js, importFromMySql.js
+│  ├─ test/                   # 8 integration test files + helpers.js (116 tests)
+│  └─ uploads/projects/       # bundled project cover images served at /uploads/projects/...
 └─ frontend/
    ├─ .env.example
-   ├─ vercel.json             # Vercel: /api, /sitemap.xml, /robots.txt rewrites + SPA fallback
+   ├─ vercel.json             # Vercel: /api, /uploads, /sitemap.xml, /robots.txt rewrites + SPA fallback
    ├─ public/_redirects       # Netlify equivalent
-   ├─ vite.config.js          # dev proxy: /api and /socket.io (ws) → http://localhost:4000
+   ├─ vite.config.js          # dev proxy: /api, /uploads and /socket.io (ws) → http://localhost:4000
    └─ src/
       ├─ App.jsx              # lazy routes: /, /blog, /blog/:slug, /admin, /admin/dashboard, 404
       ├─ api/client.js        # endpoint map + CSRF header injection
       ├─ context/AuthContext.jsx
-      ├─ lib/                 # theme, calEmbed, useSeo, visitor, track, socket, images, format
+      ├─ lib/                 # theme, calEmbed, useSeo, visitor, track, socket, media, images, format
       ├─ components/          # public sections, Navbar, Footer, ChatWidget, LiveTracker, forms
       ├─ pages/               # PublicSite, BlogIndex, BlogPost
       └─ admin/               # AdminDashboard, AdminLogin, sidebar, panels, resource forms
@@ -191,6 +193,14 @@ Create the first admin account — choose one of:
 - Set `ADMIN_PASSWORD` (min 10 chars) in `.env` for the **first start on an empty database**. The server hashes it and creates the admin, then logs a reminder to remove the variable. Remove `ADMIN_PASSWORD` after that first start.
 - Or run `npm run create-admin -- "<password>"` once.
 
+Optional — seed the supplied portfolio content pack (`backend/src/data/portfolio-content.json` plus the cover images in `backend/uploads/projects/`):
+
+```bash
+npm run seed-content
+```
+
+The seed is idempotent: it fills Settings only where values are empty or still legacy placeholders, inserts Skills, Projects, Experience and Posts by natural key without duplicating records or overwriting later admin edits, resolves project `skillNames` to Skill ObjectIds, stores project images as `/uploads/projects/...`, creates the three blog posts as unpublished drafts, and never seeds the sample testimonials. Seeded experience start dates are stored as `TBD` and display as "Dates to confirm" until you enter verified `YYYY-MM` dates in the admin dashboard.
+
 Start the API:
 
 ```bash
@@ -217,7 +227,7 @@ npm run dev
 - Site: `http://localhost:5173`
 - Admin: `http://localhost:5173/admin`
 
-The Vite dev server proxies `/api` and `/socket.io` (WebSockets included) to `http://localhost:4000`. Because everything is same-origin in development, the login cookie works without CORS configuration. Leave `VITE_API_URL`, `VITE_SOCKET_URL` and `VITE_TURNSTILE_SITE_KEY` empty for basic local use (contact verification is skipped when `TURNSTILE_SECRET_KEY` is unset outside production).
+The Vite dev server proxies `/api`, `/uploads` and `/socket.io` (WebSockets included) to `http://localhost:4000`. Because everything is same-origin in development, the login cookie works without CORS configuration. Leave `VITE_API_URL`, `VITE_SOCKET_URL` and `VITE_TURNSTILE_SITE_KEY` empty for basic local use (contact verification is skipped when `TURNSTILE_SECRET_KEY` is unset outside production).
 
 ### 3. Production build (local check)
 
@@ -310,7 +320,7 @@ npm run import-mysql
 
 It imports skills, projects, testimonials and settings into the database configured by `MONGODB_URI`. Project images are not copied (re-upload them in the admin dashboard).
 
-**f. Run both sides together.** Terminal 1: `cd backend && npm run dev` → `http://localhost:4000`. Terminal 2: `cd frontend && npm run dev` → `http://localhost:5173`. Vite proxies `/api` and `/socket.io` to the backend, so the public site, admin login and live features all use the local MongoDB database.
+**f. Run both sides together.** Terminal 1: `cd backend && npm run dev` → `http://localhost:4000`. Terminal 2: `cd frontend && npm run dev` → `http://localhost:5173`. Vite proxies `/api`, `/uploads` and `/socket.io` to the backend, so the public site, admin login, seeded project images and live features all use the local MongoDB database.
 
 ## 5. Environment variables
 
@@ -505,6 +515,8 @@ Validation pipeline for both upload types (all failures return a safe generic me
 - Cloudinary failure on upload returns `502` with a safe message and leaves no catalogue entry behind. Deleting a file when Cloudinary is not configured still removes the catalogue entry.
 
 Create a Cloudinary account, copy the credentials from the dashboard, and optionally restrict uploads with an unsigned-upload preset guard — the backend always uploads server-side with the API secret, so no unsigned preset is needed.
+
+Seeded project covers are stored locally in `backend/uploads/projects/` and served at `/uploads/projects/...` (development proxies `/uploads` through Vite; production rewrites it through Vercel/Netlify). New images and resumes uploaded from the admin dashboard continue to use Cloudinary, and the frontend renders both absolute Cloudinary URLs and local `/uploads/...` paths through `frontend/src/lib/media.js`. If you host the frontend and backend on different origins, set `VITE_API_URL` so `/uploads/...` URLs point at the backend.
 
 ### 6.5 GitHub activity
 
@@ -826,7 +838,7 @@ No automated browser end-to-end tests (Playwright/Cypress) are currently include
 
 ## 14. Deployment
 
-Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel or Netlify**. The frontend rewrites `/api`, `/sitemap.xml` and `/robots.txt` to the backend and falls back to `index.html` for SPA routes.
+Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel or Netlify**. The frontend rewrites `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to the backend and falls back to `index.html` for SPA routes.
 
 ### 1. Database — MongoDB Atlas
 
@@ -864,8 +876,8 @@ Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB At
 1. Import `frontend` as the project root.
 2. Build command `npm run build`; output directory `dist`.
 3. Replace the placeholder backend host in the rewrite file for your platform:
-   - **Vercel** — edit `frontend/vercel.json`: replace `https://YOUR-BACKEND-NAME.onrender.com` with your real backend origin (three occurrences: `/api/:path*`, `/sitemap.xml`, `/robots.txt`).
-   - **Netlify** — edit `frontend/public/_redirects`: replace `https://YOUR-BACKEND-NAME.onrender.com` in the same three rules (keep the `/*  /index.html  200` SPA fallback last).
+   - **Vercel** — edit `frontend/vercel.json`: replace `https://YOUR-BACKEND-NAME.onrender.com` with your real backend origin (four occurrences: `/api/:path*`, `/uploads/:path*`, `/sitemap.xml`, `/robots.txt`).
+   - **Netlify** — edit `frontend/public/_redirects`: replace `https://YOUR-BACKEND-NAME.onrender.com` in the same four rules (keep the `/*  /index.html  200` SPA fallback last).
    - If you deploy on only one platform you can delete the other file.
 4. Environment variables (Vercel/Netlify project settings — these are baked in at build time, so redeploy after changing them):
    - `VITE_API_URL` — leave **empty** to use the same-origin `/api` rewrite (recommended; keeps cookies first-party and `COOKIE_SAMESITE=lax` works).

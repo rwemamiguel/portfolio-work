@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
+import { resolveMediaUrl } from '../lib/media.js';
 import { useAdminLive } from './AdminLive.jsx';
 import LivePanel from './LivePanel.jsx';
 import { OverviewSkeleton } from '../components/Skeleton.jsx';
@@ -74,9 +75,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
   const unread = Number(data.inbox.unread) || 0;
   const published = data.posts.filter(function (p) { return p.published; }).length;
   const settings = data.settings || {};
-  const resumeHref = settings.resumeUrl && /^https?:\/\//i.test(settings.resumeUrl)
-    ? settings.resumeUrl
-    : API_URL + '/api/resume';
+  const resumeHref = resolveMediaUrl(settings.resumeUrl) || API_URL + '/api/resume';
 
   const cards = [
     { label: 'Projects', value: data.projects.length, go: 'projects' },

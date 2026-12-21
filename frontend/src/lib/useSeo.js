@@ -37,7 +37,12 @@ function upsertCanonical(href) {
 function absoluteUrl(value) {
   if (!value) return '';
   if (/^https?:\/\//i.test(value)) return value;
-  if (value.charAt(0) === '/') return window.location.origin + value;
+  if (value.charAt(0) === '/') {
+    if (value.startsWith('/uploads/') && import.meta.env.VITE_API_URL) {
+      return String(import.meta.env.VITE_API_URL).replace(/\/+$/, '') + value;
+    }
+    return window.location.origin + value;
+  }
   return value;
 }
 

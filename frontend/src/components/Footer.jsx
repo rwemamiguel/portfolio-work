@@ -66,7 +66,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
             {links.map(function (link) {
               return (
                 <li key={link.id}>
-                  <a href={'#' + link.id} className="inline-flex rounded-lg px-1 py-0.5 text-lightgrey transition-colors hover:text-teal-deep">
+                  <a href={'#' + link.id} className="inline-flex rounded-lg px-1.5 py-0.5 text-lightgrey transition-colors hover:bg-mint hover:text-teal-deep">
                     {link.label}
                   </a>
                 </li>
@@ -134,10 +134,13 @@ export default function Footer({ settings, hiddenSections = [] }) {
         <Link
           to="/admin"
           aria-label="Admin login"
-          title="Admin"
-          className="grid h-7 w-7 place-items-center rounded-full transition-colors hover:bg-mint-soft"
+          className="group inline-flex items-center gap-2 rounded-full border border-secondgrey/80 bg-white px-3.5 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-lightgrey shadow-[0_8px_20px_-16px_rgba(36,50,71,0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/40 hover:bg-mint hover:text-teal-deep"
         >
-          <span className="h-2 w-2 rounded-full bg-muted/60 transition-colors hover:bg-teal" aria-hidden="true" />
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" strokeLinecap="round" />
+          </svg>
+          Admin login
         </Link>
       </div>
     </footer>

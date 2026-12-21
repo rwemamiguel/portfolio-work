@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
+import { resolveMediaUrl } from '../lib/media.js';
 
 const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-mint';
 
 function resolveAssetUrl(value) {
-  if (!value) return '';
-  if (/^https?:\/\//i.test(value)) return value;
-  return API_URL + (value.charAt(0) === '/' ? value : '/' + value);
+  return resolveMediaUrl(value);
 }
 
 // Resume: either an uploaded PDF stored in Cloudinary (settings.resumeUrl) or the PDF

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatDate } from '../lib/format.js';
-import { optimizeImage } from '../lib/images.js';
+import { resolveOptimizedMediaUrl } from '../lib/media.js';
 
 export function PostCard({ post }) {
   const tags = Array.isArray(post.tags) ? post.tags : [];
@@ -12,7 +12,7 @@ export function PostCard({ post }) {
       {post.coverImage && (
         <div className="h-40 shrink-0 overflow-hidden border-b border-secondgrey/70 bg-gradient-to-br from-mint-soft to-surface-0">
           <img
-            src={optimizeImage(post.coverImage, 700)}
+            src={resolveOptimizedMediaUrl(post.coverImage, 700)}
             alt=""
             loading="lazy"
             decoding="async"

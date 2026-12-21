@@ -6,7 +6,7 @@ import Markdown from '../components/Markdown.jsx';
 import { BlogArticleSkeleton } from '../components/Skeleton.jsx';
 import useSeo from '../lib/useSeo.js';
 import { formatDate } from '../lib/format.js';
-import { optimizeImage } from '../lib/images.js';
+import { resolveOptimizedMediaUrl } from '../lib/media.js';
 import { trackEvent } from '../lib/track.js';
 
 export default function BlogPost() {
@@ -97,7 +97,7 @@ export default function BlogPost() {
           {post.coverImage && (
             <div className="mt-9 overflow-hidden rounded-3xl border border-secondgrey/80 bg-surface-0 shadow-soft">
               <img
-                src={optimizeImage(post.coverImage, 1200)}
+                src={resolveOptimizedMediaUrl(post.coverImage, 1200)}
                 alt=""
                 loading="lazy"
                 decoding="async"

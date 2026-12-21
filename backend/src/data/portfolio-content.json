@@ -1,0 +1,370 @@
+{
+  "settings": {
+    "fullName": "Rwema Miguel",
+    "tagline": "Software Developer | Full-Stack Web Applications",
+    "bio": "I am a software development student and full-stack developer focused on building practical web applications. I work across frontend interfaces, backend APIs, database design and application integration, with a particular interest in backend engineering, system design, real-time features and dependable software.",
+    "strengths": [
+      "Breaking practical problems into manageable software features",
+      "Building frontend and backend components that work together",
+      "Designing REST APIs and database-backed workflows",
+      "Learning new tools and applying them through hands-on projects",
+      "Collaborating through task planning and GitHub workflows"
+    ],
+    "interests": "Backend engineering, full-stack product development, software architecture, artificial intelligence, cloud technologies, open-source software and technology that solves practical problems.",
+    "location": "Kigali, Rwanda",
+    "email": "rwemamiguel9@gmail.com",
+    "phone": "",
+    "githubUrl": "https://github.com/rwemamiguel",
+    "githubUsername": "rwemamiguel",
+    "linkedinUrl": "",
+    "discordUrl": "",
+    "twitterUrl": "",
+    "calendarUrl": "",
+    "photoUrl": "/images/profile.jpg",
+    "status": "available",
+    "statusText": "Open to meaningful software projects and collaboration",
+    "theme": {
+      "accent": "#0D9488",
+      "mode": "light"
+    }
+  },
+  "skills": [
+    {
+      "name": "JavaScript",
+      "category": "Languages",
+      "proficiency": 78,
+      "order": 1
+    },
+    {
+      "name": "PHP",
+      "category": "Languages",
+      "proficiency": 72,
+      "order": 2
+    },
+    {
+      "name": "SQL",
+      "category": "Languages",
+      "proficiency": 70,
+      "order": 3
+    },
+    {
+      "name": "HTML",
+      "category": "Languages",
+      "proficiency": 82,
+      "order": 4
+    },
+    {
+      "name": "CSS",
+      "category": "Languages",
+      "proficiency": 78,
+      "order": 5
+    },
+    {
+      "name": "React",
+      "category": "Frontend",
+      "proficiency": 74,
+      "order": 1
+    },
+    {
+      "name": "Vite",
+      "category": "Frontend",
+      "proficiency": 70,
+      "order": 2
+    },
+    {
+      "name": "Tailwind CSS",
+      "category": "Frontend",
+      "proficiency": 72,
+      "order": 3
+    },
+    {
+      "name": "Node.js",
+      "category": "Backend & Databases",
+      "proficiency": 72,
+      "order": 1
+    },
+    {
+      "name": "Express.js",
+      "category": "Backend & Databases",
+      "proficiency": 75,
+      "order": 2
+    },
+    {
+      "name": "REST API Design",
+      "category": "Backend & Databases",
+      "proficiency": 74,
+      "order": 3
+    },
+    {
+      "name": "JWT Authentication",
+      "category": "Backend & Databases",
+      "proficiency": 65,
+      "order": 4
+    },
+    {
+      "name": "Socket.IO",
+      "category": "Backend & Databases",
+      "proficiency": 60,
+      "order": 5
+    },
+    {
+      "name": "MySQL",
+      "category": "Backend & Databases",
+      "proficiency": 72,
+      "order": 6
+    },
+    {
+      "name": "Prisma ORM",
+      "category": "Backend & Databases",
+      "proficiency": 65,
+      "order": 7
+    },
+    {
+      "name": "MongoDB",
+      "category": "Backend & Databases",
+      "proficiency": 60,
+      "order": 8
+    },
+    {
+      "name": "Git",
+      "category": "Cloud & DevOps",
+      "proficiency": 75,
+      "order": 1
+    },
+    {
+      "name": "GitHub",
+      "category": "Cloud & DevOps",
+      "proficiency": 78,
+      "order": 2
+    },
+    {
+      "name": "Docker",
+      "category": "Cloud & DevOps",
+      "proficiency": 45,
+      "order": 3
+    },
+    {
+      "name": "Postman",
+      "category": "Cloud & DevOps",
+      "proficiency": 72,
+      "order": 4
+    },
+    {
+      "name": "VS Code",
+      "category": "Cloud & DevOps",
+      "proficiency": 85,
+      "order": 5
+    },
+    {
+      "name": "XAMPP",
+      "category": "Cloud & DevOps",
+      "proficiency": 72,
+      "order": 6
+    },
+    {
+      "name": "AI-assisted development & prompt engineering",
+      "category": "Cloud & DevOps",
+      "proficiency": 65,
+      "order": 7
+    }
+  ],
+  "projects": [
+    {
+      "title": "1000 Hills Tour — Rwanda Tourism Booking Platform",
+      "slug": "1000-hills-tour-rwanda",
+      "description": "A full-stack tourism platform concept designed to bring Rwanda's destinations and travel experiences into one place. The planned customer journey includes discovering destinations, exploring tour packages, submitting booking details and following booking progress. The management side is designed for content, destination, package and booking administration.",
+      "role": "Full-Stack Developer · Product implementation",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/rwemamiguel/1000HillTour",
+      "imageUrl": "/images/projects/1000-hills-tour-cover.jpg",
+      "metrics": [],
+      "featured": true,
+      "skillNames": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "MySQL",
+        "Prisma ORM",
+        "JavaScript",
+        "JWT Authentication",
+        "Socket.IO"
+      ],
+      "status": "In development / project implementation"
+    },
+    {
+      "title": "Inventory Management System",
+      "slug": "inventory-management-system",
+      "description": "An inventory application focused on helping a business keep structured records of products and stock. The project provides a practical setting for modelling inventory data, implementing create/read/update/delete workflows and presenting operational information through a usable interface. Add the exact implemented modules and screenshots after verifying the current repository.",
+      "role": "Full-Stack Developer · Project work",
+      "liveUrl": "",
+      "githubUrl": "",
+      "imageUrl": "/images/projects/inventory-management-cover.jpg",
+      "metrics": [],
+      "featured": true,
+      "skillNames": [
+        "JavaScript",
+        "PHP",
+        "MySQL",
+        "HTML",
+        "CSS"
+      ],
+      "status": "Project listed in CV; verify implementation details"
+    },
+    {
+      "title": "Kigali Smart Bus Tracking — Product Concept",
+      "slug": "kigali-smart-bus-tracking-concept",
+      "description": "A concept for a public-transport information system that would help passengers understand bus routes and estimated arrival times. The proposed system focuses on route and fleet administration, live vehicle location and passenger-facing route information. It is a concept/proposed project, not a claim of a deployed or operational transport service.",
+      "role": "Product concept · System design exploration",
+      "liveUrl": "",
+      "githubUrl": "",
+      "imageUrl": "/images/projects/kigali-transit-concept-cover.jpg",
+      "metrics": [],
+      "featured": false,
+      "skillNames": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "Socket.IO",
+        "JavaScript"
+      ],
+      "status": "Concept / exploration — publish only if you want to showcase concepts"
+    },
+    {
+      "title": "Software Engineer Portfolio Platform",
+      "slug": "software-engineer-portfolio-platform",
+      "description": "A personal portfolio platform intended to present projects, technical skills and professional information through a public website, supported by an admin dashboard. The wider implementation includes content management, a contact inbox, visitor analytics, real-time features, GitHub integration and a generated PDF résumé.",
+      "role": "Designer & Full-Stack Developer",
+      "liveUrl": "",
+      "githubUrl": "",
+      "imageUrl": "",
+      "metrics": [],
+      "featured": true,
+      "skillNames": [
+        "React",
+        "Node.js",
+        "Express.js",
+        "MongoDB",
+        "JavaScript",
+        "Socket.IO",
+        "JWT Authentication"
+      ],
+      "status": "Personal project / active development"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Software Development Studies",
+      "company": "Institut Don Bosco Kabarondo TSS",
+      "location": "Rwanda",
+      "startDate": "VERIFY_START_DATE",
+      "endDate": "",
+      "current": false,
+      "description": "Formal studies in Software Development. The CV supplied for this portfolio lists an expected graduation year of 2026; update this entry to the confirmed completion status and accurate study dates before publishing.",
+      "highlights": [
+        "Developing practical programming and software development skills",
+        "Working with JavaScript, PHP, SQL and web technologies",
+        "Applying concepts through full-stack application projects"
+      ],
+      "order": 1
+    },
+    {
+      "role": "Independent Full-Stack Project Development",
+      "company": "Personal and collaborative projects",
+      "location": "Kigali, Rwanda",
+      "startDate": "VERIFY_START_DATE",
+      "endDate": "",
+      "current": true,
+      "description": "Building practical applications to strengthen full-stack engineering skills, including frontend development, backend APIs, database workflows and application integration. This is project-based experience, not formal employment.",
+      "highlights": [
+        "Developing a tourism booking platform for Rwanda",
+        "Exploring inventory management workflows",
+        "Practising API design, authentication, database modelling and Git collaboration"
+      ],
+      "order": 2
+    },
+    {
+      "role": "Student Team Leadership",
+      "company": "Academic software development teams",
+      "location": "Rwanda",
+      "startDate": "VERIFY_START_DATE",
+      "endDate": "",
+      "current": false,
+      "description": "Led student software development teams by coordinating tasks and GitHub collaboration. Replace this summary with the exact project/team name, dates, team size and outcomes if you want this displayed as a separate timeline item.",
+      "highlights": [
+        "Coordinated task allocation and progress",
+        "Supported GitHub-based collaboration",
+        "Helped keep team work organised around shared deliverables"
+      ],
+      "order": 3
+    }
+  ],
+  "posts": [
+    {
+      "title": "How I Approach Building a Full-Stack Web Application",
+      "slug": "how-i-approach-full-stack-web-applications",
+      "excerpt": "A practical look at moving from a problem statement to frontend, API, database and deployment decisions.",
+      "content": "## Start with the problem\n\nBefore choosing a framework, I clarify who the application serves, what problem it solves and what a successful first release must do.\n\n## Define the data and workflows\n\nI identify the main entities, relationships, user roles and important business rules. This gives the API and database a clear foundation.\n\n## Build in vertical slices\n\nI prefer implementing a complete user workflow across the interface, API and database instead of building isolated layers that are difficult to integrate.\n\n## Validate and improve\n\nI test important paths, handle errors deliberately, review security and performance, and document how the application is run and deployed.",
+      "coverImage": "",
+      "tags": [
+        "Full-Stack",
+        "Software Engineering",
+        "Architecture"
+      ],
+      "published": false,
+      "order": 1
+    },
+    {
+      "title": "What I Consider When Designing a REST API",
+      "slug": "what-i-consider-when-designing-rest-apis",
+      "excerpt": "Resource design, validation, status codes, authentication and predictable API responses.",
+      "content": "## Design around resources\n\nUse resource-oriented routes and consistent HTTP methods.\n\n## Validate at the boundary\n\nValidate incoming data on the server even when the frontend also provides helpful validation.\n\n## Make errors predictable\n\nReturn meaningful status codes and a consistent error structure without exposing internal implementation details.\n\n## Protect sensitive operations\n\nApply authentication, authorization, rate limits and careful logging to endpoints according to their risk.",
+      "coverImage": "",
+      "tags": [
+        "Backend",
+        "Node.js",
+        "REST API",
+        "Security"
+      ],
+      "published": false,
+      "order": 2
+    },
+    {
+      "title": "Learning Through Building: From Feature to Working Product",
+      "slug": "learning-through-building",
+      "excerpt": "Why implementing complete, realistic workflows is a useful way to deepen software engineering skills.",
+      "content": "## Learn by completing workflows\n\nA feature becomes meaningful when its interface, business rules, persistence and error states work together.\n\n## Keep the scope deliberate\n\nChoose a small, useful workflow, complete it, test it and then expand the product.\n\n## Reflect on trade-offs\n\nRecord why a technology or architecture decision was made and what could be improved in a future iteration.",
+      "coverImage": "",
+      "tags": [
+        "Learning",
+        "Engineering Practice",
+        "Projects"
+      ],
+      "published": false,
+      "order": 3
+    }
+  ],
+  "testimonials_sample_only": [
+    {
+      "status": "SAMPLE COPY — DO NOT PUBLISH AS A REAL ENDORSEMENT",
+      "quote": "Miguel approached the project with curiosity, communicated progress clearly and worked through technical challenges in a structured way.",
+      "authorName": "[Real collaborator's name]",
+      "authorRole": "[Their actual role and organisation]",
+      "approvalRequired": true
+    },
+    {
+      "status": "SAMPLE COPY — DO NOT PUBLISH AS A REAL ENDORSEMENT",
+      "quote": "He contributed to organising the team's work, keeping tasks visible and helping the group collaborate through GitHub.",
+      "authorName": "[Real team member's name]",
+      "authorRole": "[Their actual role or relationship]",
+      "approvalRequired": true
+    },
+    {
+      "status": "SAMPLE COPY — DO NOT PUBLISH AS A REAL ENDORSEMENT",
+      "quote": "He was interested in understanding the requirements, considering the user experience and turning the agreed scope into working software.",
+      "authorName": "[Real project supervisor/client's name]",
+      "authorRole": "[Their actual role and organisation]",
+      "approvalRequired": true
+    }
+  ]
+}

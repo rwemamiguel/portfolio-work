@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { API_URL } from '../api/client.js';
-import { optimizeImage } from '../lib/images.js';
+import { resolveOptimizedMediaUrl } from '../lib/media.js';
 import { trackEvent } from '../lib/track.js';
 
 function ExternalLinkIcon() {
@@ -68,11 +67,7 @@ export default function ProjectCard({ project, spotlight = false }) {
   const impactMetrics = Array.isArray(project.metrics) ? project.metrics.filter(function (m) { return m && (m.label || m.value); }) : [];
   const visibleSkills = skills.slice(0, spotlight ? 6 : 4);
 
-  const imageSrc = imageUrl
-    ? (/^https?:\/\//i.test(imageUrl)
-        ? optimizeImage(imageUrl, 800)
-        : API_URL + (imageUrl.charAt(0) === '/' ? imageUrl : '/' + imageUrl))
-    : null;
+  const imageSrc = resolveOptimizedMediaUrl(imageUrl, 800) || null;
 
   return (
     <article

@@ -3,8 +3,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 // "2024-03" -> "Mar 2024"
 export function formatMonth(value) {
   if (!value) return '';
-  const parts = String(value).split('-');
-  if (parts.length < 2) return String(value);
+  const raw = String(value);
+  if (raw === 'TBD' || raw === 'VERIFY_START_DATE') return 'Dates to confirm';
+  const parts = raw.split('-');
+  if (parts.length < 2) return raw;
   return (MONTHS[Number(parts[1]) - 1] || '') + ' ' + parts[0];
 }
 

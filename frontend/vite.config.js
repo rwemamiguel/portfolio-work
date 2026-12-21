@@ -8,6 +8,7 @@ export default defineConfig({
     // backend. Same address for both = the login cookie just works, no CORS involved.
     proxy: {
       '/api': 'http://localhost:4000',
+      '/uploads': 'http://localhost:4000',
       '/socket.io': { target: 'http://localhost:4000', ws: true },
     },
   },

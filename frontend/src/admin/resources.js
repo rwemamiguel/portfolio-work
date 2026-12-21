@@ -128,7 +128,7 @@ export const RESOURCES = {
       { name: 'employmentType', label: 'Employment type', type: 'text', half: true, placeholder: 'Full-time, Internship...' },
       { name: 'location', label: 'Location', type: 'text', half: true },
       { name: 'current', label: 'Current role', type: 'checkbox', half: true, checkboxLabel: 'I still work here' },
-      { name: 'startDate', label: 'Start', type: 'month', required: true, half: true },
+      { name: 'startDate', label: 'Start', type: 'month', required: true, half: true, hint: 'YYYY-MM. Entries marked "Dates to confirm" need a verified start date before saving.' },
       { name: 'endDate', label: 'End', type: 'month', half: true, hideWhen: function (form) { return Boolean(form.current); } },
       { name: 'description', label: 'Summary', type: 'textarea' },
       { name: 'highlights', label: 'Highlights', type: 'lines', hint: 'One achievement per line.' },
