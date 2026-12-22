@@ -168,7 +168,7 @@ export default function About({ settings, projectCount = 0, skillCount = 0, expe
             {interests && (
               <div className="mt-5 flex gap-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
                 <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-acid/20 bg-acid/[0.08] text-acid" aria-hidden="true">
-                  <StarIcon />
+                  {StarIcon}
                 </span>
                 <div>
                   <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">Beyond the code</p>
