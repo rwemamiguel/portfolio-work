@@ -1,9 +1,25 @@
+
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-NAME.onrender.com/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://YOUR-BACKEND-NAME.onrender.com/uploads/:path*" },
-    { "source": "/sitemap.xml", "destination": "https://YOUR-BACKEND-NAME.onrender.com/sitemap.xml" },
-    { "source": "/robots.txt", "destination": "https://YOUR-BACKEND-NAME.onrender.com/robots.txt" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://portfolio-work-il4a.onrender.com/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://portfolio-work-il4a.onrender.com/uploads/:path*"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://portfolio-work-il4a.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "https://portfolio-work-il4a.onrender.com/robots.txt"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
