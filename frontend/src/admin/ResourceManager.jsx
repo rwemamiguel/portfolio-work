@@ -122,11 +122,11 @@ export default function ResourceManager({ config }) {
       {loading ? (
         <ResourceListSkeleton rows={4} />
       ) : items.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-secondgrey bg-white/70 px-6 py-14 text-center text-sm text-lightgrey">
+        <p className="rounded-3xl border border-dashed border-secondgrey bg-surface-1/70 px-6 py-14 text-center text-sm text-lightgrey">
           Nothing here yet. Add your first {config.singular}.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white shadow-card">
+        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1 shadow-card">
           {visible.map(function (item, index) {
             return (
               <div key={item.id} className="flex flex-wrap items-center gap-3 border-b border-secondgrey/70 px-4 py-3.5 transition-colors last:border-b-0 hover:bg-mint-soft/30 sm:flex-nowrap sm:gap-4">
@@ -140,12 +140,12 @@ export default function ResourceManager({ config }) {
                 <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px]">
                   {config.reorderable && (
                     <span className="mr-1 flex gap-1">
-                      <button type="button" title="Move up" aria-label="Move up" disabled={searching || index === 0} onClick={function () { move(index, -1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&uarr;</button>
-                      <button type="button" title="Move down" aria-label="Move down" disabled={searching || index === visible.length - 1} onClick={function () { move(index, 1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-white text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&darr;</button>
+                      <button type="button" title="Move up" aria-label="Move up" disabled={searching || index === 0} onClick={function () { move(index, -1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-surface-1 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&uarr;</button>
+                      <button type="button" title="Move down" aria-label="Move down" disabled={searching || index === visible.length - 1} onClick={function () { move(index, 1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-surface-1 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&darr;</button>
                     </span>
                   )}
-                  <button type="button" onClick={function () { setEditing(item); }} className="rounded-lg border border-teal/15 bg-mint-soft/60 px-2.5 py-1.5 text-teal-deep transition-colors hover:border-teal/40 hover:bg-white">edit</button>
-                  {config.copy && <button type="button" onClick={function () { duplicate(item); }} className="rounded-lg border border-secondgrey/80 bg-white px-2.5 py-1.5 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep">duplicate</button>}
+                  <button type="button" onClick={function () { setEditing(item); }} className="rounded-lg border border-teal/15 bg-mint-soft/60 px-2.5 py-1.5 text-teal-deep transition-colors hover:border-teal/40 hover:bg-white/[0.06]">edit</button>
+                  {config.copy && <button type="button" onClick={function () { duplicate(item); }} className="rounded-lg border border-secondgrey/80 bg-surface-1 px-2.5 py-1.5 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep">duplicate</button>}
                   <button type="button" onClick={function () { remove(item); }} className="rounded-lg border border-transparent px-2.5 py-1.5 text-lightgrey transition-colors hover:border-error/25 hover:bg-error/5 hover:text-error">delete</button>
                 </div>
               </div>

@@ -73,8 +73,8 @@ export default function BlogIndex() {
                 className={
                   'rounded-full border px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all duration-200 ' +
                   (active
-                    ? 'border-teal bg-teal text-white shadow-[0_10px_20px_-14px_rgba(13,148,136,0.9)]'
-                    : 'border-secondgrey/80 bg-white text-lightgrey hover:-translate-y-0.5 hover:border-teal/40 hover:text-teal-deep')
+                    ? 'border-white bg-white text-black shadow-[0_10px_20px_-14px_rgba(255,255,255,0.5)]'
+                    : 'border-white/10 bg-white/[0.03] text-lightgrey hover:-translate-y-0.5 hover:border-white/30 hover:text-white')
                 }
               >
                 {t}
@@ -91,7 +91,7 @@ export default function BlogIndex() {
       {posts === null ? (
         <BlogGridSkeleton count={4} />
       ) : visible.length === 0 ? (
-        <p className="mt-10 rounded-3xl border border-dashed border-secondgrey bg-white/80 px-6 py-14 text-center text-sm text-lightgrey">
+        <p className="mt-10 rounded-3xl border border-dashed border-white/15 bg-surface-1/60 px-6 py-14 text-center text-sm text-lightgrey">
           {activeTag === 'All' ? 'No articles published yet.' : 'No articles use the ' + activeTag + ' tag yet.'}
         </p>
       ) : (

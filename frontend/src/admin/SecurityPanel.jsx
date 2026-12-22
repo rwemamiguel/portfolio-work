@@ -62,7 +62,7 @@ export default function SecurityPanel() {
 
   return (
     <div className="animate-enter space-y-5">
-      <form onSubmit={submit} className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
+      <form onSubmit={submit} className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Change password</p>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
           Use at least 10 characters. Changing the password keeps this browser signed in with a fresh session token and signs out every other admin session immediately.
@@ -125,7 +125,7 @@ export default function SecurityPanel() {
         </button>
       </form>
 
-      <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
+      <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">How the admin session is protected</p>
         <ul className="mt-4 grid gap-2.5 text-sm leading-6 text-lightgrey md:grid-cols-2">
           <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" /><span>The login session lives in an HTTP-only cookie that page scripts cannot read.</span></li>
@@ -135,7 +135,7 @@ export default function SecurityPanel() {
         </ul>
       </div>
 
-      <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
+      <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Sign out</p>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">Ends this browser&apos;s admin session and returns to the login screen.</p>
         <button type="button" className="btn-secondary mt-4" disabled={signingOut} onClick={signOut}>

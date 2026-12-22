@@ -22,7 +22,7 @@ export function BlogGridSkeleton({ count = 4 }) {
       <span className="sr-only">Loading articles...</span>
       {Array.from({ length: count }).map(function (_, index) {
         return (
-          <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-secondgrey/80 bg-white shadow-card">
+          <div key={index} aria-hidden="true" className="overflow-hidden rounded-3xl border border-secondgrey/80 bg-surface-1 shadow-card">
             <Skeleton className="h-44 w-full" />
             <div className="space-y-4 p-6">
               <Skeleton className="skeleton-pill h-3 w-28" />
@@ -225,7 +225,7 @@ export function MediaGridSkeleton({ count = 6 }) {
       <span className="sr-only">Loading media...</span>
       {Array.from({ length: count }).map(function (_, index) {
         return (
-          <div key={index} aria-hidden="true" className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white shadow-card">
+          <div key={index} aria-hidden="true" className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1 shadow-card">
             <Skeleton className="aspect-video w-full" />
             <div className="space-y-2.5 p-4">
               <div className="flex items-center justify-between gap-3">
@@ -416,7 +416,7 @@ export function HomeSkeleton() {
             <div className="grid max-w-2xl grid-cols-3 gap-3 pt-3">
               {Array.from({ length: 3 }).map(function (_, index) {
                 return (
-                  <div key={index} className="space-y-3 rounded-2xl border border-secondgrey/60 bg-white/70 p-4">
+                  <div key={index} className="space-y-3 rounded-2xl border border-secondgrey/60 bg-surface-1/70 p-4">
                     <Skeleton className="h-7 w-14" />
                     <Skeleton className="h-2.5 w-20" />
                   </div>
@@ -425,7 +425,7 @@ export function HomeSkeleton() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-white/80 shadow-card">
+          <div className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-surface-1/80 shadow-card">
             <div className="flex items-center gap-2 border-b border-secondgrey/60 bg-mint-soft/40 px-5 py-3.5">
               <Skeleton className="skeleton-pill h-2.5 w-2.5" />
               <Skeleton className="skeleton-pill h-2.5 w-2.5" />
@@ -459,7 +459,7 @@ export function HomeSkeleton() {
           <div className="grid gap-6 pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map(function (_, index) {
               return (
-                <div key={index} className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-white/80 shadow-card">
+                <div key={index} className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-surface-1/80 shadow-card">
                   <Skeleton className="h-44 w-full rounded-none" />
                   <div className="space-y-3 p-5">
                     <Skeleton className="h-5 w-3/5" />
@@ -481,7 +481,7 @@ export function HomeSkeleton() {
 
 export function CalendarSkeleton() {
   return (
-    <div role="status" aria-live="polite" aria-label="Loading calendar" className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card">
+    <div role="status" aria-live="polite" aria-label="Loading calendar" className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card">
       <span className="sr-only">Loading calendar...</span>
       <div aria-hidden="true" className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {

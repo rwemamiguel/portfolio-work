@@ -65,7 +65,7 @@ export default function BlogPost() {
       {state === 'loading' && <BlogArticleSkeleton />}
 
       {state === 'missing' && (
-        <div className="animate-enter rounded-3xl border border-dashed border-secondgrey bg-white/80 px-6 py-14 text-center">
+        <div className="animate-enter rounded-3xl border border-dashed border-white/15 bg-surface-1/60 px-6 py-14 text-center">
           <p className="eyebrow">404</p>
           <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-whitish">Post not found</h1>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-lightgrey">

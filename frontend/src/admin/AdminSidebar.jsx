@@ -19,57 +19,83 @@ const ITEMS = [
   { key: 'security', label: 'Security & Account', icon: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4' },
 ];
 
+const GROUPS = [
+  { label: 'Workspace', keys: ['overview', 'projects', 'skills', 'experience', 'posts', 'testimonials'] },
+  { label: 'Engagement', keys: ['inbox', 'appointments', 'chat', 'analytics', 'notifications'] },
+  { label: 'System', keys: ['media', 'resume', 'settings', 'security'] },
+];
+
 export { ITEMS };
 
 export default function AdminSidebar({ active, onSelect, onLogout, settings, badges = {} }) {
   const name = settings && settings.fullName ? settings.fullName : 'Admin';
+  const byKey = {};
+  ITEMS.forEach(function (item) { byKey[item.key] = item; });
+  let navIndex = 0;
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-secondgrey/70 bg-white/80 px-4 py-5 backdrop-blur-xl lg:flex">
-      <div className="flex items-center gap-3 rounded-2xl border border-teal/10 bg-mint-soft/50 px-3 py-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-teal/15 bg-white shadow-card">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/10 bg-[#0B0B0D]/95 px-4 py-5 backdrop-blur-xl lg:flex">
+      {/* Brand */}
+      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-3 py-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/12 bg-white/[0.04] shadow-card">
           <Logo showWordmark={false} size={26} />
         </span>
         <div className="min-w-0">
-          <p className="truncate font-display text-sm font-semibold text-whitish">{name}</p>
+          <p className="truncate font-display text-sm font-semibold text-white">{name}</p>
           <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-lightgrey">Admin console</p>
         </div>
       </div>
 
+      {/* Navigation */}
       <nav aria-label="Dashboard sections" className="mt-5 flex flex-1 flex-col gap-0.5 overflow-y-auto pr-1">
-        {ITEMS.map(function (item) {
-          const isActive = active === item.key;
-          const count = Number(badges[item.key]) || 0;
+        {GROUPS.map(function (group) {
+          const groupItems = group.keys.map(function (key) { return byKey[key]; }).filter(Boolean);
+          if (!groupItems.length) return null;
           return (
-            <button
-              key={item.key}
-              type="button"
-              aria-current={isActive ? 'page' : undefined}
-              onClick={function () { onSelect(item.key); }}
-              className={
-                'group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-[13px] transition-all duration-200 ' +
-                (isActive
-                  ? 'border-teal/20 bg-mint-soft font-medium text-teal-deep shadow-[0_8px_20px_-18px_rgba(13,148,136,0.8)]'
-                  : 'border-transparent text-lightgrey hover:bg-mint-soft/50 hover:text-whitish')
-              }
-            >
-              <span className={'grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors ' + (isActive ? 'bg-white text-teal-deep shadow-card' : 'bg-surface-0/70 text-lightgrey group-hover:bg-white group-hover:text-teal-deep')}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d={item.icon} />
-                </svg>
-              </span>
-              <span className="flex-1 truncate">{item.label}</span>
-              {count > 0 && (
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-teal px-1.5 font-mono text-[10px] font-semibold text-white">
-                  {count > 99 ? '99+' : count}
-                </span>
-              )}
-            </button>
+            <div key={group.label} className="mb-3">
+              <p className="mb-1.5 px-3 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-600">{group.label}</p>
+              <div className="space-y-0.5">
+                {groupItems.map(function (item) {
+                  const isActive = active === item.key;
+                  const count = Number(badges[item.key]) || 0;
+                  const delay = navIndex * 16;
+                  navIndex += 1;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={function () { onSelect(item.key); }}
+                      style={{ animationDelay: delay + 'ms' }}
+                      className={
+                        'dash-nav-item group flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-[12.5px] transition-all duration-200 ' +
+                        (isActive
+                          ? 'border-white bg-white font-semibold text-black shadow-[0_10px_24px_-16px_rgba(255,255,255,0.6)]'
+                          : 'border-transparent text-lightgrey hover:bg-white/[0.05] hover:text-white')
+                      }
+                    >
+                      <span className={'grid h-6 w-6 shrink-0 place-items-center rounded-md transition-colors ' + (isActive ? 'bg-black/10 text-black' : 'bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white')}>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d={item.icon} />
+                        </svg>
+                      </span>
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {count > 0 && (
+                        <span className={'grid h-5 min-w-5 place-items-center rounded-full px-1.5 font-mono text-[10px] font-semibold ' + (isActive ? 'bg-black text-white' : 'bg-white text-black')}>
+                          {count > 99 ? '99+' : count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </nav>
 
-      <div className="mt-4 space-y-2 border-t border-secondgrey/70 pt-4">
+      {/* Footer actions */}
+      <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
         <a href="/" target="_blank" rel="noreferrer" className="btn-secondary w-full">
           View live site &#8599;
         </a>

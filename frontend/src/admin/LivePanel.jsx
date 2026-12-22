@@ -7,7 +7,7 @@ const CLICK_TYPES = ['click', 'external_click', 'github_click', 'resume_download
 
 function Card({ title, children, className = '' }) {
   return (
-    <div className={'rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur ' + className}>
+    <div className={'rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur ' + className}>
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">{title}</p>
       {children}
     </div>
@@ -76,7 +76,7 @@ export default function LivePanel() {
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="relative overflow-hidden rounded-2xl border border-teal/15 bg-gradient-to-br from-mint-soft/90 to-white p-5 shadow-card">
+        <div className="relative overflow-hidden rounded-2xl border border-teal/15 bg-gradient-to-br from-mint-soft/90 to-surface-1 p-5 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
           <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
             <span className="relative flex h-2 w-2">
@@ -88,7 +88,7 @@ export default function LivePanel() {
           <p className="mt-3 font-display text-5xl font-semibold tracking-tight text-whitish" data-testid="online-now">{live.online}</p>
           <p className="mt-1.5 font-mono text-[11px] text-lightgrey">{live.online === 1 ? 'visitor' : 'visitors'} on the site right now</p>
         </div>
-        <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
+        <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">Page views (last 30 days)</p>
           {overview ? (
             <p className="mt-3 font-display text-4xl font-semibold tracking-tight text-whitish">
@@ -98,7 +98,7 @@ export default function LivePanel() {
             <span className="skeleton mt-4 block h-9 w-28 rounded-xl" aria-hidden="true" />
           )}
         </div>
-        <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
+        <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">Link clicks (last 30 days)</p>
           {summary ? (
             <p className="mt-3 font-display text-4xl font-semibold tracking-tight text-whitish">

@@ -250,7 +250,7 @@ export default function InboxPanel({ onChange }) {
   return (
     <div className="animate-enter space-y-4">
       {/* Filters */}
-      <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <label className="label" htmlFor="inbox-search">Search</label>
           <input
@@ -284,7 +284,7 @@ export default function InboxPanel({ onChange }) {
 
       <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
         {/* List */}
-        <div className="flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+        <div className="flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
           <div className="flex items-center justify-between border-b border-secondgrey/70 px-4 py-3.5">
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">
               {result ? result.total + (result.total === 1 ? ' message' : ' messages') : 'Messages'}
@@ -357,7 +357,7 @@ export default function InboxPanel({ onChange }) {
         </div>
 
         {/* Detail */}
-        <div className="min-w-0 rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur sm:p-6">
+        <div className="min-w-0 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur sm:p-6">
           {!selected ? (
             <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-secondgrey/70 bg-surface-0/40 px-6 py-10 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">

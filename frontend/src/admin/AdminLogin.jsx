@@ -61,7 +61,7 @@ export default function AdminLogin() {
 
       <div className="relative w-full max-w-sm animate-enter">
         <div className="mb-7 flex justify-center">
-          <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-white shadow-soft">
+          <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-surface-1 shadow-soft">
             <Logo showWordmark={false} size={38} />
           </span>
         </div>

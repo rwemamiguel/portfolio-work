@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
 import { resolveMediaUrl } from '../lib/media.js';
 
-const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-mint';
+const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-surface-2';
 
 function resolveAssetUrl(value) {
   return resolveMediaUrl(value);
@@ -69,7 +69,7 @@ export default function ResumePanel({ settings, onSettingsChange }) {
 
   return (
     <div className="animate-enter space-y-4">
-      <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft via-white to-white p-5 shadow-card sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft via-surface-1 to-surface-1 p-5 shadow-card sm:p-6">
         <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-teal/10 blur-2xl" />
         <div className="relative">
           <p className="eyebrow">Active resume</p>
@@ -92,7 +92,7 @@ export default function ResumePanel({ settings, onSettingsChange }) {
       {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">{error}</p>}
       {notice && <p role="status" className="rounded-xl border border-success/25 bg-success/5 px-4 py-3 font-mono text-xs leading-5 text-success">{notice}</p>}
 
-      <form onSubmit={upload} className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
+      <form onSubmit={upload} className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Upload a resume PDF</p>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
           Replaces the public Resume link for every visitor. PDF only, up to 5 MB. The file is stored in Cloudinary folder portfolio/resumes.
@@ -114,7 +114,7 @@ export default function ResumePanel({ settings, onSettingsChange }) {
         </button>
       </form>
 
-      <div className="rounded-2xl border border-secondgrey/80 bg-white/95 p-6 shadow-card backdrop-blur">
+      <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Generated PDF</p>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
           The generated resume is always available at <span className="rounded-md bg-surface-0 px-1.5 py-0.5 font-mono text-xs text-teal-deep">GET /api/resume</span>. It is built from:

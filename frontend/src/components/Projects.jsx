@@ -32,21 +32,21 @@ export default function Projects({ projects, settings }) {
   const intro = settings?.projectsIntro || '';
 
   return (
-    <section id="projects" className="border-t border-secondgrey/70">
+    <section id="projects" className="border-t border-white/10">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         {/* Header */}
         <div className="grid items-end gap-10 lg:grid-cols-[1fr_320px]">
           <div>
             <div className="mb-5 flex items-center gap-3">
-              <span className="inline-grid h-7 min-w-7 place-items-center rounded-full bg-teal-deep px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white shadow-[0_8px_18px_-10px_rgba(17,94,89,0.9)]">
+              <span className="inline-grid h-7 min-w-7 place-items-center rounded-full border border-white/15 bg-white/[0.05] px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white">
                 03
               </span>
-              <span className="h-px w-10 bg-gradient-to-r from-teal/50 to-transparent" />
+              <span className="h-px w-10 bg-gradient-to-r from-white/40 to-transparent" />
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-lightgrey">Selected work</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <h2 className="reveal font-display text-4xl font-semibold tracking-tight text-whitish sm:text-5xl">Projects</h2>
+              <h2 className="reveal font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">Featured Projects</h2>
               <span className="chip">
                 {list.length} {list.length === 1 ? 'project' : 'projects'}
               </span>
@@ -56,20 +56,20 @@ export default function Projects({ projects, settings }) {
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-secondgrey/80 bg-white/90 px-4 py-5 shadow-card backdrop-blur">
+            <div className="rounded-2xl border border-white/10 bg-surface-1/90 px-4 py-5 shadow-card backdrop-blur">
               <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Featured</p>
-              <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-whitish">{featuredCount}</p>
+              <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-white">{featuredCount}</p>
             </div>
-            <div className="rounded-2xl border border-teal/15 bg-mint-soft/80 px-4 py-5 shadow-card backdrop-blur">
+            <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-5 shadow-card backdrop-blur">
               <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Total</p>
-              <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-teal-deep">{list.length}</p>
+              <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-white">{list.length}</p>
             </div>
           </div>
         </div>
 
         {/* Filters */}
         {filterOptions.length > 1 && (
-          <div className="mt-10 flex flex-wrap items-center gap-2 rounded-2xl border border-secondgrey/70 bg-white/70 p-3 shadow-[0_12px_30px_-26px_rgba(36,50,71,0.5)] backdrop-blur">
+          <div className="mt-10 flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-surface-1/70 p-3 shadow-card backdrop-blur">
             <span className="mr-1 px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Filter</span>
             {filterOptions.map(function (name) {
               const active = activeFilter === name;
@@ -82,8 +82,8 @@ export default function Projects({ projects, settings }) {
                   className={
                     'rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all duration-200 ' +
                     (active
-                      ? 'border-teal bg-teal text-white shadow-[0_10px_20px_-14px_rgba(13,148,136,0.9)]'
-                      : 'border-secondgrey/80 bg-white text-lightgrey hover:-translate-y-0.5 hover:border-teal/40 hover:text-teal-deep')
+                      ? 'border-white bg-white text-black shadow-[0_10px_20px_-14px_rgba(255,255,255,0.5)]'
+                      : 'border-white/10 bg-transparent text-lightgrey hover:-translate-y-0.5 hover:border-white/30 hover:text-white')
                   }
                 >
                   {name}
@@ -96,8 +96,8 @@ export default function Projects({ projects, settings }) {
         {/* Projects */}
         <div className="mt-8">
           {filteredProjects.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-secondgrey bg-white/70 px-6 py-16 text-center">
-              <p className="font-display text-xl font-semibold text-whitish">No matching projects.</p>
+            <div className="rounded-3xl border border-dashed border-white/15 bg-surface-1/60 px-6 py-16 text-center">
+              <p className="font-display text-xl font-semibold text-white">No matching projects.</p>
               <p className="mt-3 text-sm text-lightgrey">No projects currently use the &ldquo;{activeFilter}&rdquo; skill.</p>
             </div>
           ) : (

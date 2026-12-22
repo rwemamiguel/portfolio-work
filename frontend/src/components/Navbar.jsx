@@ -24,7 +24,7 @@ function resumeHref(resumeUrl) {
 
 /**
  * Sticky top navigation.
- * - Transparent over the hero; gains a frosted pill surface once the page is scrolled.
+ * - Transparent over the hero; gains a dark frosted surface once the page is scrolled.
  * - Only sections that are actually on the page are listed.
  * - Resume opens the uploaded PDF or the generated one from /api/resume.
  * - Mobile: hamburger toggles a drop-down list of the same links.
@@ -64,7 +64,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       className={
         'sticky top-0 z-50 transition-all duration-300 ' +
         (scrolled || menuOpen
-          ? 'border-b border-secondgrey/70 bg-white/80 shadow-[0_16px_40px_-28px_rgba(36,50,71,0.35)] backdrop-blur-xl'
+          ? 'border-b border-white/10 bg-[#09090B]/85 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent')
       }
     >
@@ -75,7 +75,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
 
         {/* Desktop links */}
         <div className="hidden items-center gap-3 lg:flex">
-          <div className="flex items-center gap-0.5 rounded-full border border-secondgrey/80 bg-white/85 p-1 shadow-[0_10px_28px_-22px_rgba(36,50,71,0.45)] backdrop-blur">
+          <div className="flex items-center gap-0.5 rounded-full border border-white/10 bg-surface-1/80 p-1 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.95)] backdrop-blur">
             {links.map(function (link) {
               const isActive = onHome && activeSection === link.id;
               return (
@@ -86,8 +86,8 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   className={
                     'rounded-full px-3.5 py-1.5 font-body text-[13px] transition-all duration-200 ' +
                     (isActive
-                      ? 'bg-teal-deep font-medium text-white shadow-[0_8px_18px_-12px_rgba(17,94,89,0.9)]'
-                      : 'text-lightgrey hover:bg-mint hover:text-teal-deep')
+                      ? 'bg-white font-medium text-black shadow-[0_8px_18px_-12px_rgba(255,255,255,0.45)]'
+                      : 'text-lightgrey hover:bg-white/[0.06] hover:text-white')
                   }
                 >
                   {link.label}
@@ -100,7 +100,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
             target="_blank"
             rel="noopener noreferrer"
             onClick={onResumeClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-teal/20 bg-white px-3.5 py-2 font-mono text-[11px] font-medium text-teal-deep shadow-[0_10px_24px_-18px_rgba(13,148,136,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:bg-mint"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-surface-1/80 px-3.5 py-2 font-mono text-[11px] font-medium text-neutral-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-surface-2 hover:text-white"
           >
             Resume <span aria-hidden="true">&#8599;</span>
           </a>
@@ -110,7 +110,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
         <div className="flex items-center gap-2.5">
           <BookCallButton
             calendarUrl={calendarUrl}
-            className="hidden items-center justify-center rounded-full bg-gradient-to-r from-teal-deep to-teal px-4 py-2.5 font-body text-xs font-semibold tracking-wide text-white shadow-[0_12px_24px_-14px_rgba(17,94,89,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-14px_rgba(13,148,136,0.85)] sm:inline-flex"
+            className="hidden items-center justify-center rounded-full bg-white px-4 py-2.5 font-body text-xs font-semibold tracking-wide text-black shadow-[0_12px_24px_-14px_rgba(255,255,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-200 sm:inline-flex"
           >
             Hire me
           </BookCallButton>
@@ -121,7 +121,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-secondgrey bg-white/90 text-lightgrey shadow-[0_8px_20px_-16px_rgba(36,50,71,0.5)] transition-all duration-200 hover:border-teal/40 hover:text-teal-deep lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-surface-1/80 text-lightgrey transition-all duration-200 hover:border-white/35 hover:text-white lg:hidden"
           >
             {menuOpen ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -140,7 +140,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       <div
         id="mobile-menu"
         className={
-          'overflow-hidden border-secondgrey/70 bg-white/95 backdrop-blur-xl transition-all duration-300 lg:hidden ' +
+          'overflow-hidden border-white/10 bg-[#0B0B0D]/95 backdrop-blur-xl transition-all duration-300 lg:hidden ' +
           (menuOpen ? 'max-h-[460px] border-t' : 'max-h-0')
         }
       >
@@ -154,22 +154,22 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   onClick={closeMenu}
                   className={
                     'flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ' +
-                    (isActive ? 'bg-mint font-medium text-teal-deep' : 'text-lightgrey hover:bg-mint hover:text-teal-deep')
+                    (isActive ? 'bg-white/[0.08] font-medium text-white' : 'text-lightgrey hover:bg-white/[0.05] hover:text-white')
                   }
                 >
                   {link.label}
-                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />}
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />}
                 </a>
               </li>
             );
           })}
-          <li className="mt-1 border-t border-secondgrey/70 pt-2">
+          <li className="mt-1 border-t border-white/10 pt-2">
             <a
               href={docsHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={onResumeClick}
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-teal-deep transition-colors hover:bg-mint"
+              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-white transition-colors hover:bg-white/[0.05]"
             >
               Resume <span aria-hidden="true">&#8599;</span>
             </a>

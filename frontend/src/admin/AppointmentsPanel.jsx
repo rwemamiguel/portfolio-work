@@ -278,7 +278,7 @@ export default function AppointmentsPanel() {
   return (
     <div className="animate-enter space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur">
         <div className="flex gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Appointments view">
           {[{ value: 'list', label: 'List' }, { value: 'calendar', label: 'Calendar' }].map(function (option) {
             const active = view === option.value;
@@ -288,7 +288,7 @@ export default function AppointmentsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setView(option.value); }}
-                className={'rounded-full px-4 py-2 font-mono text-xs transition-all duration-200 ' + (active ? 'bg-teal-deep text-white shadow-[0_8px_16px_-12px_rgba(17,94,89,0.9)]' : 'text-lightgrey hover:bg-white hover:text-whitish')}
+                className={'rounded-full px-4 py-2 font-mono text-xs transition-all duration-200 ' + (active ? 'bg-white text-black shadow-[0_8px_16px_-12px_rgba(17,94,89,0.9)]' : 'text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -302,7 +302,7 @@ export default function AppointmentsPanel() {
 
       {/* List filters */}
       {view === 'list' && (
-        <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
+        <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
           <div>
             <label className="label" htmlFor="appt-scope">When</label>
             <select id="appt-scope" className="input-sm" value={scope} onChange={function (e) { setScope(e.target.value); }}>
@@ -339,7 +339,7 @@ export default function AppointmentsPanel() {
 
       {/* Calendar controls */}
       {view === 'calendar' && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 px-4 py-3 shadow-card backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-secondgrey/80 bg-surface-1/95 px-4 py-3 shadow-card backdrop-blur">
           <div className="flex items-center gap-2">
             <button type="button" className="btn-secondary btn-xs" onClick={function () { setMonthDate(function (d) { return subMonths(d, 1); }); }} aria-label="Previous month">&larr;</button>
             <button type="button" className="btn-secondary btn-xs" onClick={function () { setMonthDate(startOfMonth(new Date())); }}>Today</button>
@@ -364,7 +364,7 @@ export default function AppointmentsPanel() {
             listLoading && listItems.length === 0 ? (
               <TableSkeleton rows={6} />
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+              <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
                 {listError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{listError}</p>}
                 {listItems.length === 0 ? (
                   <div className="px-6 py-14 text-center">
@@ -458,7 +458,7 @@ export default function AppointmentsPanel() {
               <CalendarSkeleton />
             </>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+            <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
               {calError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{calError}</p>}
               <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
                 {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
@@ -478,14 +478,14 @@ export default function AppointmentsPanel() {
                       className={
                         'min-h-[112px] border-b border-secondgrey/60 p-1.5 ' +
                         (lastCol ? '' : 'border-r ') +
-                        (inMonth ? 'bg-white' : 'bg-surface-0/60')
+                        (inMonth ? 'bg-surface-1' : 'bg-surface-0/60')
                       }
                     >
                       <div className="mb-1 flex items-center justify-between">
                         <span
                           className={
                             'grid h-6 w-6 place-items-center rounded-full font-mono text-[11px] ' +
-                            (today ? 'bg-teal-deep text-white' : inMonth ? 'text-whitish' : 'text-muted')
+                            (today ? 'bg-white text-black' : inMonth ? 'text-whitish' : 'text-muted')
                           }
                         >
                           {format(day, 'd')}
@@ -536,7 +536,7 @@ export default function AppointmentsPanel() {
         </div>
 
         {/* Detail */}
-        <aside className="min-w-0 self-start rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur">
+        <aside className="min-w-0 self-start rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur">
           {!selected ? (
             <div className="py-6 text-center">
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">

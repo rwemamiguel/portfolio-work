@@ -17,7 +17,7 @@ function readName() {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-secondgrey/80 bg-white px-3.5 py-2.5 text-sm text-whitish placeholder:text-muted/80 shadow-[inset_0_1px_2px_rgba(36,50,71,0.03)] transition-all duration-200 focus:border-teal focus:outline-none focus:ring-4 focus:ring-teal/10 disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full rounded-xl border border-white/10 bg-surface-0 px-3.5 py-2.5 text-sm text-whitish placeholder:text-muted/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] transition-all duration-200 focus:border-white/40 focus:outline-none focus:ring-4 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50';
 
 // Floating live-chat button. Chat is only open while the admin dashboard is open and accepting chats;
 // otherwise the panel honestly says the owner is offline and points to the contact form.
@@ -163,18 +163,18 @@ export default function ChatWidget() {
         <div
           role="dialog"
           aria-label="Live chat"
-          className="flex h-[460px] w-[350px] max-w-[calc(100vw-2.5rem)] animate-pop flex-col overflow-hidden rounded-3xl border border-secondgrey/80 bg-white/95 shadow-soft backdrop-blur-xl"
+          className="flex h-[460px] w-[350px] max-w-[calc(100vw-2.5rem)] animate-pop flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111113]/95 shadow-soft backdrop-blur-xl"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-secondgrey/70 bg-gradient-to-r from-mint-soft/90 via-white to-white px-4 py-3.5">
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3.5">
             <div className="flex items-center gap-3">
-              <span className="relative grid h-9 w-9 place-items-center rounded-2xl border border-teal/15 bg-white text-teal-deep shadow-card">
+              <span className="relative grid h-9 w-9 place-items-center rounded-2xl border border-white/12 bg-white/[0.05] text-white shadow-card">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" />
                 </svg>
-                <span className={'absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white ' + (online === true ? 'bg-teal' : online === false ? 'bg-muted' : 'animate-pulse bg-warning')} aria-hidden="true" />
+                <span className={'absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#111113] ' + (online === true ? 'bg-white' : online === false ? 'bg-neutral-600' : 'animate-pulse bg-neutral-400')} aria-hidden="true" />
               </span>
               <div>
-                <p className="font-display text-sm font-semibold text-whitish">Live chat</p>
+                <p className="font-display text-sm font-semibold text-white">Live chat</p>
                 <p className="font-mono text-[10px] text-lightgrey">{statusLabel}</p>
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function ChatWidget() {
               type="button"
               onClick={toggle}
               aria-label="Close chat"
-              className="grid h-8 w-8 place-items-center rounded-full text-lightgrey transition-colors hover:bg-mint-soft hover:text-teal-deep"
+              className="grid h-8 w-8 place-items-center rounded-full text-lightgrey transition-colors hover:bg-white/[0.06] hover:text-white"
             >
               &#10005;
             </button>
@@ -190,9 +190,9 @@ export default function ChatWidget() {
 
           {started ? (
             <>
-              <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-surface-0/40 px-4 py-4">
+              <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-black/20 px-4 py-4">
                 {messages.length === 0 && (
-                  <p className="rounded-2xl border border-dashed border-secondgrey/80 bg-white/70 px-4 py-3 text-center font-mono text-[11px] text-lightgrey">
+                  <p className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-3 text-center font-mono text-[11px] text-lightgrey">
                     Say hello. Replies appear here.
                   </p>
                 )}
@@ -202,10 +202,10 @@ export default function ChatWidget() {
                     <div key={index} className={mine ? 'flex justify-end' : 'flex justify-start'}>
                       <p
                         className={
-                          'max-w-[82%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 shadow-[0_8px_20px_-18px_rgba(36,50,71,0.4)] ' +
+                          'max-w-[82%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 shadow-[0_8px_20px_-18px_rgba(0,0,0,0.8)] ' +
                           (mine
-                            ? 'rounded-2xl rounded-br-md border border-teal/20 bg-mint-soft text-whitish'
-                            : 'rounded-2xl rounded-bl-md border border-secondgrey/80 bg-white text-whitish')
+                            ? 'rounded-2xl rounded-br-md border border-white/25 bg-white text-black'
+                            : 'rounded-2xl rounded-bl-md border border-white/10 bg-surface-1 text-whitish')
                         }
                       >
                         {message.text}
@@ -215,17 +215,17 @@ export default function ChatWidget() {
                 })}
               </div>
               {closed && (
-                <p className="border-t border-secondgrey/70 bg-surface-0/70 px-4 py-2.5 font-mono text-[10px] leading-5 text-lightgrey">
-                  This conversation was archived. <a href="/#contact" className="text-teal underline underline-offset-2">Use the contact form</a> to reach me.
+                <p className="border-t border-white/10 bg-black/20 px-4 py-2.5 font-mono text-[10px] leading-5 text-lightgrey">
+                  This conversation was archived. <a href="/#contact" className="text-white underline underline-offset-2">Use the contact form</a> to reach me.
                 </p>
               )}
               {!closed && online === false && (
-                <p className="border-t border-secondgrey/70 bg-surface-0/70 px-4 py-2.5 font-mono text-[10px] leading-5 text-lightgrey">
-                  I am offline, so new messages are not delivered. <a href="/#contact" className="text-teal underline underline-offset-2">Use the contact form</a>.
+                <p className="border-t border-white/10 bg-black/20 px-4 py-2.5 font-mono text-[10px] leading-5 text-lightgrey">
+                  I am offline, so new messages are not delivered. <a href="/#contact" className="text-white underline underline-offset-2">Use the contact form</a>.
                 </p>
               )}
               {error && <p role="alert" className="border-t border-error/20 bg-error/5 px-4 py-2 font-mono text-[10px] text-error">{error}</p>}
-              <form onSubmit={send} className="flex items-center gap-2 border-t border-secondgrey/70 bg-white p-3">
+              <form onSubmit={send} className="flex items-center gap-2 border-t border-white/10 bg-[#111113] p-3">
                 <input
                   value={text}
                   onChange={function (e) { setText(e.target.value); }}
@@ -246,12 +246,12 @@ export default function ChatWidget() {
             </>
           ) : online === true ? (
             <form onSubmit={submitName} className="flex flex-1 flex-col justify-center gap-4 px-6">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-mint-soft text-teal-deep">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.05] text-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                   <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <p className="font-display text-lg font-semibold tracking-tight text-whitish">Chat with me live</p>
+              <p className="font-display text-lg font-semibold tracking-tight text-white">Chat with me live</p>
               <p className="text-sm leading-6 text-lightgrey">I am online right now. What should I call you?</p>
               <input
                 value={nameInput}
@@ -269,13 +269,13 @@ export default function ChatWidget() {
             </form>
           ) : online === false ? (
             <div className="flex flex-1 flex-col justify-center gap-4 px-6">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-surface-0 text-lightgrey">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-lightgrey">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
-              <p className="font-display text-lg font-semibold tracking-tight text-whitish">I am offline right now</p>
+              <p className="font-display text-lg font-semibold tracking-tight text-white">I am offline right now</p>
               <p className="text-sm leading-6 text-lightgrey">Leave a message through the contact form and I will reply by email.</p>
               <a href="/#contact" onClick={toggle} className="btn-primary w-full">
                 Go to the contact form
@@ -302,15 +302,15 @@ export default function ChatWidget() {
         type="button"
         onClick={toggle}
         aria-label={open ? 'Close chat' : 'Open live chat'}
-        className="group relative flex items-center gap-2.5 rounded-full border border-teal-deep/40 bg-gradient-to-r from-teal-deep to-teal px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-white shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-glow"
+        className="group relative flex items-center gap-2.5 rounded-full border border-white/20 bg-white px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-black shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-glow"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:scale-110">
           <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" />
         </svg>
         <span>{online ? 'Chat' : 'Message'}</span>
-        {online === true && <span className="h-2 w-2 rounded-full bg-mint" aria-hidden="true" />}
+        {online === true && <span className="h-2 w-2 rounded-full bg-black" aria-hidden="true" />}
         {unread > 0 && (
-          <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[10px] text-teal-deep shadow-card ring-2 ring-teal">
+          <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-black px-1 text-[10px] text-white shadow-card ring-2 ring-white">
             {unread}
           </span>
         )}

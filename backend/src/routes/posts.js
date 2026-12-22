@@ -16,7 +16,7 @@ const router = crudRouter(Post, {
   prepare: function (data, existing) {
     // Stamp the publish date the first time a post goes live.
     const alreadyHasDate = existing && existing.publishedAt;
-    if (data.published && !alreadyHasDate) data.publishedAt = new Date();
+    if (data.published && !alreadyHasDate) data.publishedAt = new Date().toISOString();
     if (data.publishedAt === '' || data.publishedAt === null) delete data.publishedAt;
     if (data.tags) data.tags = Array.from(new Set(data.tags.map((tag) => tag.trim()).filter(Boolean)));
     if (data.slug === '') delete data.slug;

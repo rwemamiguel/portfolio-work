@@ -81,10 +81,10 @@ function ArrowIcon() {
 }
 
 const channelClass =
-  'group flex w-full items-center justify-between gap-4 rounded-2xl border border-secondgrey/80 bg-white/95 p-5 text-left shadow-card backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-teal/40 hover:shadow-lift sm:p-6';
+  'group flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface-1/90 p-5 text-left shadow-card backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-white/25 hover:shadow-lift sm:p-6';
 
 const iconTileClass =
-  'icon-tile group-hover:border-teal/40 group-hover:bg-mint group-hover:text-teal-deep';
+  'icon-tile border-white/10 bg-white/[0.04] group-hover:border-white/25 group-hover:bg-white group-hover:text-black';
 
 export default function Contact({ settings }) {
   const [copied, setCopied] = useState(false);
@@ -124,22 +124,22 @@ export default function Contact({ settings }) {
   const intro = settings?.contactIntro || 'Have a project, opportunity, or technical problem worth discussing? Send a message below.';
 
   return (
-    <section id="contact" className="relative overflow-hidden border-t border-secondgrey/70">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-teal/10 blur-[110px]" />
+    <section id="contact" className="relative overflow-hidden border-t border-white/10">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-white/[0.05] blur-[110px]" />
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         {/* Header */}
         <div className="mb-12">
           <div className="mb-5 flex items-center gap-3">
-            <span className="inline-grid h-7 min-w-7 place-items-center rounded-full bg-teal-deep px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white shadow-[0_8px_18px_-10px_rgba(17,94,89,0.9)]">
+            <span className="inline-grid h-7 min-w-7 place-items-center rounded-full border border-white/15 bg-white/[0.05] px-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-white">
               08
             </span>
-            <span className="h-px w-10 bg-gradient-to-r from-teal/50 to-transparent" />
+            <span className="h-px w-10 bg-gradient-to-r from-white/40 to-transparent" />
             <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-lightgrey">Start a conversation</span>
           </div>
 
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <h2 className="reveal font-display text-4xl font-semibold tracking-tight text-whitish sm:text-5xl">Contact</h2>
+              <h2 className="reveal font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">Let&apos;s work together</h2>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-lightgrey sm:text-base">{intro}</p>
             </div>
 
@@ -156,7 +156,7 @@ export default function Contact({ settings }) {
                       title={link.label}
                       data-track={'Contact - ' + link.label}
                       data-track-type={link.trackType}
-                      className="grid h-11 w-11 place-items-center rounded-2xl border border-secondgrey/80 bg-white/90 text-lightgrey shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-teal/40 hover:bg-mint-soft hover:text-teal-deep"
+                      className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-surface-1/90 text-lightgrey shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white hover:text-black"
                     >
                       {link.icon}
                     </a>
@@ -178,7 +178,7 @@ export default function Contact({ settings }) {
                   </span>
                   <span className="min-w-0">
                     <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Email</span>
-                    <span className="mt-1 block truncate font-display text-base font-semibold text-whitish">{email}</span>
+                    <span className="mt-1 block truncate font-display text-base font-semibold text-white">{email}</span>
                   </span>
                 </a>
 
@@ -187,7 +187,7 @@ export default function Contact({ settings }) {
                     type="button"
                     onClick={handleCopyEmail}
                     aria-live="polite"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-secondgrey/80 bg-surface-0/70 px-3 py-1.5 font-mono text-[10px] text-lightgrey transition-all duration-200 hover:border-teal/40 hover:bg-white hover:text-teal-deep"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[10px] text-lightgrey transition-all duration-200 hover:border-white/30 hover:bg-white hover:text-black"
                   >
                     <CopyIcon />
                     {copied ? 'Copied' : 'Copy'}
@@ -208,10 +208,10 @@ export default function Contact({ settings }) {
                   </span>
                   <span>
                     <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Availability</span>
-                    <span className="mt-1 block font-display text-base font-semibold text-whitish">Schedule a call</span>
+                    <span className="mt-1 block font-display text-base font-semibold text-white">Schedule a call</span>
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-teal/15 bg-mint-soft/70 px-3 py-1.5 font-mono text-[10px] text-teal-deep transition-colors group-hover:border-teal/40 group-hover:bg-white">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 font-mono text-[10px] text-neutral-200 transition-colors group-hover:border-white/30 group-hover:bg-white group-hover:text-black">
                   Book
                   <ArrowIcon />
                 </span>
@@ -233,10 +233,10 @@ export default function Contact({ settings }) {
                     <span className={iconTileClass}>{link.icon}</span>
                     <span>
                       <span className="block font-mono text-[9px] uppercase tracking-[0.2em] text-lightgrey">Connect</span>
-                      <span className="mt-1 block font-display text-base font-semibold text-whitish">{link.label}</span>
+                      <span className="mt-1 block font-display text-base font-semibold text-white">{link.label}</span>
                     </span>
                   </span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full border border-secondgrey/80 bg-surface-0/60 text-lightgrey transition-all duration-300 group-hover:border-teal/40 group-hover:bg-mint-soft group-hover:text-teal-deep">
+                  <span className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-lightgrey transition-all duration-300 group-hover:border-white/30 group-hover:bg-white group-hover:text-black">
                     <ArrowIcon />
                   </span>
                 </a>
@@ -244,7 +244,7 @@ export default function Contact({ settings }) {
             })}
 
             {!email && !hasCalendar && socialLinks.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-secondgrey bg-white/80 p-6 text-sm text-lightgrey">
+              <div className="rounded-2xl border border-dashed border-white/15 bg-surface-1/60 p-6 text-sm text-lightgrey">
                 Direct contact details are not listed yet. Use the form to send a message.
               </div>
             )}

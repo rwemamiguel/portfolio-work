@@ -13,10 +13,10 @@ export default function GithubSection({ github }) {
 
   if (state === 'error') {
     return (
-      <section id="github" className="border-t border-secondgrey/70">
+      <section id="github" className="border-t border-white/10">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
           <SectionHeader number="05" label="Open source" title="On GitHub" />
-          <p className="rounded-2xl border border-dashed border-secondgrey bg-white/80 px-6 py-8 text-sm text-lightgrey">
+          <p className="rounded-2xl border border-dashed border-white/15 bg-surface-1/70 px-6 py-8 text-sm text-lightgrey">
             GitHub activity is unavailable right now. Please try again shortly.
           </p>
         </div>
@@ -38,12 +38,12 @@ export default function GithubSection({ github }) {
   }
 
   return (
-    <section id="github" className="border-t border-secondgrey/70">
+    <section id="github" className="border-t border-white/10">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         <SectionHeader number="05" label="Open source" title="On GitHub" />
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="reveal overflow-hidden rounded-3xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+          <div className="reveal overflow-hidden rounded-3xl border border-white/10 bg-surface-1/95 shadow-card backdrop-blur">
             {data.repos.map(function (repo) {
               return (
                 <a
@@ -52,13 +52,13 @@ export default function GithubSection({ github }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={function () { onRepoClick(repo); }}
-                  className="group flex items-start justify-between gap-4 border-b border-secondgrey/70 px-5 py-4 transition-colors duration-200 last:border-b-0 hover:bg-mint-soft/40 sm:px-6"
+                  className="group flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4 transition-colors duration-200 last:border-b-0 hover:bg-white/[0.035] sm:px-6"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-display text-base font-semibold tracking-tight text-whitish transition-colors group-hover:text-teal-deep">{repo.name}</p>
+                      <p className="font-display text-base font-semibold tracking-tight text-white transition-colors group-hover:text-neutral-300">{repo.name}</p>
                       {repo.featured && (
-                        <span className="rounded-full border border-teal/20 bg-mint-soft px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-teal-deep">
+                        <span className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-200">
                           Featured
                         </span>
                       )}
@@ -66,7 +66,7 @@ export default function GithubSection({ github }) {
                     {repo.description && <p className="mt-1 truncate text-sm text-lightgrey">{repo.description}</p>}
                   </div>
                   <div className="shrink-0 text-right font-mono text-[10px] text-lightgrey">
-                    {repo.language && <p className="font-medium text-teal-deep">{repo.language}</p>}
+                    {repo.language && <p className="font-medium text-neutral-200">{repo.language}</p>}
                     <p className="mt-1">{formatDate(repo.pushedAt)}</p>
                   </div>
                 </a>
@@ -74,12 +74,12 @@ export default function GithubSection({ github }) {
             })}
           </div>
 
-          <aside className="reveal rounded-3xl border border-teal/15 bg-mint-soft/70 p-6 shadow-card backdrop-blur">
+          <aside className="reveal rounded-3xl border border-white/10 bg-white/[0.035] p-6 shadow-card backdrop-blur">
             <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-lightgrey">Last 14 days</p>
-            <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-whitish">
+            <p className="mt-2 font-display text-3xl font-semibold tracking-tight text-white">
               {totalPushes} <span className="text-sm font-normal text-lightgrey">push events</span>
             </p>
-            <div className="mt-6 flex h-20 items-end gap-1.5 rounded-2xl border border-white/70 bg-white/60 px-3 py-3">
+            <div className="mt-6 flex h-20 items-end gap-1.5 rounded-2xl border border-white/10 bg-black/30 px-3 py-3">
               {activity.map(function (day) {
                 const height = day.count === 0 ? 4 : 8 + (day.count / busiestDay) * 72;
                 return (
@@ -87,7 +87,7 @@ export default function GithubSection({ github }) {
                     key={day.date}
                     title={day.date + ': ' + day.count}
                     style={{ height: height + 'px' }}
-                    className={'flex-1 rounded-full ' + (day.count === 0 ? 'bg-secondgrey' : 'bg-gradient-to-t from-teal-deep to-teal')}
+                    className={'flex-1 rounded-full ' + (day.count === 0 ? 'bg-white/10' : 'bg-gradient-to-t from-neutral-500 to-white')}
                   />
                 );
               })}
@@ -97,7 +97,7 @@ export default function GithubSection({ github }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={onProfileClick}
-              className="mt-6 inline-block rounded-full border border-teal/20 bg-white px-4 py-2 font-mono text-xs font-medium text-teal-deep transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:shadow-card"
+              className="mt-6 inline-block rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 font-mono text-xs font-medium text-neutral-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white hover:text-black"
             >
               github.com/{data.username} &rarr;
             </a>

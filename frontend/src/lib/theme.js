@@ -1,21 +1,21 @@
-// The portfolio uses one fixed identity: light mode, White + Teal + Mint.
-// There is no dark mode and no accent customiser - these helpers keep the
+// The portfolio uses one fixed identity: dark mode, black + white.
+// There is no light mode and no accent customiser - these helpers keep the
 // document attributes and CSS variables aligned with src/index.css.
 
 export const BRAND = Object.freeze({
-  primary: '#0D9488',
-  deep: '#115E59',
-  pageBackground: '#F7FCFB',
-  card: '#FFFFFF',
-  surface: '#EEF8F6',
-  surfaceStrong: '#D9F3EE',
-  text: '#243247',
-  secondary: '#64748B',
-  muted: '#94A3B8',
-  border: '#E2E8F0',
-  success: '#16A34A',
-  warning: '#D97706',
-  error: '#DC2626',
+  primary: '#FFFFFF',
+  deep: '#E4E4E7',
+  pageBackground: '#09090B',
+  card: '#18181B',
+  surface: '#141416',
+  surfaceStrong: '#27272A',
+  text: '#F4F4F5',
+  secondary: '#A1A1AA',
+  muted: '#71717A',
+  border: '#27272A',
+  success: '#E4E4E7',
+  warning: '#A1A1AA',
+  error: '#F87171',
 });
 
 function channels(hex) {
@@ -30,8 +30,8 @@ function channels(hex) {
 export function applyTheme() {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.setAttribute('data-theme', 'light');
-  root.style.colorScheme = 'light';
+  root.setAttribute('data-theme', 'dark');
+  root.style.colorScheme = 'dark';
   // Set every token explicitly so a stale cached value from an older version can never linger.
   root.style.setProperty('--c-slate', channels(BRAND.pageBackground));
   root.style.setProperty('--c-whitish', channels(BRAND.text));
@@ -48,7 +48,7 @@ export function applyTheme() {
   root.style.setProperty('--c-warning', channels(BRAND.warning));
   root.style.setProperty('--c-error', channels(BRAND.error));
   try {
-    localStorage.removeItem('theme'); // drop any old dark/orange cached theme
+    localStorage.removeItem('theme'); // drop any old light/teal cached theme
   } catch (err) {
     /* storage blocked */
   }

@@ -143,7 +143,7 @@ export default function NotificationsPanel({ onNavigate }) {
 
   return (
     <div className="animate-enter space-y-4">
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur">
         <div className="flex gap-1 rounded-full border border-secondgrey/70 bg-surface-0/60 p-1" role="group" aria-label="Filter notifications by read state">
           {[{ value: 'all', label: 'All' }, { value: 'unread', label: 'Unread' }].map(function (option) {
             const active = statusFilter === option.value;
@@ -153,7 +153,7 @@ export default function NotificationsPanel({ onNavigate }) {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setStatusFilter(option.value); }}
-                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white hover:text-whitish')}
+                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -183,7 +183,7 @@ export default function NotificationsPanel({ onNavigate }) {
       {loading && items.length === 0 ? (
         <NotificationsSkeleton rows={5} />
       ) : items.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-secondgrey bg-white/85 px-6 py-14 text-center shadow-card">
+        <div className="rounded-3xl border border-dashed border-secondgrey bg-surface-1/85 px-6 py-14 text-center shadow-card">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4" />
@@ -202,10 +202,10 @@ export default function NotificationsPanel({ onNavigate }) {
           )}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-white/95 shadow-card backdrop-blur">
+        <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
           {items.map(function (item) {
             return (
-              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-white hover:bg-mint-soft/25' : 'bg-mint-soft/55 hover:bg-mint-soft/70')}>
+              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-surface-1 hover:bg-mint-soft/25' : 'bg-mint-soft/55 hover:bg-mint-soft/70')}>
                 <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal shadow-[0_0_0_4px_rgba(13,148,136,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -237,7 +237,7 @@ export default function NotificationsPanel({ onNavigate }) {
       )}
 
       {result && result.pages > 1 && (
-        <div className="flex items-center justify-between gap-2 rounded-2xl border border-secondgrey/80 bg-white/95 px-3 py-2.5 shadow-card backdrop-blur">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-secondgrey/80 bg-surface-1/95 px-3 py-2.5 shadow-card backdrop-blur">
           <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
           <span className="font-mono text-[10px] text-lightgrey">Page {result.page} of {result.pages}</span>
           <button type="button" className="btn-secondary btn-xs" disabled={page >= result.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>

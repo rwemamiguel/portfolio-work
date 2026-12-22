@@ -26,13 +26,13 @@ const PRESETS = [
 ];
 
 const CHART_COLORS = {
-  pageviews: '#0D9488',
-  events: '#115E59',
-  uniqueVisitors: '#D97706',
-  sessions: '#94A3B8',
-  contactSubmits: '#16A34A',
-  resumeDownloads: '#0D9488',
-  bookings: '#115E59',
+  pageviews: '#FFFFFF',
+  events: '#A1A1AA',
+  uniqueVisitors: '#D4D4D8',
+  sessions: '#71717A',
+  contactSubmits: '#E4E4E7',
+  resumeDownloads: '#FFFFFF',
+  bookings: '#A1A1AA',
 };
 
 function presetRange(days) {
@@ -43,7 +43,7 @@ function presetRange(days) {
 
 function Stat({ label, value, note }) {
   return (
-    <div className="rounded-2xl border border-secondgrey/70 bg-surface-0/55 p-4 transition-colors hover:border-teal/25 hover:bg-white">
+    <div className="rounded-2xl border border-secondgrey/70 bg-surface-0/55 p-4 transition-colors hover:border-teal/25 hover:bg-white/[0.06]">
       <p className="font-display text-2xl font-semibold tracking-tight text-whitish">{value}</p>
       <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
       {note && <p className="mt-1 font-mono text-[9px] leading-4 text-muted">{note}</p>}
@@ -53,7 +53,7 @@ function Stat({ label, value, note }) {
 
 function Card({ title, caption, children, className = '' }) {
   return (
-    <div className={'rounded-2xl border border-secondgrey/80 bg-white/95 p-5 shadow-card backdrop-blur ' + className}>
+    <div className={'rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur ' + className}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-lightgrey">{title}</p>
         {caption && <p className="font-mono text-[9px] text-muted">{caption}</p>}
@@ -90,13 +90,14 @@ function RankList({ items, empty }) {
 const CHART_TOOLTIP = {
   contentStyle: {
     fontSize: 12,
-    border: '1px solid #E2E8F0',
+    border: '1px solid #3F3F46',
     borderRadius: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#18181B',
     padding: '10px 12px',
-    boxShadow: '0 18px 40px -18px rgba(36, 50, 71, 0.28)',
+    boxShadow: '0 18px 40px -18px rgba(0, 0, 0, 0.95)',
   },
-  labelStyle: { fontSize: 11, color: '#243247', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 },
+  labelStyle: { fontSize: 11, color: '#E4E4E7', fontFamily: 'JetBrains Mono, monospace', marginBottom: 4 },
+  itemStyle: { color: '#D4D4D8' },
 };
 
 // Visitor analytics. Every number comes from /api/analytics/summary (MongoDB aggregation
@@ -199,7 +200,7 @@ export default function AnalyticsPanel() {
   return (
     <div className="animate-enter space-y-5">
       {/* Range controls */}
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-white/95 p-4 shadow-card backdrop-blur sm:p-5">
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:p-5">
         <div>
           <label className="label" htmlFor="analytics-from">From</label>
           <input id="analytics-from" type="date" className="input-sm" value={from} max={to || undefined} onChange={function (e) { changeFrom(e.target.value); }} />
@@ -217,7 +218,7 @@ export default function AnalyticsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { applyPreset(option); }}
-                className={'rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-teal bg-teal text-white shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white hover:text-whitish')}
+                className={'rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -237,7 +238,7 @@ export default function AnalyticsPanel() {
 
       {/* Realtime presence (not affected by the date range) */}
       <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft to-white p-5 shadow-card">
+        <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft to-surface-1 p-5 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
           <p className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
             <span className="relative flex h-2 w-2">
@@ -318,9 +319,9 @@ export default function AnalyticsPanel() {
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                      <CartesianGrid stroke="#EEF8F6" vertical={false} />
-                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} minTickGap={18} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={false} width={44} />
+                      <CartesianGrid stroke="#27272A" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#A1A1AA' }} tickLine={false} axisLine={{ stroke: '#3F3F46' }} minTickGap={18} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A1A1AA' }} tickLine={false} axisLine={false} width={44} />
                       <Tooltip
                         {...CHART_TOOLTIP}
                         labelFormatter={function (_, payload) {
@@ -345,9 +346,9 @@ export default function AnalyticsPanel() {
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 8, right: 12, bottom: 0, left: -18 }}>
-                      <CartesianGrid stroke="#EEF8F6" vertical={false} />
-                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} minTickGap={18} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={false} width={44} />
+                      <CartesianGrid stroke="#27272A" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#A1A1AA' }} tickLine={false} axisLine={{ stroke: '#3F3F46' }} minTickGap={18} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#A1A1AA' }} tickLine={false} axisLine={false} width={44} />
                       <Tooltip
                         {...CHART_TOOLTIP}
                         labelFormatter={function (_, payload) {
@@ -394,9 +395,9 @@ export default function AnalyticsPanel() {
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={summary.eventTypes} layout="vertical" margin={{ top: 4, right: 24, bottom: 4, left: 24 }}>
-                    <CartesianGrid stroke="#EEF8F6" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: '#64748B' }} tickLine={false} axisLine={{ stroke: '#E2E8F0' }} />
-                    <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 10, fill: '#243247', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
+                    <CartesianGrid stroke="#27272A" horizontal={false} />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10, fill: '#A1A1AA' }} tickLine={false} axisLine={{ stroke: '#3F3F46' }} />
+                    <YAxis type="category" dataKey="label" width={130} tick={{ fontSize: 10, fill: '#D4D4D8', fontFamily: 'JetBrains Mono, monospace' }} tickLine={false} axisLine={false} />
                     <Tooltip {...CHART_TOOLTIP} />
                     <Bar dataKey="count" name="Events" fill={CHART_COLORS.pageviews} radius={[0, 6, 6, 0]} />
                   </BarChart>

@@ -61,7 +61,7 @@ export default function ContactForm() {
         if (cancelled || !widgetRef.current || widgetIdRef.current !== null) return;
         widgetIdRef.current = turnstile.render(widgetRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
-          theme: 'light',
+          theme: 'dark',
           callback: function (value) { setToken(value || ''); setWidgetError(''); },
           'expired-callback': function () { setToken(''); },
           'error-callback': function () { setToken(''); setWidgetError('Human verification failed to load. Please refresh the page.'); },
@@ -123,14 +123,14 @@ export default function ContactForm() {
   if (state === 'sent') {
     return (
       <div className="panel relative overflow-hidden p-7 shadow-soft sm:p-8" role="status">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-teal/10 blur-3xl" />
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-mint-soft text-teal-deep">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/[0.06] blur-3xl" />
+        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-black">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.3em] text-teal-deep">Message sent</p>
-        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-whitish">Thanks, I got it.</h3>
+        <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.3em] text-neutral-400">Message sent</p>
+        <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-white">Thanks, I got it.</h3>
         <p className="mt-3 text-sm leading-7 text-lightgrey">I will reply to the email address you gave me.</p>
         <button
           type="button"
@@ -145,9 +145,9 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={submit} noValidate={false} className="panel relative overflow-hidden p-6 shadow-soft sm:p-8">
-      <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-mint-soft/80 blur-3xl" />
-      <span className="relative inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-teal-deep">
-        <span className="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true" />
+      <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/[0.05] blur-3xl" />
+      <span className="relative inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-neutral-300">
+        <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
         Send a message
       </span>
 
@@ -221,7 +221,7 @@ export default function ContactForm() {
       </div>
 
       {TURNSTILE_SITE_KEY && (
-        <div className="relative mt-5 rounded-2xl border border-secondgrey/70 bg-surface-0/60 p-3">
+        <div className="relative mt-5 rounded-2xl border border-white/10 bg-surface-0/60 p-3">
           <div ref={widgetRef} />
           {widgetError && <p className="mt-2 font-mono text-[10px] text-error" role="alert">{widgetError}</p>}
           {!token && !widgetError && <p className="mt-2 font-mono text-[10px] text-lightgrey">Complete the verification above to enable sending.</p>}
