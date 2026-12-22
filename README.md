@@ -147,7 +147,7 @@ portfolio-mongo/
 └─ frontend/
    ├─ .env.example
    ├─ vercel.json             # Vercel: /api, /uploads, /sitemap.xml, /robots.txt rewrites + SPA fallback
-   ├─ public/_redirects       # Netlify equivalent
+   ├─ functions/              # Cloudflare Pages Functions: proxy /api, /uploads, sitemap.xml, robots.txt to Render
    ├─ vite.config.js          # dev proxy: /api, /uploads and /socket.io (ws) → http://localhost:4000
    └─ src/
       ├─ App.jsx              # lazy routes: /, /blog, /blog/:slug, /admin, /admin/dashboard, 404
@@ -399,8 +399,8 @@ Vite injects `VITE_*` variables at **build time**, so rebuild/redeploy after cha
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `VITE_API_URL` | No | Base URL for REST calls. Leave **empty** to call `/api` on the frontend's own origin (dev proxy in development, `vercel.json` / `_redirects` rewrites in production). Set only when the frontend calls the backend directly on another origin. |
-| `VITE_SOCKET_URL` | **Yes in production when the API is on another origin** | Backend origin for Socket.IO (e.g. `https://your-backend.onrender.com`). Vercel/Netlify cannot proxy WebSockets, so without this the live chat, visitor presence and dashboard realtime notifications cannot connect in production. Leave empty in development. |
+| `VITE_API_URL` | No | Base URL for REST calls. Leave **empty** to call `/api` on the frontend's own origin (dev proxy in development, `vercel.json` / Cloudflare Pages `functions/` in production). Set only when the frontend calls the backend directly on another origin. |
+| `VITE_SOCKET_URL` | **Yes in production when the API is on another origin** | Backend origin for Socket.IO (e.g. `https://your-backend.onrender.com`). Vercel/Netlify/Cloudflare Pages cannot proxy WebSockets, so without this the live chat, visitor presence and dashboard realtime notifications cannot connect in production. Leave empty in development. |
 | `VITE_TURNSTILE_SITE_KEY` | For production | Public Cloudflare Turnstile site key paired with the backend's `TURNSTILE_SECRET_KEY`. When empty the widget is not rendered; in production the backend will reject contact submissions without a token. |
 
 ## 6. External integrations
@@ -516,7 +516,7 @@ Validation pipeline for both upload types (all failures return a safe generic me
 
 Create a Cloudinary account, copy the credentials from the dashboard, and optionally restrict uploads with an unsigned-upload preset guard — the backend always uploads server-side with the API secret, so no unsigned preset is needed.
 
-Seeded project covers are stored locally in `backend/uploads/projects/` and served at `/uploads/projects/...` (development proxies `/uploads` through Vite; production rewrites it through Vercel/Netlify). New images and resumes uploaded from the admin dashboard continue to use Cloudinary, and the frontend renders both absolute Cloudinary URLs and local `/uploads/...` paths through `frontend/src/lib/media.js`. If you host the frontend and backend on different origins, set `VITE_API_URL` so `/uploads/...` URLs point at the backend.
+Seeded project covers are stored locally in `backend/uploads/projects/` and served at `/uploads/projects/...` (development proxies `/uploads` through Vite; production rewrites/proxies it through Vercel, Netlify or Cloudflare Pages Functions). New images and resumes uploaded from the admin dashboard continue to use Cloudinary, and the frontend renders both absolute Cloudinary URLs and local `/uploads/...` paths through `frontend/src/lib/media.js`. If you host the frontend and backend on different origins, set `VITE_API_URL` so `/uploads/...` URLs point at the backend.
 
 ### 6.5 GitHub activity
 
@@ -763,7 +763,7 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 ## 12. SEO and performance
 
 - `useSeo()` (`frontend/src/lib/useSeo.js`) updates `document.title`, meta description, canonical URL, robots (`noindex` for admin pages) and Open Graph/Twitter tags on route changes. The public home page uses settings SEO defaults; blog index and each blog post set their own title/description/image/slug URL; unknown routes render a no-index 404.
-- The backend serves `GET /robots.txt` (disallows `/admin` and `/api/`, references the sitemap) and `GET /sitemap.xml` (home, `/blog`, and every published post, up to 1,000). Both are proxied from the frontend origin by the `vercel.json` / `_redirects` rules so they appear on your public domain. Set `PUBLIC_SITE_URL` to your canonical public URL.
+- The backend serves `GET /robots.txt` (disallows `/admin` and `/api/`, references the sitemap) and `GET /sitemap.xml` (home, `/blog`, and every published post, up to 1,000). Both are proxied from the frontend origin by `vercel.json` or the Cloudflare Pages Functions in `frontend/functions/` so they appear on your public domain. Set `PUBLIC_SITE_URL` to your canonical public URL.
 - Route-level code splitting: `PublicSite`, `BlogIndex`, `BlogPost`, `AdminDashboard`, `AdminLogin` and heavy admin features are loaded with `React.lazy` + `Suspense`. The public landing bundle stays small (~61 kB for PublicSite; the admin chunk with Recharts is loaded only on `/admin/dashboard`).
 - Images are lazy-loaded; Cloudinary URLs in the UI request appropriately sized/optimized variants where configured; admin lists are paginated (and large lists filter client-side with search).
 - Forms have associated labels, error messages use `role="alert"`, buttons have `aria-label`/disabled states, focus styles are visible, and modals/drawers close on Escape.
@@ -838,7 +838,7 @@ No automated browser end-to-end tests (Playwright/Cypress) are currently include
 
 ## 14. Deployment
 
-Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel or Netlify**. The frontend rewrites `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to the backend and falls back to `index.html` for SPA routes.
+Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel, Netlify or Cloudflare Pages**. The frontend proxies `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to the backend and falls back to `index.html` for SPA routes.
 
 ### 1. Database — MongoDB Atlas
 
@@ -871,19 +871,29 @@ Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB At
 
 > Note: Render's free web services may spin down after inactivity; Socket.IO clients reconnect automatically, and the email retry worker resumes when the service is back (due retries are picked up on the next minute tick).
 
-### 3. Frontend — Vercel or Netlify
+### 3. Frontend — Vercel, Netlify or Cloudflare Pages
 
 1. Import `frontend` as the project root.
 2. Build command `npm run build`; output directory `dist`.
-3. Replace the placeholder backend host in the rewrite file for your platform:
-   - **Vercel** — edit `frontend/vercel.json`: replace `https://YOUR-BACKEND-NAME.onrender.com` with your real backend origin (four occurrences: `/api/:path*`, `/uploads/:path*`, `/sitemap.xml`, `/robots.txt`).
-   - **Netlify** — edit `frontend/public/_redirects`: replace `https://YOUR-BACKEND-NAME.onrender.com` in the same four rules (keep the `/*  /index.html  200` SPA fallback last).
-   - If you deploy on only one platform you can delete the other file.
-4. Environment variables (Vercel/Netlify project settings — these are baked in at build time, so redeploy after changing them):
-   - `VITE_API_URL` — leave **empty** to use the same-origin `/api` rewrite (recommended; keeps cookies first-party and `COOKIE_SAMESITE=lax` works).
-   - `VITE_SOCKET_URL=https://<your-backend-host>` — **required in production**: the static-host rewrites cannot proxy WebSockets, so Socket.IO connects directly to the backend (allowed because the backend's `FRONTEND_URL` includes your frontend origin).
+3. Proxy `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to your backend:
+   - **Vercel** — edit `frontend/vercel.json` (already set to `https://portfolio-work-il4a.onrender.com`); change the target there if your backend moves.
+   - **Cloudflare Pages** — the Functions in `frontend/functions/` proxy those paths to `https://portfolio-work-il4a.onrender.com`. Set `BACKEND_ORIGIN` in the Pages project to override the target. Pages serves `index.html` automatically for SPA routes (no `_redirects` file needed).
+   - **Netlify** — add `netlify.toml` redirects for the same four paths (Netlify rewrites are separate from Cloudflare Pages).
+4. Environment variables (project settings — these are baked in at build time, so redeploy after changing them):
+   - `VITE_API_URL` — leave **empty** to use the same-origin `/api` proxy (recommended; keeps cookies first-party and `COOKIE_SAMESITE=lax` works).
+   - `VITE_SOCKET_URL=https://portfolio-work-il4a.onrender.com` — **required in production**: static hosts and Pages Functions do not proxy Socket.IO WebSockets, so the client connects directly to Render. Add every frontend origin (`https://<project>.pages.dev`, custom domain) to the backend's `FRONTEND_URL`.
    - `VITE_TURNSTILE_SITE_KEY` — public Turnstile site key.
-5. Deploy, then confirm `https://your-frontend-domain/api/health` reaches the backend through the rewrite.
+5. Deploy, then confirm `https://your-frontend-domain/api/health` reaches the backend through the proxy.
+
+#### Cloudflare Pages (Git integration)
+
+1. Push this repository to GitHub.
+2. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → select the repository.
+3. Build settings: framework preset **React (Vite)**, root directory `frontend`, build command `npm run build`, build output directory `dist`.
+4. **Settings → Variables and Secrets**: add `VITE_SOCKET_URL=https://portfolio-work-il4a.onrender.com` (and `VITE_TURNSTILE_SITE_KEY` if you use Turnstile) for Production and Preview. Optionally add `BACKEND_ORIGIN` to point the Functions at another backend.
+5. **Save and Deploy**; the site will be live at `https://<project-name>.pages.dev`. Do not use dashboard **Direct Upload** when relying on the Functions — it does not deploy `functions/`; use Git integration or `npx wrangler pages deploy dist --project-name <name>` from `frontend`.
+6. In Render → backend → Environment, add the Pages URL to `FRONTEND_URL` (comma-separated with any existing origins), set `PUBLIC_SITE_URL=https://<project-name>.pages.dev`, and add the Pages hostname to the Cloudflare Turnstile widget. Render redeploys after saving env changes.
+7. Verify from mobile data without WARP: `/api/health`, `/api/settings`, `/uploads/projects/...`, `/sitemap.xml`, admin login, and live chat.
 
 #### Alternative: cross-origin API without rewrites
 
@@ -902,7 +912,7 @@ If you set `VITE_API_URL=https://<backend-host>` directly instead of proxying `/
 
 ### 5. HTTPS and domains
 
-Both Render and Vercel/Netlify provide HTTPS automatically. In production the backend sets `Secure` on its cookies, so always serve over HTTPS. If you use a custom domain, add it to `FRONTEND_URL` (and `PUBLIC_SITE_URL`).
+Both Render and Vercel/Netlify/Cloudflare Pages provide HTTPS automatically. In production the backend sets `Secure` on its cookies, so always serve over HTTPS. If you use a custom domain, add it to `FRONTEND_URL` (and `PUBLIC_SITE_URL`).
 
 ## 15. Backups and maintenance
 
