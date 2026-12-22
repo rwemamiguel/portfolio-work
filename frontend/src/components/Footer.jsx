@@ -11,7 +11,7 @@ function SocialLink({ href, label, trackType, children }) {
       title={label}
       data-track={'Footer - ' + label}
       data-track-type={trackType}
-      className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-lightgrey transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white hover:text-black"
+      className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-neutral-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid hover:text-black"
     >
       {children}
     </a>
@@ -43,8 +43,8 @@ export default function Footer({ settings, hiddenSections = [] }) {
   }
 
   return (
-    <footer className="relative border-t border-white/10 bg-[#0B0B0D]/80 backdrop-blur">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_1fr_1fr]">
+    <footer className="relative border-t border-white/[0.07] bg-[#0A0B0E]/90 backdrop-blur">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
         <div>
           <Logo size={30} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-lightgrey">
@@ -53,7 +53,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           {email && (
             <a
               href={'mailto:' + email}
-              className="mt-4 inline-block font-mono text-xs text-neutral-300 transition-colors hover:text-white"
+              className="mt-4 inline-block font-mono text-xs text-neutral-300 transition-colors hover:text-acid"
             >
               {email}
             </a>
@@ -61,12 +61,12 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
 
         <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-lightgrey">Navigate</p>
-          <ul className="space-y-2.5 font-mono text-sm">
+          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
+          <ul className="space-y-2.5 text-sm">
             {links.map(function (link) {
               return (
                 <li key={link.id}>
-                  <a href={'#' + link.id} className="inline-flex rounded-lg px-1.5 py-0.5 text-lightgrey transition-colors hover:bg-white/[0.06] hover:text-white">
+                  <a href={'#' + link.id} className="inline-flex rounded-md px-1 py-0.5 text-lightgrey transition-colors hover:text-white">
                     {link.label}
                   </a>
                 </li>
@@ -76,18 +76,18 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
 
         <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-lightgrey">Elsewhere</p>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
+          <div className="flex flex-wrap items-center gap-2">
             {githubUrl && (
               <SocialLink href={githubUrl} label="GitHub" trackType="github_click">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" strokeLinecap="round" strokeLinejoin="round" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 3 1.1a10.4 10.4 0 0 1 5.5 0c2.1-1.4 3-1.1 3-1.1.6 1.4.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.9 0 4.3-2.6 5.2-5.1 5.5.4.3.7 1 .7 1.9v2.8c0 .3.2.7.8.6A11.3 11.3 0 0 0 12 .7Z" />
                 </svg>
               </SocialLink>
             )}
             {linkedinUrl && (
               <SocialLink href={linkedinUrl} label="LinkedIn" trackType="external_click">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <rect x="3" y="3" width="18" height="18" rx="2" />
                   <line x1="7" y1="10" x2="7" y2="17" strokeLinecap="round" />
                   <circle cx="7" cy="7" r="0.6" fill="currentColor" />
@@ -98,7 +98,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
             )}
             {discordUrl && (
               <SocialLink href={discordUrl} label="Discord" trackType="external_click">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <path d="M4 7s1.5-3 8-3 8 3 8 3v10s-1.5 3-8 3-8-3-8-3V7z" strokeLinejoin="round" />
                   <path d="M9.5 13.5c.7 0 1.25-.55 1.25-1.25S10.2 11 9.5 11 8.25 11.55 8.25 12.25 8.8 13.5 9.5 13.5zm5 0c.7 0 1.25-.55 1.25-1.25S15.2 11 14.5 11 13.25 11.55 13.25 12.25 13.8 13.5 14.5 13.5z" strokeLinecap="round" />
                 </svg>
@@ -106,7 +106,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
             )}
             {twitterUrl && (
               <SocialLink href={twitterUrl} label="X / Twitter" trackType="external_click">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <path d="M4 4l7.5 9.5L4.5 20h2.3l6-6.7 4.7 6.7H20l-8-10.2L18.5 4h-2.3l-5.5 6.1L6 4H4z" strokeLinejoin="round" />
                 </svg>
               </SocialLink>
@@ -119,9 +119,11 @@ export default function Footer({ settings, hiddenSections = [] }) {
           <button
             type="button"
             onClick={scrollToTop}
-            className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-[10px] text-lightgrey transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:text-white"
+            aria-label="Back to top"
+            title="Back to top"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-acid/40 bg-acid/[0.06] px-3.5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-acid transition-all duration-200 hover:-translate-y-0.5 hover:bg-acid hover:text-black"
           >
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
               <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Back to top
@@ -129,12 +131,12 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-6 font-mono text-[11px] text-lightgrey sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-5 py-6 font-mono text-[10.5px] text-neutral-500 sm:px-8 lg:px-10">
         <p>&copy; {year} {fullName}. All rights reserved.</p>
         <Link
           to="/admin"
           aria-label="Admin login"
-          className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-lightgrey transition-all duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white hover:text-black"
+          className="group inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-acid/40 hover:text-acid"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <rect x="4" y="11" width="16" height="10" rx="2" />

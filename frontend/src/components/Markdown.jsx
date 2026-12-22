@@ -6,11 +6,11 @@ function inline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
   return parts.map(function (part, index) {
     if (part.startsWith('**') && part.endsWith('**')) return <strong key={index} className="font-semibold text-whitish">{part.slice(2, -2)}</strong>;
-    if (part.startsWith('`') && part.endsWith('`')) return <code key={index} className="rounded-md border border-teal/10 bg-mint-soft px-1.5 py-0.5 font-mono text-[0.85em] text-teal-deep">{part.slice(1, -1)}</code>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={index} className="rounded-md border border-acid/20 bg-acid/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-acid">{part.slice(1, -1)}</code>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
       const safe = /^(https?:\/\/|\/|#|mailto:)/.test(link[2]);
-      if (safe) return <a key={index} href={link[2]} className="font-medium text-teal-deep underline decoration-teal/40 underline-offset-4 transition-colors hover:text-teal">{link[1]}</a>;
+      if (safe) return <a key={index} href={link[2]} className="font-medium text-acid underline decoration-acid/40 underline-offset-4 transition-colors hover:text-white">{link[1]}</a>;
     }
     return part;
   });
@@ -32,7 +32,7 @@ export default function Markdown({ text }) {
       while (i < lines.length && !lines[i].startsWith('```')) { code.push(lines[i]); i++; }
       i++;
       blocks.push(
-        <pre key={blocks.length} className="my-6 overflow-x-auto rounded-2xl border border-secondgrey/80 bg-mint-soft/50 p-5 font-mono text-xs leading-6 text-whitish shadow-[inset_0_1px_2px_rgba(36,50,71,0.04)]">
+        <pre key={blocks.length} className="my-6 overflow-x-auto rounded-2xl border border-secondgrey/80 bg-white/[0.03] p-5 font-mono text-xs leading-6 text-whitish shadow-[inset_0_1px_2px_rgba(36,50,71,0.04)]">
           <code>{code.join('\n')}</code>
         </pre>
       );
@@ -56,7 +56,7 @@ export default function Markdown({ text }) {
       const items = [];
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*[-*]\s+/, '')); i++; }
       blocks.push(
-        <ul key={blocks.length} className="my-5 list-disc space-y-2 pl-6 text-lightgrey marker:text-teal">
+        <ul key={blocks.length} className="my-5 list-disc space-y-2 pl-6 text-lightgrey marker:text-acid">
           {items.map(function (item, n) { return <li key={n}>{inline(item)}</li>; })}
         </ul>
       );
@@ -67,7 +67,7 @@ export default function Markdown({ text }) {
       const items = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\s*\d+\.\s+/, '')); i++; }
       blocks.push(
-        <ol key={blocks.length} className="my-5 list-decimal space-y-2 pl-6 text-lightgrey marker:text-teal">
+        <ol key={blocks.length} className="my-5 list-decimal space-y-2 pl-6 text-lightgrey marker:text-acid">
           {items.map(function (item, n) { return <li key={n}>{inline(item)}</li>; })}
         </ol>
       );
@@ -78,7 +78,7 @@ export default function Markdown({ text }) {
       const quote = [];
       while (i < lines.length && lines[i].startsWith('> ')) { quote.push(lines[i].slice(2)); i++; }
       blocks.push(
-        <blockquote key={blocks.length} className="my-6 rounded-r-2xl border-l-2 border-teal bg-mint-soft/40 py-3 pl-5 pr-4 italic text-lightgrey">
+        <blockquote key={blocks.length} className="my-6 rounded-r-2xl border-l-2 border-acid bg-acid/[0.04] py-3 pl-5 pr-4 italic text-lightgrey">
           {inline(quote.join(' '))}
         </blockquote>
       );

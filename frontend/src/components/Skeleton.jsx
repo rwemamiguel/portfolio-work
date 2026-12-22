@@ -193,7 +193,7 @@ export function TableSkeleton({ rows = 6 }) {
   return (
     <div role="status" aria-live="polite" aria-label="Loading appointments" className="panel overflow-hidden">
       <span className="sr-only">Loading appointments...</span>
-      <div aria-hidden="true" className="flex items-center gap-6 border-b border-secondgrey/70 bg-mint-soft/50 px-4 py-3">
+      <div aria-hidden="true" className="flex items-center gap-6 border-b border-secondgrey/70 bg-white/[0.03] px-4 py-3">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-3 w-24" />
         <Skeleton className="hidden h-3 w-24 sm:block" />
@@ -426,7 +426,7 @@ export function HomeSkeleton() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-surface-1/80 shadow-card">
-            <div className="flex items-center gap-2 border-b border-secondgrey/60 bg-mint-soft/40 px-5 py-3.5">
+            <div className="flex items-center gap-2 border-b border-secondgrey/60 bg-white/[0.03] px-5 py-3.5">
               <Skeleton className="skeleton-pill h-2.5 w-2.5" />
               <Skeleton className="skeleton-pill h-2.5 w-2.5" />
               <Skeleton className="skeleton-pill h-2.5 w-2.5" />
@@ -483,7 +483,7 @@ export function CalendarSkeleton() {
   return (
     <div role="status" aria-live="polite" aria-label="Loading calendar" className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card">
       <span className="sr-only">Loading calendar...</span>
-      <div aria-hidden="true" className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
+      <div aria-hidden="true" className="grid grid-cols-7 border-b border-secondgrey/70 bg-white/[0.03]">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
           return <div key={day} className="px-2 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
         })}

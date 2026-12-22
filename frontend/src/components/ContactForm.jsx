@@ -122,14 +122,14 @@ export default function ContactForm() {
 
   if (state === 'sent') {
     return (
-      <div className="panel relative overflow-hidden p-7 shadow-soft sm:p-8" role="status">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/[0.06] blur-3xl" />
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-black">
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101114] p-7 shadow-card sm:p-8" role="status">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-acid/[0.12] blur-3xl" />
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-acid text-black">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.3em] text-neutral-400">Message sent</p>
+        <p className="mt-5 font-mono text-[9px] uppercase tracking-[0.3em] text-acid">Message sent</p>
         <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-white">Thanks, I got it.</h3>
         <p className="mt-3 text-sm leading-7 text-lightgrey">I will reply to the email address you gave me.</p>
         <button
@@ -144,10 +144,10 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate={false} className="panel relative overflow-hidden p-6 shadow-soft sm:p-8">
-      <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-white/[0.05] blur-3xl" />
-      <span className="relative inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-neutral-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
+    <form onSubmit={submit} noValidate={false} className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101114] p-6 shadow-card sm:p-8">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-acid/[0.09] blur-3xl" />
+      <span className="relative inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.28em] text-acid">
+        <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />
         Send a message
       </span>
 
@@ -221,7 +221,7 @@ export default function ContactForm() {
       </div>
 
       {TURNSTILE_SITE_KEY && (
-        <div className="relative mt-5 rounded-2xl border border-white/10 bg-surface-0/60 p-3">
+        <div className="relative mt-5 rounded-xl border border-white/10 bg-[#0B0C0F] p-3">
           <div ref={widgetRef} />
           {widgetError && <p className="mt-2 font-mono text-[10px] text-error" role="alert">{widgetError}</p>}
           {!token && !widgetError && <p className="mt-2 font-mono text-[10px] text-lightgrey">Complete the verification above to enable sending.</p>}
@@ -235,9 +235,12 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={state === 'sending' || (Boolean(TURNSTILE_SITE_KEY) && !token)}
-        className="btn-primary relative mt-6 w-full sm:w-auto"
+        className="group relative mt-6 inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-acid px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.65)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {state === 'sending' ? 'Sending...' : 'Send message'}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+          <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
     </form>
   );

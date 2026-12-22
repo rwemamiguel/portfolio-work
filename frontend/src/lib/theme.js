@@ -1,20 +1,18 @@
-// The portfolio uses one fixed identity: dark mode, black + white.
-// There is no light mode and no accent customiser - these helpers keep the
-// document attributes and CSS variables aligned with src/index.css.
-
+// The portfolio uses one fixed identity: dark mode with an acid-lime accent.
+// The admin dashboard uses its own scoped navy + indigo tokens in src/index.css (.admin-ui).
 export const BRAND = Object.freeze({
-  primary: '#FFFFFF',
-  deep: '#E4E4E7',
-  pageBackground: '#09090B',
-  card: '#18181B',
-  surface: '#141416',
-  surfaceStrong: '#27272A',
-  text: '#F4F4F5',
-  secondary: '#A1A1AA',
-  muted: '#71717A',
-  border: '#27272A',
-  success: '#E4E4E7',
-  warning: '#A1A1AA',
+  primary: '#C6F432',
+  deep: '#A3D11B',
+  pageBackground: '#08090C',
+  card: '#111216',
+  surface: '#0D0E11',
+  surfaceStrong: '#1B1D23',
+  text: '#F5F5F4',
+  secondary: '#9CA3AF',
+  muted: '#6B7280',
+  border: '#23252B',
+  success: '#4ADE80',
+  warning: '#FBBF24',
   error: '#F87171',
 });
 
@@ -43,7 +41,7 @@ export function applyTheme() {
   root.style.setProperty('--c-surface-2', channels(BRAND.surfaceStrong));
   root.style.setProperty('--c-orange', channels(BRAND.primary));
   root.style.setProperty('--c-orange-deep', channels(BRAND.deep));
-  root.style.setProperty('--c-orange-yellow', channels(BRAND.deep));
+  root.style.setProperty('--c-orange-yellow', channels(BRAND.primary));
   root.style.setProperty('--c-success', channels(BRAND.success));
   root.style.setProperty('--c-warning', channels(BRAND.warning));
   root.style.setProperty('--c-error', channels(BRAND.error));

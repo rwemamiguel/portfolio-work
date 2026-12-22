@@ -47,7 +47,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate px-5 py-16">
+    <div className="admin-ui relative flex min-h-screen items-center justify-center overflow-hidden bg-slate px-5 py-16">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-teal/15 blur-[130px]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-mint blur-[120px]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-soft opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]" />
@@ -62,7 +62,7 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-sm animate-enter">
         <div className="mb-7 flex justify-center">
           <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-surface-1 shadow-soft">
-            <Logo showWordmark={false} size={38} />
+            <Logo showWordmark={false} size={38} accentClass="text-[#818CF8]" />
           </span>
         </div>
         <form onSubmit={handleSubmit} className="panel relative overflow-hidden p-8 shadow-soft">

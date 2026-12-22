@@ -89,18 +89,18 @@ function Dashboard() {
   }
 
   return (
-    <div className="relative flex min-h-screen bg-slate">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 bg-grid-soft opacity-40 [mask-image:radial-gradient(ellipse_at_top,black_5%,transparent_65%)]" />
-      <div aria-hidden="true" className="pointer-events-none fixed -right-40 -top-40 -z-0 h-[420px] w-[420px] rounded-full bg-white/[0.05] blur-[130px]" />
-      <div aria-hidden="true" className="pointer-events-none fixed -left-44 bottom-0 -z-0 h-[380px] w-[380px] rounded-full bg-white/[0.03] blur-[120px]" />
+    <div className="admin-ui relative flex min-h-screen bg-slate">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-0 bg-grid-soft opacity-30 [mask-image:radial-gradient(ellipse_at_top,black_5%,transparent_65%)]" />
+      <div aria-hidden="true" className="pointer-events-none fixed -right-40 -top-40 -z-0 h-[420px] w-[420px] rounded-full bg-[#5B5BF6]/[0.14] blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none fixed -left-44 bottom-0 -z-0 h-[380px] w-[380px] rounded-full bg-[#3B3BC9]/[0.1] blur-[120px]" />
 
       <AdminSidebar active={section} onSelect={setSection} onLogout={logout} settings={settings} badges={badges} />
       <ToastStack onNavigate={setSection} />
 
       <main className="relative z-10 min-w-0 flex-1">
         {/* Top header bar: search + status + member area */}
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-[#09090B]/80 backdrop-blur-xl">
-          <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-7 lg:px-9">
+        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0D14]/85 backdrop-blur-xl">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-7 lg:px-8">
             {/* Phones and tablets: sidebar replaced by a section dropdown */}
             <select
               aria-label="Dashboard section"
@@ -115,8 +115,8 @@ function Dashboard() {
             </select>
 
             {/* Search (desktop / tablet) */}
-            <div className="relative hidden min-w-0 flex-1 sm:block lg:max-w-sm">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" aria-hidden="true">
+            <div className="relative hidden min-w-0 flex-1 sm:block lg:max-w-md">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="11" cy="11" r="7" />
                   <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
@@ -129,12 +129,12 @@ function Dashboard() {
                 onFocus={function () { setSearchOpen(true); }}
                 onBlur={function () { window.setTimeout(function () { setSearchOpen(false); }, 120); }}
                 onKeyDown={onSearchKeyDown}
-                placeholder="Search dashboard..."
+                placeholder="Search..."
                 aria-label="Search dashboard sections"
-                className="input w-full py-2 pl-9 font-mono text-xs"
+                className="w-full rounded-lg border border-white/[0.07] bg-white/[0.03] py-2 pl-9 pr-4 font-mono text-xs text-whitish placeholder:text-neutral-500 transition-all duration-200 focus:border-[#5B5BF6]/60 focus:bg-[#0D0F18] focus:outline-none focus:ring-4 focus:ring-[#5B5BF6]/10"
               />
               {searchOpen && search.trim() && (
-                <div className="dash-fade absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-white/12 bg-[#111113] p-1.5 shadow-soft">
+                <div className="dash-fade absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-white/10 bg-[#10121C] p-1.5 shadow-soft">
                   {matches.length === 0 ? (
                     <p className="px-3 py-2 font-mono text-[11px] text-lightgrey">No matching section.</p>
                   ) : (
@@ -144,7 +144,7 @@ function Dashboard() {
                           key={item.key}
                           type="button"
                           onMouseDown={function (e) { e.preventDefault(); goTo(item.key); }}
-                          className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs text-neutral-300 transition-colors hover:bg-white hover:text-black"
+                          className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-xs text-neutral-300 transition-colors hover:bg-[#5B5BF6]/15 hover:text-white"
                         >
                           <span>{item.label}</span>
                           <span className="font-mono text-[9px] uppercase tracking-[0.14em] opacity-60">{item.key}</span>
@@ -161,11 +161,11 @@ function Dashboard() {
                 className={
                   'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] ' +
                   (live.connected
-                    ? 'border-white/15 bg-white/[0.05] text-neutral-200'
-                    : 'border-warning/30 bg-white/[0.03] text-warning')
+                    ? 'border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-300'
+                    : 'border-warning/30 bg-warning/[0.05] text-warning')
                 }
               >
-                <span className={'h-1.5 w-1.5 rounded-full ' + (live.connected ? 'dash-live-dot bg-white' : 'animate-pulse bg-warning')} aria-hidden="true" />
+                <span className={'h-1.5 w-1.5 rounded-full ' + (live.connected ? 'dash-live-dot bg-emerald-400' : 'animate-pulse bg-warning')} aria-hidden="true" />
                 <span className="hidden sm:inline">{live.connected ? 'Realtime connected' : 'Reconnecting...'}</span>
                 <span className="sm:hidden">{live.connected ? 'Live' : '...'}</span>
               </span>
@@ -174,13 +174,13 @@ function Dashboard() {
                 href="/"
                 target="_blank"
                 rel="noreferrer"
-                className="hidden items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] text-lightgrey transition-colors hover:border-white/30 hover:text-white md:inline-flex"
+                className="hidden items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2 font-mono text-[10px] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white md:inline-flex"
               >
                 View site &#8599;
               </a>
 
-              <span className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] py-1 pl-1 pr-3">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white font-display text-xs font-semibold text-black" aria-hidden="true">
+              <span className="flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.03] py-1 pl-1 pr-3">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#5B5BF6] to-[#3B3BC9] font-display text-xs font-semibold text-white" aria-hidden="true">
                   {adminInitial}
                 </span>
                 <span className="hidden max-w-[9rem] truncate text-xs font-medium text-neutral-200 sm:inline">{adminName}</span>
@@ -191,7 +191,7 @@ function Dashboard() {
                 onClick={logout}
                 aria-label="Log out"
                 title="Log out"
-                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-lightgrey transition-colors hover:border-white/30 hover:bg-white hover:text-black lg:hidden"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white lg:hidden"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />
@@ -201,24 +201,42 @@ function Dashboard() {
           </div>
         </header>
 
-        <div className="px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+        <div className="px-4 py-6 sm:px-7 lg:px-8 lg:py-8">
           <div className={section === 'analytics' || section === 'appointments' ? 'max-w-7xl' : 'max-w-6xl'}>
-            <div className="dash-anim mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="dash-anim mb-7 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-500">
-                  <span>Dashboard</span>
-                  <span aria-hidden="true">/</span>
-                  <span className="text-neutral-300">{current ? current.label : 'Overview'}</span>
-                </nav>
-                <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">{current ? current.label : ''}</h1>
-                <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Manage your portfolio content &amp; activity</p>
+                <h1 className="font-display text-[1.75rem] font-semibold tracking-tight text-white sm:text-[2rem]">
+                  {current ? current.label : ''}
+                </h1>
+                <p className="mt-1.5 text-xs text-lightgrey sm:text-[13px]">Manage your portfolio content &amp; activity in one place.</p>
               </div>
-              {PANEL_KEYS.indexOf(section) !== -1 && (
-                <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] text-lightgrey sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-white/60" aria-hidden="true" />
-                  Auto-saved draft state
-                </span>
-              )}
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {PANEL_KEYS.indexOf(section) !== -1 && (
+                  <span className="hidden items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 font-mono text-[10px] text-lightgrey sm:inline-flex">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#818CF8]" aria-hidden="true" />
+                    Auto-saved draft state
+                  </span>
+                )}
+                {section === 'overview' ? (
+                  <button
+                    type="button"
+                    onClick={function () { goTo('projects'); }}
+                    className="btn-primary px-4 py-2.5 text-xs"
+                  >
+                    <span className="font-mono text-base leading-none" aria-hidden="true">+</span>
+                    Add project
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={function () { goTo('overview'); }}
+                    className="btn-secondary px-4 py-2.5 text-xs"
+                  >
+                    Back to dashboard
+                  </button>
+                )}
+              </div>
             </div>
 
             <div key={section} className="dash-fade">

@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // rgb(var(--name) / <alpha-value>) lets Tailwind build /10, /40 ... opacity variants from a variable.
-// The visual system is fixed (black + white, dark only) and defined in src/index.css.
+// Public site: near-black + acid lime. Admin: deep navy-black + indigo (legacy teal/mint aliases).
 const channel = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
@@ -8,33 +8,38 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Semantic aliases kept from the original component classes - mapped to the dark monochrome palette.
-        slate: channel('c-slate'), // page background #09090B
-        whitish: channel('c-whitish'), // main text #F4F4F5
-        lightgrey: channel('c-lightgrey'), // secondary text #A1A1AA
-        muted: channel('c-muted'), // muted text #71717A
-        secondgrey: channel('c-secondgrey'), // borders #27272A
-        'surface-0': channel('c-surface-0'), // deep panels / form fields #141416
-        'surface-1': channel('c-surface-1'), // cards #18181B
-        'surface-2': channel('c-surface-2'), // raised / hover #27272A
-        // Legacy accent aliases - all monochrome now (no colour accent remains).
-        orange: channel('c-orange'), // primary accent (white)
-        'orange-deep': channel('c-orange-deep'), // secondary accent (light grey/white)
-        'orange-yellow': channel('c-orange-yellow'), // readable small labels
-        // Status colours (kept semantic, desaturated except destructive/error)
+        // Semantic aliases kept from the original component classes.
+        slate: channel('c-slate'), // page background
+        whitish: channel('c-whitish'), // main text
+        lightgrey: channel('c-lightgrey'), // secondary text
+        muted: channel('c-muted'), // muted text
+        secondgrey: channel('c-secondgrey'), // borders
+        'surface-0': channel('c-surface-0'), // deep panels / form fields
+        'surface-1': channel('c-surface-1'), // cards
+        'surface-2': channel('c-surface-2'), // raised / hover
+        // Public acid-lime accent (reference portfolio).
+        acid: {
+          DEFAULT: '#C6F432',
+          dim: '#A3D11B',
+          ink: '#0A0C07',
+        },
+        // Legacy accent aliases -> admin indigo / blue.
+        teal: {
+          DEFAULT: '#5B5BF6',
+          deep: '#A5B4FC',
+        },
+        mint: {
+          DEFAULT: '#23263D',
+          soft: '#171A2C',
+        },
+        orange: channel('c-orange'),
+        'orange-deep': channel('c-orange-deep'),
+        'orange-yellow': channel('c-orange-yellow'),
+        // Status colours (semantic).
         success: channel('c-success'),
         warning: channel('c-warning'),
         error: channel('c-error'),
-        // Direct palette names for new code
-        teal: {
-          DEFAULT: '#FFFFFF',
-          deep: '#E4E4E7',
-        },
-        mint: {
-          DEFAULT: '#27272A',
-          soft: '#27272A',
-        },
-        ink: '#09090B',
+        ink: '#08090C',
         white: '#FFFFFF',
         black: '#000000',
       },
@@ -44,7 +49,6 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderRadius: {
-        // Moderate corners across the UI while keeping pills (rounded-full) intact.
         xl: '0.5rem',
         '2xl': '0.625rem',
         '3xl': '0.875rem',
@@ -54,7 +58,7 @@ export default {
         soft: '0 24px 60px -24px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.04)',
         card: '0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 36px -24px rgba(0, 0, 0, 0.95)',
         lift: '0 28px 60px -24px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.07)',
-        glow: '0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 48px -18px rgba(255, 255, 255, 0.25)',
+        glow: '0 0 0 1px rgba(198, 244, 50, 0.25), 0 18px 48px -18px rgba(198, 244, 50, 0.45)',
         inset: 'inset 0 1px 2px rgba(0, 0, 0, 0.35)',
       },
       transitionTimingFunction: {
@@ -119,6 +123,10 @@ export default {
         'pulse-soft': {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.45' },
+        },
+        'globe-turn': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
         },
       },
       animation: {

@@ -17,7 +17,7 @@ function readName() {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-white/10 bg-surface-0 px-3.5 py-2.5 text-sm text-whitish placeholder:text-muted/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] transition-all duration-200 focus:border-white/40 focus:outline-none focus:ring-4 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full rounded-xl border border-white/10 bg-surface-0 px-3.5 py-2.5 text-sm text-whitish placeholder:text-muted/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] transition-all duration-200 focus:border-acid/50 focus:outline-none focus:ring-4 focus:ring-acid/10 disabled:cursor-not-allowed disabled:opacity-50';
 
 // Floating live-chat button. Chat is only open while the admin dashboard is open and accepting chats;
 // otherwise the panel honestly says the owner is offline and points to the contact form.
@@ -171,7 +171,7 @@ export default function ChatWidget() {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" />
                 </svg>
-                <span className={'absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#111113] ' + (online === true ? 'bg-white' : online === false ? 'bg-neutral-600' : 'animate-pulse bg-neutral-400')} aria-hidden="true" />
+                <span className={'absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#111113] ' + (online === true ? 'bg-acid' : online === false ? 'bg-neutral-600' : 'animate-pulse bg-neutral-400')} aria-hidden="true" />
               </span>
               <div>
                 <p className="font-display text-sm font-semibold text-white">Live chat</p>
@@ -204,7 +204,7 @@ export default function ChatWidget() {
                         className={
                           'max-w-[82%] whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 shadow-[0_8px_20px_-18px_rgba(0,0,0,0.8)] ' +
                           (mine
-                            ? 'rounded-2xl rounded-br-md border border-white/25 bg-white text-black'
+                            ? 'rounded-2xl rounded-br-md border border-acid bg-acid text-black'
                             : 'rounded-2xl rounded-bl-md border border-white/10 bg-surface-1 text-whitish')
                         }
                       >
@@ -302,7 +302,7 @@ export default function ChatWidget() {
         type="button"
         onClick={toggle}
         aria-label={open ? 'Close chat' : 'Open live chat'}
-        className="group relative flex items-center gap-2.5 rounded-full border border-white/20 bg-white px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-black shadow-soft transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-glow"
+        className="group relative flex items-center gap-2.5 rounded-full border border-acid/60 bg-acid px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.7)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D] hover:shadow-glow"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:scale-110">
           <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" />

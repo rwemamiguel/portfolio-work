@@ -54,7 +54,7 @@ export default function BlogIndex() {
     <PageShell>
       <div className="animate-enter">
         <p className="eyebrow">Writing</p>
-        <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight text-whitish sm:text-5xl">Blog</h1>
+        <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">Blog</h1>
         {settings?.blogIntro && (
           <p className="mt-4 max-w-2xl text-sm leading-7 text-lightgrey sm:text-base">{settings.blogIntro}</p>
         )}
@@ -73,8 +73,8 @@ export default function BlogIndex() {
                 className={
                   'rounded-full border px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all duration-200 ' +
                   (active
-                    ? 'border-white bg-white text-black shadow-[0_10px_20px_-14px_rgba(255,255,255,0.5)]'
-                    : 'border-white/10 bg-white/[0.03] text-lightgrey hover:-translate-y-0.5 hover:border-white/30 hover:text-white')
+                    ? 'border-acid bg-acid text-black shadow-[0_10px_20px_-14px_rgba(198,244,50,0.55)]'
+                    : 'border-white/10 bg-white/[0.03] text-lightgrey hover:-translate-y-0.5 hover:border-acid/40 hover:text-acid')
                 }
               >
                 {t}

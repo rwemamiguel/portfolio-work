@@ -1,7 +1,7 @@
 import { API_URL } from '../api/client.js';
 import { resolveMediaUrl } from '../lib/media.js';
 import { trackEvent } from '../lib/track.js';
-import StatusBadge, { statusInfo } from './StatusBadge.jsx';
+import { statusInfo } from './StatusBadge.jsx';
 
 function pad2(value) {
   return String(Number(value) || 0).padStart(2, '0');
@@ -25,7 +25,7 @@ function RailLink({ href, label, children, track, trackType, external = true }) 
       title={label}
       data-track={track}
       data-track-type={trackType}
-      className="grid h-9 w-9 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-neutral-400 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white hover:text-black"
+      className="grid h-8 w-8 place-items-center rounded-md text-neutral-400 transition-all duration-300 hover:-translate-y-0.5 hover:bg-acid/10 hover:text-acid"
     >
       {children}
     </a>
@@ -66,29 +66,79 @@ const RAIL_ICONS = {
   ),
 };
 
+function WireGlobe() {
+  const meridians = [0.2, 0.4, 0.6, 0.8].map(function (ratio) { return 300 * ratio; });
+  const latitudes = [0, 45, 90, 135, 180, 225, 270, 315].map(function (deg) {
+    const rad = (deg * Math.PI) / 180;
+    return { cy: 300 - Math.cos(rad) * 250, rx: Math.max(24, Math.sin(rad) * 250), ry: Math.max(5, Math.sin(rad) * 22) };
+  });
+  return (
+    <svg viewBox="0 0 600 600" className="h-full w-full" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="globe-fill" cx="50%" cy="48%" r="52%">
+          <stop offset="0%" stopColor="#C6F432" stopOpacity="0.16" />
+          <stop offset="62%" stopColor="#C6F432" stopOpacity="0.05" />
+          <stop offset="100%" stopColor="#C6F432" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="globe-line" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#C6F432" stopOpacity="0.65" />
+          <stop offset="55%" stopColor="#C6F432" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#C6F432" stopOpacity="0.05" />
+        </linearGradient>
+      </defs>
+      <circle cx="300" cy="300" r="250" fill="url(#globe-fill)" stroke="url(#globe-line)" strokeWidth="1.1" />
+      <circle cx="300" cy="300" r="250" fill="url(#globe-fill)" stroke="url(#globe-line)" strokeWidth="0.8" strokeDasharray="2 5" />
+      <g className="hero-globe-spin" stroke="url(#globe-line)" strokeWidth="0.8">
+        <ellipse cx="300" cy="300" rx="250" ry="62" />
+        <ellipse cx="300" cy="300" rx="250" ry="130" />
+        <ellipse cx="300" cy="300" rx="250" ry="198" />
+        <ellipse cx="300" cy="300" rx="250" ry="248" />
+        <ellipse cx="300" cy="300" rx="52" ry="250" />
+        <ellipse cx="300" cy="300" rx="108" ry="250" />
+        <ellipse cx="300" cy="300" rx="164" ry="250" />
+        <ellipse cx="300" cy="300" rx="216" ry="250" />
+        <line x1="300" y1="50" x2="300" y2="550" />
+        <line x1="50" y1="300" x2="550" y2="300" />
+        {latitudes.map(function (line, index) {
+          return <ellipse key={index} cx="300" cy={line.cy} rx={line.rx} ry={line.ry} />;
+        })}
+        {meridians.map(function (rx, index) {
+          return <ellipse key={index} cx="300" cy="300" rx={rx} ry="250" />;
+        })}
+      </g>
+      <circle cx="300" cy="300" r="250" stroke="#C6F432" strokeOpacity="0.22" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export default function Hero({ settings, projectCount, experienceCount, skills, projectsVisible = true, scrollTargetId }) {
   const topSkills = [...(skills || [])]
     .sort(function (a, b) { return Number(b.proficiency || 0) - Number(a.proficiency || 0); })
-    .slice(0, 3);
+    .slice(0, 6);
 
-  const fullName = settings?.fullName || 'Portfolio';
+  const fullName = (settings?.fullName || 'Portfolio').trim();
+  const nameParts = fullName.split(/\s+/);
+  const firstName = nameParts[0] || fullName;
+  const restName = nameParts.slice(1).join(' ');
   const role = settings?.title || 'Software Engineer';
   const tagline = settings?.tagline || '';
   const intro = settings?.heroIntro || settings?.engineeringFocus || '';
   const resumeHref = resolveMediaUrl(settings?.resumeUrl) || API_URL + '/api/resume';
   const status = statusInfo(settings);
   const location = settings?.location || 'Remote';
-  const focus = tagline.indexOf('|') !== -1
-    ? tagline.split('|').slice(1).join('|').trim()
-    : '';
-  const statusValue = settings?.status || 'available';
   const skillCount = (skills || []).length;
 
-  const stats = [
-    { value: pad2(projectCount), label: 'Projects' },
-    { value: pad2(skillCount), label: 'Skills' },
-    { value: pad2(experienceCount), label: 'Experience' },
-  ];
+  const focusList = [];
+  topSkills.forEach(function (skill) {
+    if (skill.category && !focusList.includes(skill.category)) focusList.push(skill.category);
+  });
+  const focus = focusList.length > 0 ? focusList.slice(0, 3) : ['Full-stack', 'Backend', 'Cloud'];
+  const skillNames = topSkills.length > 0
+    ? topSkills.map(function (skill) { return skill.name; })
+    : ['JavaScript', 'Node.js', 'React'];
+  const missionText = (intro || tagline || 'Build fast, reliable web products.').replace(/\s+/g, ' ').trim();
+  const mission = missionText.length > 92 ? missionText.slice(0, 89).trimEnd() + '...' : missionText;
+  const handle = settings?.githubUsername || (settings?.email ? String(settings.email).split('@')[0] : 'developer');
 
   const railLinks = [
     settings?.githubUrl && { key: 'github', href: settings.githubUrl, label: 'GitHub', track: 'Hero - GitHub', trackType: 'github_click' },
@@ -104,20 +154,29 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  const workTarget = projectsVisible ? 'projects' : (scrollTargetId || 'about');
+
   return (
-    <section id="hero" className="relative isolate flex min-h-[calc(100dvh-64px)] flex-col overflow-hidden bg-slate">
+    <section id="hero" className="relative isolate overflow-hidden bg-[#08090C]">
       {/* Background decoration */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-grid-soft opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_78%)]" />
-        <div className="absolute -right-40 -top-40 h-[560px] w-[560px] rounded-full bg-white/[0.06] blur-[130px]" />
-        <div className="absolute -bottom-48 -left-40 h-[460px] w-[460px] rounded-full bg-white/[0.035] blur-[120px]" />
-        <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-white/[0.05] blur-[100px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60rem_40rem_at_88%_18%,rgba(198,244,50,0.09),transparent_62%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_65%,#08090C_100%)]" />
+        <div className="absolute inset-0 bg-grid-acid opacity-30 [mask-image:radial-gradient(ellipse_at_80%_40%,black_5%,transparent_60%)]" />
+      </div>
+
+      {/* Wireframe globe matching the reference hero */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-44 top-1/2 -z-10 hidden h-[760px] w-[760px] -translate-y-1/2 opacity-80 lg:block xl:-right-28">
+        <div className="absolute inset-12 rounded-full bg-acid/10 blur-[110px]" />
+        <WireGlobe />
       </div>
 
       {/* Vertical social rail (large screens) */}
       {railLinks.length > 0 && (
         <div className="pointer-events-none absolute left-5 top-1/2 z-20 hidden -translate-y-1/2 xl:block">
-          <div className="pointer-events-auto flex flex-col items-center gap-2.5">
+          <div className="pointer-events-auto flex flex-col items-center gap-2">
+            <span aria-hidden="true" className="h-16 w-px bg-gradient-to-b from-acid/60 to-transparent" />
+            <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-acid" />
             {railLinks.map(function (link) {
               return (
                 <RailLink
@@ -132,237 +191,192 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
                 </RailLink>
               );
             })}
-            <span aria-hidden="true" className="mt-1 h-16 w-px bg-gradient-to-b from-white/25 to-transparent" />
+            <span aria-hidden="true" className="mt-1 h-24 w-px bg-gradient-to-b from-white/15 to-transparent" />
           </div>
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 sm:px-8 lg:px-10">
-        <div className="flex flex-1 items-center py-10 sm:py-12 lg:py-14">
-          <div className="grid w-full items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-            {/* Left: intro */}
-            <div className="max-w-3xl animate-enter">
-              <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.28em] text-neutral-500">
-                <span className="text-white">//</span> {role}
-              </p>
-              <StatusBadge settings={settings} />
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-12 py-14 sm:py-16 lg:min-h-[calc(100dvh-76px)] lg:grid-cols-[1.02fr_0.98fr] lg:gap-10 lg:py-16 xl:gap-16">
+          {/* Left: intro */}
+          <div className="relative max-w-2xl animate-enter xl:pl-10">
+            <p className="mb-5 font-mono text-xs text-acid sm:text-[13px]">
+              <span className="text-neutral-500">&lt;</span> Hello, I&apos;m <span className="text-neutral-500">/&gt;</span>
+            </p>
 
-              <h1 className="font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-6xl lg:text-[4.7rem]">
-                <span className="block text-[0.5em] font-medium tracking-[-0.01em] text-neutral-400">Hi, I&apos;m</span>
-                <span className="relative inline-block text-gradient-teal">
-                  {fullName}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-0 h-1 w-3/5 rounded-full bg-gradient-to-r from-white via-neutral-400 to-transparent"
-                  />
+            <h1 className="font-display text-[3.1rem] font-bold uppercase leading-[0.95] tracking-[-0.03em] text-white sm:text-[4.3rem] lg:text-[4.5rem] xl:text-[5.2rem]">
+              <span className="block">{firstName}</span>
+              {restName && (
+                <span className="mt-1 block text-acid">
+                  {restName}
                 </span>
-                <span className="text-white">.</span>
-              </h1>
-
-              {tagline && (
-                <p className="mt-6 max-w-2xl text-base leading-8 text-neutral-300 sm:text-lg">{tagline}</p>
               )}
-              {intro && (
-                <p className="mt-3 max-w-xl text-sm leading-7 text-lightgrey/90">{intro}</p>
-              )}
+            </h1>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {projectsVisible && (
-                  <button
-                    type="button"
-                    onClick={function () { scrollTo('projects'); }}
-                    className="group inline-flex items-center gap-3 rounded-xl bg-white px-6 py-3.5 font-body text-sm font-semibold tracking-wide text-black shadow-[0_16px_34px_-16px_rgba(255,255,255,0.4)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-glow"
-                  >
-                    <span>View projects</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
-                      <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                )}
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.24em] text-neutral-200 sm:text-xs">
+              {role}
+            </p>
 
-                <a
-                  href={resumeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={function () { trackEvent({ type: 'resume_download', label: 'Resume download (hero)' }); }}
-                  className="group inline-flex items-center gap-3 rounded-xl border border-white/15 bg-surface-1/70 px-6 py-3.5 font-body text-sm font-semibold tracking-wide text-white backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-white/40 hover:bg-surface-2"
-                >
-                  <span>Resume</span>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5">
-                    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-              </div>
+            {tagline && (
+              <p className="mt-5 max-w-md text-sm leading-7 text-lightgrey sm:text-[15px]">{tagline}</p>
+            )}
+            {intro && intro !== tagline && (
+              <p className="mt-3 max-w-md text-sm leading-7 text-neutral-500">{intro}</p>
+            )}
 
-              {/* Real counts only - no invented claims */}
-              <div className="mt-9 grid max-w-2xl grid-cols-3 gap-3">
-                {stats.map(function (stat) {
-                  return (
-                    <div
-                      key={stat.label}
-                      className="rounded-2xl border border-white/10 bg-white/[0.025] px-4 py-4 backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.045] sm:px-5 sm:py-5"
-                    >
-                      <p className="font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">{stat.value}</p>
-                      <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-lightgrey">{stat.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right: developer profile editor visual */}
-            <div className="relative mx-auto w-full max-w-xl animate-enter lg:max-w-none" style={{ animationDelay: '140ms' }}>
-              <div aria-hidden="true" className="pointer-events-none absolute -left-8 -top-8 hidden h-32 w-32 text-white/15 sm:block">
-                <svg viewBox="0 0 120 120" fill="none">
-                  {Array.from({ length: 6 }).map(function (_, row) {
-                    return Array.from({ length: 6 }).map(function (__, col) {
-                      return <circle key={row + '-' + col} cx={row * 22 + 6} cy={col * 22 + 6} r="1.5" fill="currentColor" />;
-                    });
-                  })}
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={function () { scrollTo(workTarget); }}
+                className="group inline-flex items-center gap-3 rounded-md bg-acid px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.65)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D]"
+              >
+                <span>View my work</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                  <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </div>
+              </button>
 
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-10 h-40 w-40 rounded-full border border-dashed border-white/15 animate-spin-slow" />
-              <div aria-hidden="true" className="pointer-events-none absolute -left-12 bottom-10 h-28 w-28 rounded-full bg-white/[0.06] blur-2xl" />
-
-              <div className="absolute -left-3 -top-9 z-20 hidden animate-float-slow sm:block" aria-hidden="true">
-                <div className="relative grid h-20 w-20 place-items-center rounded-2xl border border-white/15 bg-surface-1/95 shadow-soft backdrop-blur">
-                  <div className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/[0.05] font-mono text-xl font-medium text-white">&lt;/&gt;</div>
-                  <span className="absolute -bottom-2 -right-2 grid h-7 w-7 place-items-center rounded-full border border-white/15 bg-white text-black shadow-card">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                      <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </div>
-              </div>
-
-              <div className="relative z-10 overflow-hidden rounded-2xl border border-white/12 bg-[#101012]/95 shadow-soft backdrop-blur">
-                {/* Window chrome */}
-                <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/80" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/35" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                  </div>
-                  <span className="ml-1 truncate font-mono text-[9px] uppercase tracking-[0.18em] text-lightgrey">developer.profile</span>
-                  <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-neutral-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                    live
-                  </span>
-                </div>
-
-                {/* File tabs */}
-                <div className="flex items-center gap-1 border-b border-white/10 bg-black/20 px-3 pt-2" aria-hidden="true">
-                  <span className="rounded-t-lg border border-b-[#101012] border-white/10 bg-[#101012] px-3 py-2 font-mono text-[10px] font-medium text-white">
-                    profile.ts
-                  </span>
-                  <span className="px-3 py-2 font-mono text-[10px] text-lightgrey">stack.json</span>
-                  <span className="hidden px-3 py-2 font-mono text-[10px] text-lightgrey sm:inline">status.log</span>
-                </div>
-
-                {/* Code editor */}
-                <div className="p-4 sm:p-5">
-                  <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0B0D] p-4 font-mono text-[10.5px] leading-6 text-neutral-300 sm:text-[11px]">
-                    <CodeLine number="01">
-                      <span className="text-white">const</span> developer = {'{'}
-                    </CodeLine>
-                    <CodeLine number="02">
-                      {'  '}name: <span className="text-neutral-100">&quot;{fullName}&quot;</span>,
-                    </CodeLine>
-                    <CodeLine number="03">
-                      {'  '}role: <span className="text-neutral-100">&quot;{role}&quot;</span>,
-                    </CodeLine>
-                    <CodeLine number="04">
-                      {'  '}location: <span className="text-neutral-100">&quot;{location}&quot;</span>,
-                    </CodeLine>
-                    {focus && (
-                      <CodeLine number="05">
-                        {'  '}focus: <span className="text-neutral-100">&quot;{focus}&quot;</span>,
-                      </CodeLine>
-                    )}
-                    <CodeLine number={focus ? '06' : '05'}>
-                      {'  '}projects: <span className="font-medium text-white">{pad2(projectCount)}</span>,
-                    </CodeLine>
-                    <CodeLine number={focus ? '07' : '06'}>
-                      {'  '}experience: <span className="font-medium text-white">{pad2(experienceCount)}</span>,
-                    </CodeLine>
-                    <CodeLine number={focus ? '08' : '07'}>
-                      {'  '}skills: <span className="font-medium text-white">{pad2(skillCount)}</span>,
-                    </CodeLine>
-                    <CodeLine number={focus ? '09' : '08'}>
-                      {'  '}status: <span className="text-neutral-100">&quot;{statusValue}&quot;</span>,
-                    </CodeLine>
-                    <CodeLine number={focus ? '10' : '09'}>
-                      {'};'}
-                    </CodeLine>
-                  </div>
-
-                  {/* Stack chips */}
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span className="mr-1 font-mono text-[9px] uppercase tracking-[0.18em] text-lightgrey">Core stack</span>
-                    {topSkills.length > 0 ? (
-                      topSkills.map(function (skill) {
-                        return (
-                          <span key={skill.id || skill.name} className="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-1 font-mono text-[10px] text-neutral-200">
-                            {skill.name}
-                          </span>
-                        );
-                      })
-                    ) : (
-                      <span className="font-mono text-[10px] text-lightgrey">Not listed yet</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Status bar */}
-                <div className="border-t border-white/10 bg-black/25 px-4 py-3 font-mono text-[10px] sm:px-5">
-                  <div className="flex items-center gap-2 text-lightgrey">
-                    <span className="text-white">$</span>
-                    <span>status --current</span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2 text-neutral-200">
-                    <span className={'h-1.5 w-1.5 shrink-0 rounded-full ' + status.dot} />
-                    <span className="leading-5">{status.label}</span>
-                  </div>
-                </div>
-              </div>
-
-              {topSkills[0] && (
-                <div className="absolute -right-5 top-[26%] z-20 hidden animate-float items-center gap-2 rounded-full border border-white/15 bg-surface-1/95 px-3.5 py-2 font-mono text-[10px] text-neutral-200 shadow-card backdrop-blur lg:flex" aria-hidden="true">
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[8px] font-semibold text-black">01</span>
-                  {topSkills[0].name}
-                </div>
-              )}
-              {topSkills[1] && (
-                <div className="absolute -bottom-5 left-8 z-20 hidden animate-float items-center gap-2 rounded-full border border-white/15 bg-surface-1/95 px-3.5 py-2 font-mono text-[10px] text-neutral-200 shadow-card backdrop-blur lg:flex" style={{ animationDelay: '1.2s' }} aria-hidden="true">
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[8px] font-semibold text-black">02</span>
-                  {topSkills[1].name}
-                </div>
-              )}
-
-              <div aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 z-20 h-8 w-8 rounded-tr-2xl border-r-2 border-t-2 border-white/20" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-3 -left-3 z-20 h-8 w-8 rounded-bl-2xl border-b-2 border-l-2 border-white/20" />
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={function () { trackEvent({ type: 'resume_download', label: 'Resume download (hero)' }); }}
+                className="group inline-flex items-center gap-3 rounded-md border border-white/15 bg-white/[0.02] px-6 py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/50 hover:bg-acid/[0.06] hover:text-acid"
+              >
+                <span>Download resume</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="text-acid transition-transform duration-300 group-hover:translate-y-0.5">
+                  <path d="M12 3v12M7 10l5 5 5-5M5 21h14" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
             </div>
+
+            <p className="mt-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-acid">
+              <span aria-hidden="true" className="text-neutral-500">//</span>
+              <span className={'h-1.5 w-1.5 rounded-full ' + (status.ping ? 'bg-acid shadow-[0_0_10px_rgba(198,244,50,0.8)]' : 'bg-neutral-500')} />
+              {status.label}
+              <span className="text-neutral-600">·</span>
+              <span className="text-neutral-400">{location}</span>
+            </p>
+          </div>
+
+          {/* Right: developer profile terminal */}
+          <div className="relative mx-auto w-full max-w-[560px] animate-enter lg:ml-auto" style={{ animationDelay: '140ms' }}>
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,rgba(198,244,50,0.12),transparent)] blur-xl" />
+
+            <div aria-hidden="true" className="pointer-events-none absolute -left-7 -top-7 hidden h-24 w-24 text-acid/30 sm:block">
+              <svg viewBox="0 0 120 120" fill="none">
+                {Array.from({ length: 6 }).map(function (_, row) {
+                  return Array.from({ length: 6 }).map(function (__, col) {
+                    return <circle key={row + '-' + col} cx={row * 22 + 6} cy={col * 22 + 6} r="1.5" fill="currentColor" />;
+                  });
+                })}
+              </svg>
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-4 -right-4 h-8 w-8 rounded-br-xl border-b-2 border-r-2 border-acid/40" />
+            <div aria-hidden="true" className="pointer-events-none absolute -left-4 -top-4 h-8 w-8 rounded-tl-xl border-l-2 border-t-2 border-acid/40" />
+
+            <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0C0D10]/95 shadow-soft backdrop-blur">
+              {/* Window chrome */}
+              <div className="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.025] px-4 py-3">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3A3D45]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#2C2F36]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#23262C]" />
+                </div>
+                <span className="mx-auto truncate font-mono text-[10px] text-neutral-400">{handle}@portfolio ~</span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[9px] text-neutral-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-acid shadow-[0_0_8px_rgba(198,244,50,0.7)]" />
+                  {settings?.status && settings.status !== 'available' ? settings.status : 'online'}
+                </span>
+              </div>
+
+              {/* Code editor */}
+              <div className="relative overflow-hidden bg-[#0A0B0E] p-4 font-mono text-[10.5px] leading-6 text-neutral-300 sm:p-5 sm:text-[11px]">
+                <span aria-hidden="true" className="terminal-scan pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-acid/[0.055] to-transparent" />
+                <div className="relative">
+                  <CodeLine number="01">
+                    <span className="text-acid">const</span> <span className="font-medium text-white">developer</span> = {'{'}
+                  </CodeLine>
+                  <CodeLine number="02">
+                    {'  '}name: <span className="text-white">&quot;{fullName}&quot;</span>,
+                  </CodeLine>
+                  <CodeLine number="03">
+                    {'  '}role: <span className="text-white">&quot;{role}&quot;</span>,
+                  </CodeLine>
+                  <CodeLine number="04">
+                    {'  '}focus: <span className="text-neutral-500">[</span>
+                    {focus.map(function (item, index) {
+                      return (
+                        <span key={item}>
+                          <span className="text-acid">&quot;{item}&quot;</span>
+                          {index < focus.length - 1 ? ', ' : ''}
+                        </span>
+                      );
+                    })}
+                    <span className="text-neutral-500">]</span>,
+                  </CodeLine>
+                  <CodeLine number="05">
+                    {'  '}skills: <span className="text-neutral-500">[</span>
+                  </CodeLine>
+                  <CodeLine number="06">
+                    {'    '}
+                    {skillNames.map(function (name, index) {
+                      return (
+                        <span key={name + '-' + index}>
+                          <span className="text-neutral-200">&quot;{name}&quot;</span>
+                          {index < skillNames.length - 1 ? ', ' : ''}
+                        </span>
+                      );
+                    })}
+                  </CodeLine>
+                  <CodeLine number="07">
+                    {'  '}<span className="text-neutral-500">]</span>,
+                  </CodeLine>
+                  <CodeLine number="08">
+                    {'  '}projects: <span className="text-acid">{pad2(projectCount)}</span>,
+                  </CodeLine>
+                  <CodeLine number="09">
+                    {'  '}experience: <span className="text-acid">{pad2(experienceCount)}</span>,
+                  </CodeLine>
+                  <CodeLine number="10">
+                    {'  '}skillsCount: <span className="text-acid">{pad2(skillCount)}</span>,
+                  </CodeLine>
+                  <CodeLine number="11">
+                    {'  '}mission: <span className="text-neutral-200">&quot;{mission}&quot;</span>,
+                  </CodeLine>
+                  <CodeLine number="12">
+                    {'  '}available: <span className="text-acid">{settings?.status !== 'offline' ? 'true' : 'false'}</span>,
+                  </CodeLine>
+                  <CodeLine number="13">
+                    {'};'}
+                  </CodeLine>
+                  <CodeLine number="14">
+                    <span className="text-neutral-600">// Building the future, one commit at a time.</span>
+                  </CodeLine>
+                </div>
+              </div>
+
+              {/* Status bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-white/[0.02] px-4 py-3 font-mono text-[10px] sm:px-5">
+                <span className="flex items-center gap-2 text-neutral-400">
+                  <span className="text-acid">$</span>
+                  <span>status --current</span>
+                </span>
+                <span className="flex items-center gap-2 text-neutral-200">
+                  <span className={'h-1.5 w-1.5 rounded-full ' + (status.ping ? 'bg-acid' : 'bg-neutral-500')} />
+                  {status.label}
+                </span>
+              </div>
+            </div>
+
+            {topSkills[0] && (
+              <div className="absolute -right-4 top-[24%] z-20 hidden animate-float items-center gap-2 rounded-md border border-acid/25 bg-[#0C0D10]/95 px-3 py-2 font-mono text-[10px] text-neutral-200 shadow-card backdrop-blur xl:flex" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rounded-full bg-acid" />
+                {topSkills[0].name}
+              </div>
+            )}
           </div>
         </div>
-
-        {scrollTargetId && (
-          <div className="flex justify-center pb-4 sm:pb-5">
-            <button
-              type="button"
-              onClick={function () { scrollTo(scrollTargetId); }}
-              aria-label={'Scroll to ' + scrollTargetId}
-              className="group flex flex-col items-center gap-2 rounded-full border border-white/12 bg-white/[0.03] px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.28em] text-lightgrey backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-white/30 hover:text-white"
-            >
-              <span>Scroll to explore</span>
-              <span className="animate-bounce-y text-white transition-colors" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M12 5v14M5 12l7 7 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

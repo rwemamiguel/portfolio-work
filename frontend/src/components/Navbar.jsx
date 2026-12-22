@@ -9,10 +9,11 @@ import { trackEvent } from '../lib/track.js';
 // Same-page section anchors. Each one is dropped when its section is hidden (empty or
 // switched off in Website Settings).
 const SECTION_LINKS = [
+  { label: 'Home', id: 'hero' },
   { label: 'About', id: 'about' },
-  { label: 'Experience', id: 'experience' },
-  { label: 'Projects', id: 'projects' },
   { label: 'Skills', id: 'skills' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'Experience', id: 'experience' },
   { label: 'Testimonials', id: 'testimonials' },
   { label: 'Blog', id: 'blog' },
   { label: 'Contact', id: 'contact' },
@@ -27,6 +28,7 @@ function resumeHref(resumeUrl) {
  * - Transparent over the hero; gains a dark frosted surface once the page is scrolled.
  * - Only sections that are actually on the page are listed.
  * - Resume opens the uploaded PDF or the generated one from /api/resume.
+ * - Right CTA opens the booking flow when a calendar is configured, or scrolls to Contact.
  * - Mobile: hamburger toggles a drop-down list of the same links.
  */
 export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSections = [] }) {
@@ -50,9 +52,10 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
 
   function closeMenu() { setMenuOpen(false); }
 
-  const links = SECTION_LINKS.filter(function (link) { return hiddenSections.indexOf(link.id) === -1; });
+  const links = SECTION_LINKS.filter(function (link) { return link.id === 'hero' || hiddenSections.indexOf(link.id) === -1; });
   const docsHref = resumeHref(resumeUrl);
   const linkHref = function (id) { return onHome ? '#' + id : '/#' + id; };
+  const hasCalendar = Boolean(calendarUrl && String(calendarUrl).trim());
 
   function onResumeClick() {
     closeMenu();
@@ -64,56 +67,56 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       className={
         'sticky top-0 z-50 transition-all duration-300 ' +
         (scrolled || menuOpen
-          ? 'border-b border-white/10 bg-[#09090B]/85 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl'
+          ? 'border-b border-white/[0.07] bg-[#08090C]/85 shadow-[0_16px_40px_-28px_rgba(0,0,0,0.95)] backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent')
       }
     >
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6" aria-label="Primary">
-        <Link to="/" onClick={closeMenu} aria-label="Home" className="shrink-0 rounded-xl transition-transform duration-300 hover:scale-[1.02]">
-          <Logo />
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10" aria-label="Primary">
+        <Link to="/" onClick={closeMenu} aria-label="Home" className="shrink-0 rounded-lg transition-transform duration-300 hover:scale-[1.02]">
+          <Logo size={30} />
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <div className="flex items-center gap-0.5 rounded-full border border-white/10 bg-surface-1/80 p-1 shadow-[0_10px_28px_-22px_rgba(0,0,0,0.95)] backdrop-blur">
-            {links.map(function (link) {
-              const isActive = onHome && activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={linkHref(link.id)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={
-                    'rounded-full px-3.5 py-1.5 font-body text-[13px] transition-all duration-200 ' +
-                    (isActive
-                      ? 'bg-white font-medium text-black shadow-[0_8px_18px_-12px_rgba(255,255,255,0.45)]'
-                      : 'text-lightgrey hover:bg-white/[0.06] hover:text-white')
-                  }
-                >
-                  {link.label}
-                </a>
-              );
-            })}
-          </div>
-          <a
-            href={docsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onResumeClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-surface-1/80 px-3.5 py-2 font-mono text-[11px] font-medium text-neutral-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-surface-2 hover:text-white"
-          >
-            Resume <span aria-hidden="true">&#8599;</span>
-          </a>
+        <div className="hidden items-center gap-6 xl:gap-8 lg:flex">
+          {links.map(function (link) {
+            const isActive = onHome && activeSection === link.id;
+            return (
+              <a
+                key={link.id}
+                href={linkHref(link.id)}
+                aria-current={isActive ? 'location' : undefined}
+                className={
+                  'relative py-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] transition-colors duration-200 ' +
+                  (isActive ? 'text-acid' : 'text-neutral-300 hover:text-white')
+                }
+              >
+                {link.label}
+                {isActive && (
+                  <span aria-hidden="true" className="absolute -bottom-0.5 left-0 h-[2px] w-full rounded-full bg-acid shadow-[0_0_10px_rgba(198,244,50,0.55)]" />
+                )}
+              </a>
+            );
+          })}
         </div>
 
         {/* Right side: CTA + hamburger */}
         <div className="flex items-center gap-2.5">
-          <BookCallButton
-            calendarUrl={calendarUrl}
-            className="hidden items-center justify-center rounded-full bg-white px-4 py-2.5 font-body text-xs font-semibold tracking-wide text-black shadow-[0_12px_24px_-14px_rgba(255,255,255,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-200 sm:inline-flex"
-          >
-            Hire me
-          </BookCallButton>
+          {hasCalendar ? (
+            <BookCallButton
+              calendarUrl={calendarUrl}
+              label="Navigation - Let's talk"
+              className="hidden items-center gap-2 rounded-md border border-acid/55 bg-transparent px-4 py-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-acid transition-all duration-200 hover:bg-acid hover:text-black sm:inline-flex"
+            >
+              Let&apos;s talk <span aria-hidden="true">&#8599;</span>
+            </BookCallButton>
+          ) : (
+            <a
+              href={linkHref('contact')}
+              className="hidden items-center gap-2 rounded-md border border-acid/55 bg-transparent px-4 py-2.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-acid transition-all duration-200 hover:bg-acid hover:text-black sm:inline-flex"
+            >
+              Let&apos;s talk <span aria-hidden="true">&#8599;</span>
+            </a>
+          )}
 
           <button
             type="button"
@@ -121,7 +124,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-surface-1/80 text-lightgrey transition-all duration-200 hover:border-white/35 hover:text-white lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-md border border-white/10 bg-white/[0.03] text-neutral-300 transition-all duration-200 hover:border-acid/40 hover:text-acid lg:hidden"
           >
             {menuOpen ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -140,11 +143,11 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       <div
         id="mobile-menu"
         className={
-          'overflow-hidden border-white/10 bg-[#0B0B0D]/95 backdrop-blur-xl transition-all duration-300 lg:hidden ' +
-          (menuOpen ? 'max-h-[460px] border-t' : 'max-h-0')
+          'overflow-hidden border-white/[0.07] bg-[#0A0B0F]/95 backdrop-blur-xl transition-all duration-300 lg:hidden ' +
+          (menuOpen ? 'max-h-[520px] border-t' : 'max-h-0')
         }
       >
-        <ul className="flex flex-col gap-1 px-5 py-4 font-body text-sm">
+        <ul className="flex flex-col gap-1 px-5 py-4 font-mono text-[11px] uppercase tracking-[0.14em]">
           {links.map(function (link) {
             const isActive = onHome && activeSection === link.id;
             return (
@@ -153,25 +156,25 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   href={linkHref(link.id)}
                   onClick={closeMenu}
                   className={
-                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ' +
-                    (isActive ? 'bg-white/[0.08] font-medium text-white' : 'text-lightgrey hover:bg-white/[0.05] hover:text-white')
+                    'flex items-center justify-between rounded-lg px-3.5 py-2.5 transition-colors ' +
+                    (isActive ? 'bg-acid/10 font-medium text-acid' : 'text-neutral-300 hover:bg-white/[0.05] hover:text-white')
                   }
                 >
                   {link.label}
-                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />}
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />}
                 </a>
               </li>
             );
           })}
-          <li className="mt-1 border-t border-white/10 pt-2">
+          <li className="mt-1 border-t border-white/[0.07] pt-2">
             <a
               href={docsHref}
               target="_blank"
               rel="noopener noreferrer"
               onClick={onResumeClick}
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-white transition-colors hover:bg-white/[0.05]"
+              className="flex items-center justify-between rounded-lg px-3.5 py-2.5 font-medium text-acid transition-colors hover:bg-acid/10"
             >
-              Resume <span aria-hidden="true">&#8599;</span>
+              Download resume <span aria-hidden="true">&#8599;</span>
             </a>
           </li>
         </ul>

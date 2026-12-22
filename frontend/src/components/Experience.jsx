@@ -1,48 +1,76 @@
-import SectionHeader from './SectionHeader.jsx';
 import { formatMonth } from '../lib/format.js';
 
-// Work experience timeline. Hidden by PublicSite until at least one entry exists.
+// Work experience timeline matching the reference: date column, acid timeline rail,
+// bordered company card and narrative + achievements beside it.
 export default function Experience({ items }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <section id="experience" className="border-t border-white/10">
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <SectionHeader number="02" label="Where I have worked" title="Experience" />
+    <section id="experience" className="border-t border-white/[0.06]">
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+        <p className="mb-8 flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-acid">
+          <span aria-hidden="true" className="h-px w-6 bg-acid/70" />
+          Experience
+        </p>
 
-        <div className="relative space-y-4 border-l border-white/10 pl-5 sm:pl-8">
+        <div className="space-y-8">
           {items.map(function (job, index) {
             const end = job.current ? 'Present' : formatMonth(job.endDate);
-            const dates = formatMonth(job.startDate) + (end ? ' - ' + end : '');
+            const dates = formatMonth(job.startDate) + (end ? ' – ' + end : '');
             const technologies = Array.isArray(job.technologies) ? job.technologies.filter(Boolean) : [];
             const highlights = Array.isArray(job.highlights) ? job.highlights.filter(Boolean) : [];
             return (
               <article
                 key={job.id}
-                className="reveal card-hover relative grid gap-4 rounded-3xl border border-white/10 bg-surface-1/90 p-6 shadow-card backdrop-blur sm:p-7 md:grid-cols-[210px_minmax(0,1fr)] md:gap-10"
+                className="reveal grid gap-4 md:grid-cols-[128px_28px_minmax(0,280px)_minmax(0,1fr)] md:gap-x-5"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[1.625rem] top-8 h-3 w-3 rounded-full border-2 border-slate bg-white sm:-left-[2.375rem]"
-                />
-                <div className="flex flex-col gap-2">
-                  <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-200">
-                    {dates}
-                  </p>
-                  {job.location && <p className="mt-1 font-mono text-[10px] text-lightgrey">{job.location}</p>}
-                  {job.employmentType && <p className="font-mono text-[10px] text-lightgrey">{job.employmentType}</p>}
-                  <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-600">Role / 0{index + 1}</span>
+                {/* Date */}
+                <div className="md:pt-5">
+                  <p className="font-mono text-[11px] text-acid">{dates}</p>
+                  <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-neutral-600">0{index + 1}</p>
                 </div>
-                <div>
-                  <h3 className="font-display text-xl font-semibold tracking-tight text-white">{job.role}</h3>
-                  <p className="mt-1 font-mono text-xs font-medium text-neutral-300">{job.company}</p>
-                  {job.description && <p className="mt-4 text-sm leading-7 text-lightgrey">{job.description}</p>}
+
+                {/* Timeline rail */}
+                <div className="relative hidden justify-center md:flex" aria-hidden="true">
+                  <span
+                    className={
+                      'absolute left-1/2 w-px -translate-x-1/2 bg-white/10 ' +
+                      (index === 0 ? 'top-5' : 'top-0') +
+                      (index === items.length - 1 ? ' h-5' : ' bottom-[-2rem]')
+                    }
+                  />
+                  <span className="relative mt-5 h-2.5 w-2.5 rounded-full bg-acid shadow-[0_0_0_4px_rgba(198,244,50,0.14)]" />
+                </div>
+
+                {/* Company card */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#101114] p-4 transition-colors duration-300 hover:border-acid/30">
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-acid/20 bg-acid/[0.08] font-mono text-xs font-semibold text-acid">
+                      {String(job.company || '?').trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-base font-semibold leading-snug tracking-tight text-white">{job.role}</h3>
+                      <p className="mt-0.5 truncate text-xs text-lightgrey">{job.company}</p>
+                    </div>
+                  </div>
+                  {(job.location || job.employmentType) && (
+                    <p className="mt-3 flex flex-wrap gap-x-2 gap-y-1 border-t border-white/[0.06] pt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-neutral-500">
+                      {job.employmentType && <span>{job.employmentType}</span>}
+                      {job.employmentType && job.location && <span aria-hidden="true">·</span>}
+                      {job.location && <span>{job.location}</span>}
+                    </p>
+                  )}
+                </div>
+
+                {/* Narrative */}
+                <div className="md:pt-1">
+                  {job.description && <p className="text-sm leading-7 text-lightgrey">{job.description}</p>}
                   {highlights.length > 0 && (
-                    <ul className="mt-4 space-y-2">
+                    <ul className="mt-3 space-y-2">
                       {highlights.map(function (line, i) {
                         return (
-                          <li key={i} className="flex gap-3 text-sm leading-6 text-lightgrey">
-                            <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true" />
+                          <li key={i} className="flex gap-3 text-sm leading-6 text-neutral-300">
+                            <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" />
                             <span>{line}</span>
                           </li>
                         );
@@ -50,10 +78,10 @@ export default function Experience({ items }) {
                     </ul>
                   )}
                   {technologies.length > 0 && (
-                    <div className="mt-5 flex flex-wrap gap-1.5">
+                    <div className="mt-4 flex flex-wrap gap-1.5">
                       {technologies.map(function (tech) {
                         return (
-                          <span key={tech} className="chip">
+                          <span key={tech} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 font-mono text-[9px] text-neutral-400">
                             {tech}
                           </span>
                         );
