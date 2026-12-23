@@ -2,10 +2,12 @@ import { io } from 'socket.io-client';
 import { api } from '../api/client.js';
 import { getVisitorSession } from './visitor.js';
 
-// Empty = same address as the page (development: Vite forwards /socket.io to the backend).
-// Production: set VITE_SOCKET_URL to your backend address. Vercel and Netlify cannot proxy
-// WebSockets, so the live connection goes straight to the backend while /api still proxies.
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || undefined;
+// Production connects straight to the Render backend because static hosts and Cloudflare
+// Pages Functions cannot proxy Socket.IO's WebSockets (while /api still proxies same-origin).
+// VITE_SOCKET_URL overrides the default; development leaves it empty so Vite proxies /socket.io.
+const DEFAULT_PROD_SOCKET_URL = 'https://portfolio-work-il4a.onrender.com';
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? DEFAULT_PROD_SOCKET_URL : undefined);
 
 let visitorSocket = null;
 
