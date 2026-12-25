@@ -9,6 +9,7 @@ import asyncHandler from '../lib/asyncHandler.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { contactSchema, messagePatchSchema, messageReplySchema, formatZodError } from '../validation/schemas.js';
 import { verifyTurnstile } from '../lib/turnstile.js';
+import { emailProvider } from '../config/email.js';
 import { resolveVisitor } from '../middleware/visitor.js';
 import { trackEvent } from '../lib/tracking.js';
 import { createNotification } from '../lib/notifications.js';
@@ -85,7 +86,7 @@ router.post('/', sendLimiter, asyncHandler(async (req, res) => {
       dedupeHash,
       pageUrl: cleanPageUrl(data.pageUrl || req.get('referer')),
       emailStatus: 'pending',
-      emailProvider: 'resend',
+      emailProvider: emailProvider(),
     });
   } catch (err) {
     if (err && err.code === 11000) {

@@ -55,7 +55,7 @@ router.post('/', asyncHandler(async (req, res) => {
       return res.json({ received: true, ignored: true });
     }
 
-    const delivery = await EmailDelivery.findOne({ providerMessageId: emailId });
+    const delivery = await EmailDelivery.findOne({ providerMessageId: emailId, provider: 'resend' });
     if (!delivery) {
       // The provider can deliver this webhook before our send call has stored the provider id.
       // Returning a non-2xx lets Resend retry; the same event key is reclaimed safely.

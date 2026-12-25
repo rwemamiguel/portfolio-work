@@ -4,7 +4,7 @@ A production-oriented personal portfolio with a private admin CMS:
 
 - **Public site** — Hero, About, Experience, Projects, Skills, GitHub activity, Testimonials, Blog, Contact, a booking modal, and a live chat widget.
 - **Admin dashboard** (`/admin`) — 15 sections for content, inbox, appointments, live chat, analytics, notifications, media, resume, settings and account security.
-- **Backend API** — Express 4 + Mongoose 9 + MongoDB, Zod validation, JWT cookie auth with CSRF protection, Resend email, verified webhooks from Resend and Cal.com, Cloudinary uploads, Socket.IO realtime, and privacy-friendly visitor analytics.
+- **Backend API** - Express 4 + Mongoose 9 + MongoDB, Zod validation, JWT cookie auth with CSRF protection, Resend or SMTP/Nodemailer email, verified webhooks from Resend and Cal.com, Cloudinary uploads, Socket.IO realtime, and privacy-friendly visitor analytics.
 
 Visual identity is fixed to **White + Teal + Mint, light mode only**:
 
@@ -28,7 +28,7 @@ Last verified on 2026-12-21 in this workspace:
 
 | Check | Result |
 | --- | --- |
-| Backend integration tests (`cd backend && npm test`) | **116 tests, 116 pass, 0 fail** (~1–3 min in this workspace) |
+| Backend integration tests (`cd backend && npm test`) | **120 tests, 120 pass, 0 fail** (~1–3 min in this workspace) |
 | Backend dependency audit (`cd backend && npm audit`) | **0 vulnerabilities** |
 | Frontend production build (`cd frontend && npm run build`) | **Passes** (Vite 8.4.4); one non-fatal warning that the lazy `AdminDashboard` chunk is >500 kB (charting library) |
 | Frontend dependency audit (`cd frontend && npm audit`) | **0 vulnerabilities** |
@@ -48,7 +48,7 @@ What those checks **do not** prove:
 4. [Local setup](#4-local-setup)
 5. [Environment variables](#5-environment-variables)
 6. [External integrations](#6-external-integrations)
-   - [Resend email](#61-resend-email)
+   - [Email delivery (Resend or SMTP/Nodemailer)](#61-email-delivery-resend-or-smtpnodemailer)
    - [Cloudflare Turnstile](#62-cloudflare-turnstile)
    - [Cal.com embedding and webhooks](#63-calcom-embedding-and-webhooks)
    - [Cloudinary uploads](#64-cloudinary-uploads)
@@ -111,7 +111,7 @@ What those checks **do not** prove:
 | Backend | Node.js ESM, Express 4, Mongoose 9, Socket.IO 4 |
 | Validation | Zod 4 |
 | Auth / security | `jsonwebtoken`, `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `cookie-parser` |
-| Email | Resend SDK + Svix webhook verification (bundled with Resend) |
+| Email | Resend SDK or Nodemailer SMTP + Svix webhook verification (bundled with Resend) |
 | Uploads / PDF | Cloudinary, `multer` (memory storage), `pdfkit` |
 | Tests | `node:test`, `mongodb-memory-server`, `supertest`, `socket.io-client` |
 
@@ -142,7 +142,7 @@ portfolio-mongo/
 │  │  ├─ sockets/             # Socket.IO handshake + visitor/admin events
 │  │  ├─ data/                # portfolio-content.json imported by seedContent.js
 │  │  ├─ scripts/             # createAdmin.js, seedContent.js, migrate.js, backup.js, importFromMySql.js
-│  ├─ test/                   # 8 integration test files + helpers.js (116 tests)
+│  ├─ test/                   # 9 integration test files + helpers.js (120 tests)
 │  └─ uploads/projects/       # bundled project cover images served at /uploads/projects/...
 └─ frontend/
    ├─ .env.example
@@ -353,15 +353,22 @@ It imports skills, projects, testimonials and settings into the database configu
 | `PUBLIC_SITE_URL` | No | Public site URL used for absolute links in emails and in `/sitemap.xml` and `/robots.txt`. Defaults to the first entry in `FRONTEND_URL`. |
 | `COOKIE_SAMESITE` | No | `lax` (default), `strict`, or `none`. Keep `lax` when the frontend proxies `/api` on the same site (recommended). `none` requires HTTPS and is only needed when the browser calls the API on a different site. |
 
-#### Resend email
+#### Email delivery (Resend or SMTP/Nodemailer)
 
 | Variable | Required | Notes |
 | --- | --- | --- |
-| `RESEND_API_KEY` | For email | Resend API key (`re_...`). |
-| `EMAIL_FROM` | For email | Address on a domain verified in Resend, e.g. `Portfolio <hello@your-domain.com>`. |
+| `EMAIL_PROVIDER` | No | `resend` (default) or `smtp`. `smtp` sends through Nodemailer instead of Resend; all other email features (notifications, acknowledgements, replies, retries) work the same. |
+| `EMAIL_FROM` | For email | Sender address. Resend: an address on a domain verified in Resend. SMTP/Gmail: the mailbox address, e.g. `Portfolio <you@gmail.com>`. |
 | `ADMIN_NOTIFICATION_EMAIL` | For email | Where contact-form notifications are sent. |
 | `EMAIL_REPLY_TO` | No | Reply-To for visitor-facing acknowledgement and reply emails. Defaults to `ADMIN_NOTIFICATION_EMAIL`. |
-| `RESEND_WEBHOOK_SECRET` | No | Svix signing secret (`whsec_...`) from Resend → Webhooks. Required to verify delivery events. |
+| `RESEND_API_KEY` | For Resend | Resend API key (`re_...`). Ignored when `EMAIL_PROVIDER=smtp`. |
+| `RESEND_WEBHOOK_SECRET` | No | Svix signing secret (`whsec_...`) from Resend → Webhooks. Required to verify Resend delivery events. |
+| `SMTP_HOST` | For SMTP | SMTP server hostname, e.g. `smtp.gmail.com`. |
+| `SMTP_PORT` | No | SMTP port, default `587` (`465` is typical for implicit TLS). |
+| `SMTP_SECURE` | No | `true` for implicit TLS (port 465), `false` for STARTTLS (port 587). Defaults to true only on port 465. |
+| `SMTP_REQUIRE_TLS` | No | Defaults to `true` on non-secure ports so STARTTLS is mandatory and credentials are never sent in clear text. Set `false` only for a trusted local relay. |
+| `SMTP_USER` | For SMTP | SMTP username (for Gmail, the full Gmail address). |
+| `SMTP_PASS` | For SMTP | SMTP password. For Gmail use a 16-character **App Password**, never the account password. |
 
 #### Turnstile, Cal.com, Cloudinary, GitHub
 
@@ -407,17 +414,40 @@ Vite injects `VITE_*` variables at **build time**, so rebuild/redeploy after cha
 
 Every integration is optional for starting the server locally, but each feature reports "not configured" until its credentials are set. Configure them from the deployed backend URL once you know it.
 
-### 6.1 Resend email
+### 6.1 Email delivery (Resend or SMTP/Nodemailer)
 
-The backend sends transactional email through [Resend](https://resend.com):
+The backend sends transactional email through [Resend](https://resend.com) by default, or through any SMTP server using [Nodemailer](https://nodemailer.com) when `EMAIL_PROVIDER=smtp`:
 
 | Email | Trigger | Recipient | Notes |
 | --- | --- | --- | --- |
 | Admin notification | Contact form submitted | `ADMIN_NOTIFICATION_EMAIL` | Reply-To is set to the visitor's address so replying from your inbox reaches them. |
 | Visitor acknowledgement | Contact form submitted **and** `acknowledgementsEnabled` is on in Website Settings | Visitor | Optional. Reply-To is `EMAIL_REPLY_TO` or `ADMIN_NOTIFICATION_EMAIL`. |
-| Admin reply | Admin replies from Contact Inbox (`POST /api/messages/:id/reply`) | Visitor | Sent from `EMAIL_FROM`, idempotency key derived from message + reply body. |
+| Admin reply | Admin replies from Contact Inbox (`POST /api/messages/:id/reply`) | Visitor | Sent from `EMAIL_FROM`; idempotency key derived from message + reply body. |
 
-#### Domain, SPF, DKIM and DMARC
+#### SMTP with Nodemailer (no custom domain needed)
+
+Use this when you do not own a sending domain. A Gmail account works with an **App Password**:
+
+1. Enable 2-Step Verification on the Google account, then create an App Password at **Google Account → Security → 2-Step Verification → App passwords**.
+2. In Render → backend → Environment set:
+   ```env
+   EMAIL_PROVIDER=smtp
+   EMAIL_FROM=Portfolio <rwemamiguel9@gmail.com>
+   ADMIN_NOTIFICATION_EMAIL=rwemamiguel9@gmail.com
+   EMAIL_REPLY_TO=rwemamiguel9@gmail.com
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_SECURE=true
+   SMTP_USER=rwemamiguel9@gmail.com
+   SMTP_PASS=<16-character Google App Password>
+   ```
+   Port `587` with `SMTP_SECURE=false` also works (STARTTLS is required by default). Never commit the App Password; `backend/.env` is ignored and secrets belong only in Render.
+3. Deploy/restart Render. Existing failed jobs can be resent with **Retry notification email**; the provider is chosen at retry time, so switching from Resend to SMTP retries the failed job through SMTP.
+4. Gmail works for a portfolio contact form but has daily sending limits. SMTP delivery tracking stops at `sent`; Resend webhooks only apply when `EMAIL_PROVIDER=resend`.
+
+#### Resend: domain, SPF, DKIM and DMARC
+
+Resend requires a sending domain whose DNS you control; `*.pages.dev` / `*.vercel.app` hostnames cannot be added because their DNS zones belong to the hosting provider. Use your own domain (e.g. `mail.your-domain.com`), or use the SMTP/Nodemailer option above.
 
 1. In Resend → **Domains**, add your sending domain (a subdomain such as `mail.your-domain.com` is fine).
 2. Copy Resend's DNS records into your DNS provider:
@@ -435,7 +465,7 @@ Resend's dashboard shows the exact record names/values for your account — alwa
 
 Order of operations for a contact submission: validate → Turnstile → dedupe → **save `Message` first** → queue email delivery → respond to the visitor. Email failures never lose the submission or turn into a visitor-facing error.
 
-- Every email is a persisted `EmailDelivery` job with a unique `idempotencyKey` and `maxAttempts` of 5. The provider receives the same idempotency key on every retry, so a retried job cannot send twice.
+- Every email is a persisted `EmailDelivery` job with a unique `idempotencyKey` and `maxAttempts` of 5. Resend receives the same idempotency key on every retry, so a retried job cannot send twice; Nodemailer/SMTP reuses a stable `Message-ID` per job to help receiving servers de-duplicate.
 - Retry backoff for automatic retries: **1, 5, 15, 60, 240 minutes**. The server worker (`processDueDeliveries`) runs every 60 seconds and picks up due `retrying` jobs, or `pending` jobs that were left untouched for more than 10 minutes. Exhausted jobs become `failed`.
 - Email status values: `pending`, `sent`, `delivered`, `bounced`, `complained`, `failed`, `retrying`.
 - `Message` records mirror delivery state in `emailStatus`, `emailProvider`, `providerMessageId`, `emailSentAt`, `emailLastError`, `emailAttempts`, `emailLastAttemptAt`. Replies increment `replyCount` and set `repliedAt`.
@@ -785,7 +815,7 @@ npm test
 - Each test file runs in its own process against its own in-memory database; no `.env` file is required.
 - `globalThis.fetch` is stubbed for Resend, Turnstile and GitHub; Cloudinary's `upload_stream` / `destroy` are mocked; tests set their own environment variables.
 
-Current suite (116 tests, all passing):
+Current suite (120 tests, all passing):
 
 | File | Tests | Coverage |
 | --- | --- | --- |
@@ -796,7 +826,8 @@ Current suite (116 tests, all passing):
 | `test/analytics.test.js` | 22 | Visitor cookie issuance/signing, event ingestion, bot & admin exclusion, dedupe, TTL/retention config, summary aggregations, live vs historical, conversion rate. |
 | `test/chat.test.js` | 15 | Socket auth (visitor/admin/purpose/origin), presence/accepting state, chat start/message/reply, read flags, close/archive, delete, rate limits, persistence. |
 | `test/upload.test.js` | 13 | Image/resume validation (MIME, extension, magic bytes, size), Cloudinary success/failure, media library listing/search/delete, active-resume deletion guard, resume upload/reset and generated PDF. |
-| `test/env.test.js` | 12 | `validateEnv` required/optional rules, production checks, timezone/retention validation, integration status warnings. |
+| `test/smtp.test.js` | 2 | Nodemailer SMTP delivery through a local test SMTP server, provider metadata, and retrying a failed Resend job after switching to SMTP. |
+| `test/env.test.js` | 14 | `validateEnv` required/optional rules, production checks, timezone/retention validation, email provider status/warnings. |
 
 > Test count may rise as tests are added; the pass/fail summary at the end of the run is the source of truth.
 
@@ -862,7 +893,7 @@ Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB At
   - `FRONTEND_URL=https://your-frontend-domain` (comma-separated if you have several, e.g. www + apex)
   - `PUBLIC_SITE_URL=https://your-frontend-domain`
   - `TURNSTILE_SECRET_KEY` (required in production)
-  - `RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`, optional `EMAIL_REPLY_TO`, optional `RESEND_WEBHOOK_SECRET`
+  - Email: either Resend (`RESEND_API_KEY`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`, optional `EMAIL_REPLY_TO`, optional `RESEND_WEBHOOK_SECRET`) or SMTP (`EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`, optional `EMAIL_REPLY_TO`)
   - `CAL_WEBHOOK_SECRET`
   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
   - Optional: `GITHUB_TOKEN`, `ANALYTICS_TIMEZONE`, `ANALYTICS_RETENTION_DAYS`, `COOKIE_SAMESITE`
@@ -988,7 +1019,7 @@ Resource item paths: `/api/projects` (published/featured flags, slug, descriptio
 | Backend exits at startup with `Invalid environment configuration: ...` | Fill the listed variables in `backend/.env` (`MONGODB_URI`, `JWT_SECRET` ≥ 32 chars, `FRONTEND_URL` in production, valid timezone/retention). |
 | `No admin account exists yet` warning | Set `ADMIN_PASSWORD` once and restart, or run `npm run create-admin -- "<password>"`. |
 | Contact form returns `403 Human verification failed` | Turnstile secret is missing in production, the site key does not match, or the token expired/domain mismatch. Check `TURNSTILE_SECRET_KEY` and `VITE_TURNSTILE_SITE_KEY` (rebuild frontend after changing it). |
-| Contact message saved but email status is failed | Check Resend credentials, `EMAIL_FROM` domain verification (SPF/DKIM), and Resend logs; fix and use Retry in the inbox. The message itself is never lost. |
+| Contact message saved but email status is failed | Check email settings (`EMAIL_PROVIDER`): Resend needs `RESEND_API_KEY`, `EMAIL_FROM` on a verified domain, `ADMIN_NOTIFICATION_EMAIL`; SMTP needs `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `ADMIN_NOTIFICATION_EMAIL`. Fix and use Retry in the inbox. The message itself is never lost. |
 | Resend emails show "sent" but never become "delivered" | The Resend webhook is not configured or `RESEND_WEBHOOK_SECRET` is wrong. Verify the endpoint URL and secret. |
 | Cal.com appointments do not appear | `CAL_WEBHOOK_SECRET` missing (endpoint returns `503`), webhook signature mismatch, or events not subscribed. Check backend logs for `Rejected Cal.com webhook`. |
 | Uploads return `503` / Media Library says not configured | Set all three `CLOUDINARY_*` variables. |

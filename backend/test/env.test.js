@@ -17,9 +17,16 @@ const ENV_KEYS = [
   'ANALYTICS_RETENTION_DAYS',
   'ANALYTICS_TIMEZONE',
   'RESEND_API_KEY',
+  'EMAIL_PROVIDER',
   'EMAIL_FROM',
   'ADMIN_NOTIFICATION_EMAIL',
   'EMAIL_REPLY_TO',
+  'SMTP_HOST',
+  'SMTP_PORT',
+  'SMTP_SECURE',
+  'SMTP_REQUIRE_TLS',
+  'SMTP_USER',
+  'SMTP_PASS',
   'TURNSTILE_SECRET_KEY',
   'CAL_WEBHOOK_SECRET',
   'RESEND_WEBHOOK_SECRET',
@@ -243,6 +250,46 @@ test('email configured without EMAIL_REPLY_TO logs a fallback warning', () => {
   const second = captureLogger();
   validateEnv({ logger: second.logger });
   assert.equal(second.warnings.some((line) => /EMAIL_REPLY_TO/.test(line)), false);
+});
+
+test('SMTP/Nodemailer provider reports configured with SMTP env and does not warn about Resend webhooks', () => {
+  setBase({
+    EMAIL_PROVIDER: 'smtp',
+    SMTP_HOST: 'smtp.gmail.com',
+    SMTP_PORT: '465',
+    SMTP_SECURE: 'true',
+    SMTP_USER: 'owner@gmail.com',
+    SMTP_PASS: 'app-password',
+    EMAIL_FROM: 'Portfolio <owner@gmail.com>',
+    ADMIN_NOTIFICATION_EMAIL: 'owner@gmail.com',
+    EMAIL_REPLY_TO: 'owner@gmail.com',
+    TURNSTILE_SECRET_KEY: 'ts',
+    CAL_WEBHOOK_SECRET: 'cal',
+    CLOUDINARY_CLOUD_NAME: 'cloud',
+    CLOUDINARY_API_KEY: 'key',
+    CLOUDINARY_API_SECRET: 'secret',
+    GITHUB_TOKEN: 'ghp_x',
+  });
+  const { warnings, logger } = captureLogger();
+  const status = validateEnv({ logger });
+  assert.equal(status.email, true);
+  assert.equal(warnings.length, 0);
+
+  delete process.env.SMTP_PASS;
+  const missing = captureLogger();
+  assert.equal(validateEnv({ logger: missing.logger }).email, false);
+  assert.ok(missing.warnings.some((line) => /SMTP email is not configured/.test(line) && /SMTP_PASS/.test(line)));
+});
+
+test('EMAIL_PROVIDER and SMTP_PORT are validated when set', () => {
+  setBase({ EMAIL_PROVIDER: 'sendmail' });
+  assert.throws(() => validateEnv({ logger: { warn() {} } }), /EMAIL_PROVIDER must be either "resend" or "smtp"/);
+
+  setBase({ EMAIL_PROVIDER: 'smtp', SMTP_PORT: '70000' });
+  assert.throws(() => validateEnv({ logger: { warn() {} } }), /SMTP_PORT must be a whole number between 1 and 65535/);
+
+  setBase({ SMTP_PORT: '587', SMTP_SECURE: 'maybe' });
+  assert.throws(() => validateEnv({ logger: { warn() {} } }), /SMTP_SECURE must be true or false/);
 });
 
 test('cookieSameSite accepts lax, strict or none and falls back to lax', () => {

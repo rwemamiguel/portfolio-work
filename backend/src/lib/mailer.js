@@ -1,16 +1,30 @@
 import crypto from 'crypto';
+import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 import EmailDelivery from '../models/EmailDelivery.js';
 import Message from '../models/Message.js';
+import {
+  emailProvider,
+  emailConfigError,
+  replyConfigError,
+  emailConfigured,
+  smtpPort,
+  smtpSecure,
+  smtpRequireTls,
+} from '../config/email.js';
 import { createNotification } from './notifications.js';
 import { emitToAdmins } from './realtime.js';
 import logger from './logger.js';
+
+export { emailConfigError, replyConfigError, emailConfigured };
 
 const BACKOFF_MINUTES = [1, 5, 15, 60, 240];
 const SEND_TIMEOUT_MS = 10000;
 
 let resendClient = null;
 let resendClientKey = null;
+let smtpTransport = null;
+let smtpTransportKey = null;
 
 function getResend() {
   const key = process.env.RESEND_API_KEY;
@@ -22,21 +36,42 @@ function getResend() {
   return resendClient;
 }
 
-export function emailConfigError() {
-  if (!process.env.RESEND_API_KEY) return 'RESEND_API_KEY is not configured.';
-  if (!process.env.EMAIL_FROM) return 'EMAIL_FROM is not configured.';
-  if (!process.env.ADMIN_NOTIFICATION_EMAIL) return 'ADMIN_NOTIFICATION_EMAIL is not configured.';
-  return '';
-}
-
-export function replyConfigError() {
-  if (!process.env.RESEND_API_KEY) return 'RESEND_API_KEY is not configured.';
-  if (!process.env.EMAIL_FROM) return 'EMAIL_FROM is not configured.';
-  return '';
-}
-
-export function emailConfigured() {
-  return !emailConfigError();
+function getSmtpTransport() {
+  const port = smtpPort();
+  const secure = smtpSecure(port);
+  const requireTLS = smtpRequireTls(secure);
+  const key = JSON.stringify({
+    host: process.env.SMTP_HOST,
+    port,
+    secure,
+    requireTLS,
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  });
+  if (!smtpTransport || smtpTransportKey !== key) {
+    if (smtpTransport && typeof smtpTransport.close === 'function') {
+      try {
+        smtpTransport.close();
+      } catch (err) {
+        /* transport already closed */
+      }
+    }
+    smtpTransport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure,
+      requireTLS,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+      connectionTimeout: SEND_TIMEOUT_MS,
+      greetingTimeout: SEND_TIMEOUT_MS,
+      socketTimeout: SEND_TIMEOUT_MS,
+    });
+    smtpTransportKey = key;
+  }
+  return smtpTransport;
 }
 
 function appUrl() {
@@ -218,6 +253,50 @@ async function sendViaResend(delivery) {
   return id;
 }
 
+function senderDomain(from) {
+  const match = String(from || '').match(/@([A-Za-z0-9.-]+)[>\s]*$/);
+  if (!match) return 'portfolio.local';
+  const domain = match[1].toLowerCase().replace(/[^a-z0-9.-]/g, '');
+  return domain || 'portfolio.local';
+}
+
+// Stable per-delivery Message-ID so an SMTP retry after an uncertain timeout carries the
+// same identifier, helping receiving servers de-duplicate without provider idempotency keys.
+function smtpMessageId(delivery) {
+  const seed = delivery.idempotencyKey || String(delivery._id);
+  const hash = crypto.createHash('sha256').update(seed).digest('hex').slice(0, 32);
+  return '<' + hash + '@' + senderDomain(delivery.from) + '>';
+}
+
+async function sendViaSmtp(delivery) {
+  const transport = getSmtpTransport();
+  const payload = {
+    from: delivery.from,
+    to: delivery.to,
+    subject: delivery.subject,
+    html: delivery.html,
+    text: delivery.text || undefined,
+    messageId: smtpMessageId(delivery),
+  };
+  if (delivery.replyTo) payload.replyTo = delivery.replyTo;
+
+  let info;
+  try {
+    info = await withTimeout(transport.sendMail(payload), SEND_TIMEOUT_MS);
+  } catch (err) {
+    throw new Error(err && err.message ? err.message : 'The email provider could not be reached.');
+  }
+  if (info && Array.isArray(info.rejected) && info.rejected.length > 0) {
+    throw new Error('The email provider rejected the recipient: ' + info.rejected.join(', '));
+  }
+  if (info && Array.isArray(info.accepted) && info.accepted.length === 0) {
+    throw new Error('The email provider did not accept the message.');
+  }
+  const id = info && info.messageId;
+  if (!id) throw new Error('The email provider returned no message id.');
+  return id;
+}
+
 async function updateMessageForDelivery(delivery, fields) {
   if (!delivery.message) return;
   if (delivery.type !== 'admin_notification' && delivery.type !== 'reply') return;
@@ -239,19 +318,44 @@ async function updateMessageForDelivery(delivery, fields) {
   }
 }
 
-async function markFailure(delivery, errorMessage, { retryable = true } = {}) {
+function refreshDeliveryEnvelope(delivery) {
+  // Retry may happen after the operator fixes email env. Refresh sender/recipient
+  // placeholders saved when a job was first queued so the retry uses current settings.
+  if (process.env.EMAIL_FROM) delivery.from = process.env.EMAIL_FROM;
+  if (delivery.type === 'admin_notification' && process.env.ADMIN_NOTIFICATION_EMAIL) {
+    delivery.to = process.env.ADMIN_NOTIFICATION_EMAIL;
+  }
+  if (delivery.type === 'visitor_acknowledgement' || delivery.type === 'reply') {
+    const replyTo = process.env.EMAIL_REPLY_TO || process.env.ADMIN_NOTIFICATION_EMAIL || '';
+    if (replyTo) delivery.replyTo = replyTo;
+  }
+}
+
+async function markFailure(delivery, errorMessage, { retryable = true, provider = emailProvider() } = {}) {
   const exhausted = !retryable || delivery.attempts >= delivery.maxAttempts;
   const status = exhausted ? 'failed' : 'retrying';
   const nextAttemptAt = exhausted ? null : new Date(Date.now() + backoffMs(delivery.attempts));
   const updated = await EmailDelivery.findByIdAndUpdate(
     delivery._id,
-    { $set: { status, lastError: String(errorMessage).slice(0, 500), nextAttemptAt, updatedAt: new Date() } },
+    {
+      $set: {
+        status,
+        provider,
+        from: delivery.from,
+        to: delivery.to,
+        replyTo: delivery.replyTo || '',
+        lastError: String(errorMessage).slice(0, 500),
+        nextAttemptAt,
+        updatedAt: new Date(),
+      },
+    },
     { returnDocument: 'after' }
   );
 
   if (delivery.type === 'admin_notification' || delivery.type === 'reply') {
     await updateMessageForDelivery(delivery, {
       emailStatus: status,
+      emailProvider: provider,
       emailLastError: String(errorMessage).slice(0, 500),
       emailAttempts: delivery.attempts,
       emailLastAttemptAt: new Date(),
@@ -278,7 +382,8 @@ async function markFailure(delivery, errorMessage, { retryable = true } = {}) {
 }
 
 // Attempts one delivery. Safe to call more than once: the delivery is claimed atomically,
-// and the provider receives the same idempotency key on every attempt.
+// and the configured provider is chosen at attempt time so existing failed jobs can be
+// retried after switching between Resend and SMTP.
 export async function attemptDelivery(deliveryId, { manual = false } = {}) {
   const now = new Date();
   let claimed;
@@ -301,17 +406,23 @@ export async function attemptDelivery(deliveryId, { manual = false } = {}) {
   }
   if (!claimed) return null;
 
+  const provider = emailProvider();
+  refreshDeliveryEnvelope(claimed);
   const configError = claimed.type === 'reply' ? replyConfigError() : emailConfigError();
-  if (configError) return markFailure(claimed, configError, { retryable: false });
+  if (configError) return markFailure(claimed, configError, { retryable: false, provider });
 
   try {
-    const providerMessageId = await sendViaResend(claimed);
+    const providerMessageId = provider === 'smtp' ? await sendViaSmtp(claimed) : await sendViaResend(claimed);
     const sentAt = new Date();
     const updated = await EmailDelivery.findByIdAndUpdate(
       claimed._id,
       {
         $set: {
           status: 'sent',
+          provider,
+          from: claimed.from,
+          to: claimed.to,
+          replyTo: claimed.replyTo || '',
           providerMessageId,
           sentAt,
           lastError: '',
@@ -325,6 +436,7 @@ export async function attemptDelivery(deliveryId, { manual = false } = {}) {
     if (claimed.type === 'admin_notification') {
       await updateMessageForDelivery(claimed, {
         emailStatus: 'sent',
+        emailProvider: provider,
         providerMessageId,
         emailSentAt: sentAt,
         emailLastError: '',
@@ -336,7 +448,7 @@ export async function attemptDelivery(deliveryId, { manual = false } = {}) {
     }
     return updated;
   } catch (err) {
-    return markFailure(claimed, err && err.message ? err.message : 'Email delivery failed.');
+    return markFailure(claimed, err && err.message ? err.message : 'Email delivery failed.', { provider });
   }
 }
 
@@ -375,6 +487,7 @@ export async function queueAdminNotification(message) {
     subject: template.subject,
     html: template.html,
     text: template.text,
+    provider: emailProvider(),
     idempotencyKey: 'contact-admin:' + String(message._id),
   });
   const attempted = await attemptDelivery(delivery._id);
@@ -392,6 +505,7 @@ export async function queueVisitorAcknowledgement(message) {
     subject: template.subject,
     html: template.html,
     text: template.text,
+    provider: emailProvider(),
     idempotencyKey: 'contact-ack:' + String(message._id),
   });
   const attempted = await attemptDelivery(delivery._id);
@@ -412,6 +526,7 @@ export async function queueReply(message, body) {
     subject: template.subject,
     html: template.html,
     text: template.text,
+    provider: emailProvider(),
     idempotencyKey: 'reply:' + String(message._id) + ':' + fingerprint,
   });
   if (delivery.status === 'sent' || delivery.status === 'delivered') return delivery;

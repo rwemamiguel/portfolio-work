@@ -1,3 +1,5 @@
+import { emailConfigError, emailProvider, emailProviderValid } from './email.js';
+
 // Central environment helpers. Secrets are only ever read on the server.
 
 export function isProduction() {
@@ -20,7 +22,7 @@ export function cookieSameSite() {
 
 export function integrationStatus() {
   return {
-    email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.ADMIN_NOTIFICATION_EMAIL),
+    email: Boolean(!emailConfigError()),
     turnstile: Boolean(process.env.TURNSTILE_SECRET_KEY),
     calWebhook: Boolean(process.env.CAL_WEBHOOK_SECRET),
     resendWebhook: Boolean(process.env.RESEND_WEBHOOK_SECRET),
@@ -59,19 +61,44 @@ export function validateEnv({ logger = console } = {}) {
       problems.push('ANALYTICS_TIMEZONE must be a valid IANA timezone such as UTC or Africa/Kigali.');
     }
   }
+  if (!emailProviderValid()) {
+    problems.push('EMAIL_PROVIDER must be either "resend" or "smtp".');
+  }
+  if (String(process.env.SMTP_PORT || '').trim() !== '') {
+    const port = Number(process.env.SMTP_PORT);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      problems.push('SMTP_PORT must be a whole number between 1 and 65535.');
+    }
+  }
+  if (String(process.env.SMTP_SECURE || '').trim() !== '') {
+    const value = String(process.env.SMTP_SECURE).trim().toLowerCase();
+    if (!['1', '0', 'true', 'false', 'yes', 'no', 'on', 'off'].includes(value)) {
+      problems.push('SMTP_SECURE must be true or false.');
+    }
+  }
 
   if (problems.length > 0) {
     throw new Error('Invalid environment configuration:\n - ' + problems.join('\n - '));
   }
 
   const status = integrationStatus();
+  const provider = emailProvider();
   const optional = [
-    ['Resend email', status.email, 'RESEND_API_KEY, EMAIL_FROM, ADMIN_NOTIFICATION_EMAIL'],
+    [
+      provider === 'smtp' ? 'SMTP email' : 'Resend email',
+      status.email,
+      provider === 'smtp'
+        ? 'SMTP_HOST, SMTP_USER, SMTP_PASS, EMAIL_FROM, ADMIN_NOTIFICATION_EMAIL'
+        : 'RESEND_API_KEY, EMAIL_FROM, ADMIN_NOTIFICATION_EMAIL',
+    ],
     ['Cloudflare Turnstile', status.turnstile, 'TURNSTILE_SECRET_KEY'],
     ['Cal.com webhooks', status.calWebhook, 'CAL_WEBHOOK_SECRET'],
-    ['Resend webhooks', status.resendWebhook, 'RESEND_WEBHOOK_SECRET'],
-    ['Cloudinary uploads', status.cloudinary, 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET'],
   ];
+  // Resend delivery webhooks only apply when Resend is the configured provider.
+  if (provider === 'resend') {
+    optional.push(['Resend webhooks', status.resendWebhook, 'RESEND_WEBHOOK_SECRET']);
+  }
+  optional.push(['Cloudinary uploads', status.cloudinary, 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET']);
 
   for (const [name, configured, keys] of optional) {
     if (!configured) logger.warn('[config] ' + name + ' is not configured (missing: ' + keys + '). Related features will report that they are not configured.');

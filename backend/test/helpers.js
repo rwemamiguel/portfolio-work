@@ -82,9 +82,16 @@ export async function login(app, password = DEFAULT_PASSWORD) {
 export function clearIntegrationEnv() {
   [
     'RESEND_API_KEY',
+    'EMAIL_PROVIDER',
     'EMAIL_FROM',
     'ADMIN_NOTIFICATION_EMAIL',
     'EMAIL_REPLY_TO',
+    'SMTP_HOST',
+    'SMTP_PORT',
+    'SMTP_SECURE',
+    'SMTP_REQUIRE_TLS',
+    'SMTP_USER',
+    'SMTP_PASS',
     'TURNSTILE_SECRET_KEY',
     'CAL_WEBHOOK_SECRET',
     'RESEND_WEBHOOK_SECRET',
