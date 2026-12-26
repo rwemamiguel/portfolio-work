@@ -272,7 +272,7 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
               <p className="mt-4 max-w-lg text-sm leading-6 text-lightgrey sm:text-[15px] sm:leading-7">{tagline}</p>
             )}
             {heroIntro && (
-              <p className="mt-2 line-clamp-2 max-w-lg text-xs leading-6 text-neutral-500 sm:text-sm">{heroIntro}</p>
+              <p className="mt-2 max-w-lg text-xs leading-6 text-neutral-500 sm:text-sm">{heroIntro}</p>
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
