@@ -1,7 +1,7 @@
 /**
  * Logo
  *
- * Uses the supplied favicon identity mark from the `favicons/` folder so the
+ * Uses the favicon identity mark from `public/favicon.svg` so the
  * header, footer, blog shell, admin login and dashboard all share one brand.
  */
 export default function Logo({ size = 32, showWordmark = true, className = '', inverted = false, accentClass = 'text-acid' }) {

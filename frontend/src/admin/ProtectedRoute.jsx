@@ -6,7 +6,7 @@ import InitialLoader from '../components/InitialLoader.jsx';
 export default function ProtectedRoute({ children }) {
   const { isLoggedIn, checking } = useAuth();
   if (checking) {
-    return <InitialLoader label="Checking session" subtitle="Verifying your admin session" />;
+    return <InitialLoader label="Checking session" />;
   }
   if (!isLoggedIn) return <Navigate to="/admin" replace />;
   return children;

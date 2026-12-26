@@ -12,7 +12,7 @@ function SocialLink({ href, label, trackType, children }) {
       title={label}
       data-track={'Footer - ' + label}
       data-track-type={trackType}
-      className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-neutral-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid hover:text-black"
+      className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.035] text-neutral-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/60 hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
     >
       {children}
     </a>
@@ -45,122 +45,156 @@ export default function Footer({ settings, hiddenSections = [] }) {
   }
 
   return (
-    <footer className="relative border-t border-white/[0.07] bg-[#0A0B0E]/90 backdrop-blur">
-      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] lg:px-10">
-        <div>
-          <Logo size={30} />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-lightgrey">
-            {settings?.tagline || 'Software engineer building reliable web applications.'}
-          </p>
-          {email && (
-            <a
-              href={'mailto:' + email}
-              className="mt-4 inline-block font-mono text-xs text-neutral-300 transition-colors hover:text-acid"
-            >
-              {email}
-            </a>
-          )}
-        </div>
+    <footer className="site-footer relative isolate overflow-hidden text-whitish">
+      <span className="footer-sheen" aria-hidden="true" />
+      <span className="footer-aurora footer-aurora--one" aria-hidden="true" />
+      <span className="footer-aurora footer-aurora--two" aria-hidden="true" />
 
-        <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
-          <ul className="space-y-2.5 text-sm">
-            {links.map(function (link) {
-              return (
-                <li key={link.id}>
-                  <a href={'#' + link.id} className="inline-flex rounded-md px-1 py-0.5 text-lightgrey transition-colors hover:text-white">
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {githubUrl && (
-              <SocialLink href={githubUrl} label="GitHub" trackType="github_click">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 3 1.1a10.4 10.4 0 0 1 5.5 0c2.1-1.4 3-1.1 3-1.1.6 1.4.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.9 0 4.3-2.6 5.2-5.1 5.5.4.3.7 1 .7 1.9v2.8c0 .3.2.7.8.6A11.3 11.3 0 0 0 12 .7Z" />
-                </svg>
-              </SocialLink>
-            )}
-            {linkedinUrl && (
-              <SocialLink href={linkedinUrl} label="LinkedIn" trackType="external_click">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <line x1="7" y1="10" x2="7" y2="17" strokeLinecap="round" />
-                  <circle cx="7" cy="7" r="0.6" fill="currentColor" />
-                  <path d="M11 17v-4.5a2 2 0 0 1 4 0V17" strokeLinecap="round" />
-                  <line x1="11" y1="10" x2="11" y2="17" strokeLinecap="round" />
-                </svg>
-              </SocialLink>
-            )}
-            {discordUrl && (
-              <SocialLink href={discordUrl} label="Discord" trackType="external_click">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M4 7s1.5-3 8-3 8 3 8 3v10s-1.5 3-8 3-8-3-8-3V7z" strokeLinejoin="round" />
-                  <path d="M9.5 13.5c.7 0 1.25-.55 1.25-1.25S10.2 11 9.5 11 8.25 11.55 8.25 12.25 8.8 13.5 9.5 13.5zm5 0c.7 0 1.25-.55 1.25-1.25S15.2 11 14.5 11 13.25 11.55 13.25 12.25 13.8 13.5 14.5 13.5z" strokeLinecap="round" />
-                </svg>
-              </SocialLink>
-            )}
-            {twitterUrl && (
-              <SocialLink href={twitterUrl} label="X / Twitter" trackType="external_click">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M4 4l7.5 9.5L4.5 20h2.3l6-6.7 4.7 6.7H20l-8-10.2L18.5 4h-2.3l-5.5 6.1L6 4H4z" strokeLinejoin="round" />
-                </svg>
-              </SocialLink>
-            )}
-            {instagramUrl && (
-              <SocialLink href={instagramUrl} label="Instagram" trackType="external_click">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4" />
-                  <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
-                </svg>
-              </SocialLink>
-            )}
-            {!hasSocial && (
-              <p className="font-mono text-xs text-muted">Add social links from the admin panel.</p>
+      <div className="relative mx-auto max-w-7xl px-5 pt-14 sm:px-8 lg:px-10 lg:pt-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+            <Logo size={32} />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-lightgrey">
+              {settings?.tagline || 'Software engineer building reliable web applications.'}
+            </p>
+            {email && (
+              <a
+                href={'mailto:' + email}
+                className="group mt-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-4 font-mono text-xs text-neutral-300 backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid/[0.07] hover:text-acid"
+              >
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/[0.06] text-acid transition-colors duration-300 group-hover:bg-acid group-hover:text-black">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3.5 7 8.5 6 8.5-6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <span className="truncate">{email}</span>
+              </a>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Back to top"
-            title="Back to top"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-acid/40 bg-acid/[0.06] px-3.5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-acid transition-all duration-200 hover:-translate-y-0.5 hover:bg-acid hover:text-black"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-              <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Back to top
-          </button>
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
+            <ul className="space-y-3 text-sm">
+              {links.map(function (link) {
+                return (
+                  <li key={link.id}>
+                    <a
+                      href={'#' + link.id}
+                      className="group inline-block rounded-md py-0.5 text-lightgrey transition-colors duration-300 hover:text-white"
+                    >
+                      <span className="relative inline-block">
+                        {link.label}
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-1 left-0 h-px w-0 rounded-full bg-acid transition-all duration-300 ease-smooth group-hover:w-full"
+                        />
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          <div>
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {githubUrl && (
+                <SocialLink href={githubUrl} label="GitHub" trackType="github_click">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 .7a11.3 11.3 0 0 0-3.6 22c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 3 1.1a10.4 10.4 0 0 1 5.5 0c2.1-1.4 3-1.1 3-1.1.6 1.4.2 2.5.1 2.8.7.8 1.1 1.7 1.1 2.9 0 4.3-2.6 5.2-5.1 5.5.4.3.7 1 .7 1.9v2.8c0 .3.2.7.8.6A11.3 11.3 0 0 0 12 .7Z" />
+                  </svg>
+                </SocialLink>
+              )}
+              {linkedinUrl && (
+                <SocialLink href={linkedinUrl} label="LinkedIn" trackType="external_click">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="7" y1="10" x2="7" y2="17" strokeLinecap="round" />
+                    <circle cx="7" cy="7" r="0.6" fill="currentColor" />
+                    <path d="M11 17v-4.5a2 2 0 0 1 4 0V17" strokeLinecap="round" />
+                    <line x1="11" y1="10" x2="11" y2="17" strokeLinecap="round" />
+                  </svg>
+                </SocialLink>
+              )}
+              {discordUrl && (
+                <SocialLink href={discordUrl} label="Discord" trackType="external_click">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M4 7s1.5-3 8-3 8 3 8 3v10s-1.5 3-8 3-8-3-8-3V7z" strokeLinejoin="round" />
+                    <path d="M9.5 13.5c.7 0 1.25-.55 1.25-1.25S10.2 11 9.5 11 8.25 11.55 8.25 12.25 8.8 13.5 9.5 13.5zm5 0c.7 0 1.25-.55 1.25-1.25S15.2 11 14.5 11 13.25 11.55 13.25 12.25 13.8 13.5 14.5 13.5z" strokeLinecap="round" />
+                  </svg>
+                </SocialLink>
+              )}
+              {twitterUrl && (
+                <SocialLink href={twitterUrl} label="X / Twitter" trackType="external_click">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M4 4l7.5 9.5L4.5 20h2.3l6-6.7 4.7 6.7H20l-8-10.2L18.5 4h-2.3l-5.5 6.1L6 4H4z" strokeLinejoin="round" />
+                  </svg>
+                </SocialLink>
+              )}
+              {instagramUrl && (
+                <SocialLink href={instagramUrl} label="Instagram" trackType="external_click">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+                  </svg>
+                </SocialLink>
+              )}
+              {!hasSocial && (
+                <p className="font-mono text-xs text-muted">Add social links from the admin panel.</p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Back to top"
+              title="Back to top"
+              className="group mt-7 inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-acid backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                aria-hidden="true"
+                className="transition-transform duration-300 ease-smooth group-hover:-translate-y-0.5"
+              >
+                <path d="M12 19V5M5 12l7-7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Back to top
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-6 font-mono text-[10.5px] text-neutral-500">
+          <div className="flex flex-wrap items-center gap-3">
+            <p>&copy; {year} {fullName}. All rights reserved.</p>
+            <Link
+              to="/admin"
+              aria-label="Admin login"
+              title="Admin login"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-neutral-400 backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid/[0.07] hover:text-acid"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </Link>
+          </div>
+          <p className="hidden font-mono text-[9.5px] uppercase tracking-[0.16em] text-neutral-600 sm:block">
+            Built &amp; maintained by {fullName}
+          </p>
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] px-5 py-6 font-mono text-[10.5px] text-neutral-500 sm:px-8 lg:px-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <p>&copy; {year} {fullName}. All rights reserved.</p>
-          <Link
-            to="/admin"
-            aria-label="Admin login"
-            title="Admin login"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.03] text-neutral-400 transition-all duration-200 hover:-translate-y-0.5 hover:border-acid/40 hover:text-acid"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              <circle cx="12" cy="16" r="1" fill="currentColor" stroke="none" />
-            </svg>
-          </Link>
-        </div>
-        <p className="hidden font-mono text-[9.5px] uppercase tracking-[0.16em] text-neutral-600 sm:block">
-          Built &amp; maintained by {fullName}
-        </p>
+      <div className="pointer-events-none relative select-none overflow-hidden px-2" aria-hidden="true">
+        <p className="footer-watermark">{fullName}</p>
       </div>
     </footer>
   );
