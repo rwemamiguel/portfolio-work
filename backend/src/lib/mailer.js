@@ -92,34 +92,43 @@ function escapeHtml(value) {
 
 function layout(title, content) {
   return [
-    '<!doctype html><html><body style="margin:0;padding:24px;background:#F7FCFB;font-family:Inter,Segoe UI,Arial,sans-serif;color:#243247;">',
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">',
-    '<tr><td style="background:#0D9488;padding:18px 24px;color:#FFFFFF;font-size:15px;font-weight:600;letter-spacing:0.02em;">Portfolio notifications</td></tr>',
+    '<!doctype html><html><body style="margin:0;padding:24px;background:#08090C;font-family:Inter,Segoe UI,Arial,sans-serif;color:#E4E4E7;">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#111216;border:1px solid #27272A;border-radius:8px;overflow:hidden;">',
+    '<tr><td style="background:#C6F432;padding:18px 24px;color:#08090C;font-size:15px;font-weight:600;letter-spacing:0.02em;">Portfolio notifications</td></tr>',
     '<tr><td style="padding:24px;">',
-    '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#115E59;">' + escapeHtml(title) + '</h1>',
+    '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:#FFFFFF;">' + escapeHtml(title) + '</h1>',
     content,
     '</td></tr>',
-    '<tr><td style="padding:14px 24px;background:#EEF8F6;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;">Sent automatically by your portfolio contact system.</td></tr>',
+    '<tr><td style="padding:14px 24px;background:#0C0D10;color:#A1A1AA;font-size:12px;border-top:1px solid #27272A;">Sent automatically by your portfolio contact system.</td></tr>',
     '</table></body></html>',
   ].join('');
 }
 
 function paragraph(text) {
-  return '<p style="margin:0 0 12px;font-size:14px;line-height:1.65;color:#243247;">' + escapeHtml(text).replace(/\n/g, '<br />') + '</p>';
+  return '<p style="margin:0 0 12px;font-size:14px;line-height:1.65;color:#E4E4E7;">' + escapeHtml(text).replace(/\n/g, '<br />') + '</p>';
 }
 
 function detailRow(label, value) {
   return (
-    '<tr><td style="padding:6px 0;font-size:12px;color:#64748B;width:120px;vertical-align:top;">' +
+    '<tr><td style="padding:6px 0;font-size:12px;color:#A1A1AA;width:120px;vertical-align:top;">' +
     escapeHtml(label) +
-    '</td><td style="padding:6px 0;font-size:14px;color:#243247;">' +
+    '</td><td style="padding:6px 0;font-size:14px;color:#E4E4E7;">' +
     escapeHtml(value) +
     '</td></tr>'
   );
 }
 
+// Subjects must stay on one line: strip control characters/newlines before handing them
+// to an email provider.
+function subjectLine(value) {
+  return String(value || '')
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function buildAdminNotification(message) {
-  const subject = 'New portfolio message from ' + message.name + (message.subject ? ': ' + message.subject : '');
+  const subject = subjectLine('New portfolio message from ' + message.name + (message.subject ? ': ' + message.subject : ''));
   const preview = message.message.length > 400 ? message.message.slice(0, 400) + '...' : message.message;
   const inboxUrl = appUrl() + '/admin/dashboard/inbox';
   const html = layout(
@@ -131,11 +140,11 @@ export function buildAdminNotification(message) {
       detailRow('Subject', message.subject || '(no subject)'),
       detailRow('Received', new Date(message.createdAt || Date.now()).toUTCString()),
       '</table>',
-      '<div style="padding:14px 16px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;margin:0 0 20px;">',
+      '<div style="padding:14px 16px;background:#14170D;border-left:3px solid #C6F432;border-radius:4px;margin:0 0 20px;">',
       paragraph(preview),
       '</div>',
-      '<a href="' + escapeHtml(inboxUrl) + '" style="display:inline-block;background:#0D9488;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">Open the inbox</a>',
-      '<p style="margin:18px 0 0;font-size:12px;color:#64748B;">Reply to this email to answer ' + escapeHtml(message.name) + ' directly.</p>',
+      '<a href="' + escapeHtml(inboxUrl) + '" style="display:inline-block;background:#C6F432;color:#08090C;text-decoration:none;font-size:14px;font-weight:600;padding:10px 18px;border-radius:6px;">Open the inbox</a>',
+      '<p style="margin:18px 0 0;font-size:12px;color:#A1A1AA;">Reply to this email to answer ' + escapeHtml(message.name) + ' directly.</p>',
     ].join('')
   );
   const text = [
@@ -158,14 +167,14 @@ export function buildVisitorAcknowledgement(message) {
     [
       paragraph('Hi ' + message.name + ','),
       paragraph('Thanks for reaching out. Your message has been received and I will reply to this email address (' + message.email + ').'),
-      '<div style="padding:14px 16px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;margin:0 0 12px;">' +
-        '<p style="margin:0 0 6px;font-size:12px;color:#64748B;">Your message' +
+      '<div style="padding:14px 16px;background:#14170D;border-left:3px solid #C6F432;border-radius:4px;margin:0 0 12px;">' +
+        '<p style="margin:0 0 6px;font-size:12px;color:#A1A1AA;">Your message' +
         (message.subject ? ' &middot; ' + escapeHtml(message.subject) : '') +
         '</p>' +
-        '<p style="margin:0;font-size:14px;line-height:1.6;color:#243247;white-space:pre-wrap;">' +
+        '<p style="margin:0;font-size:14px;line-height:1.6;color:#E4E4E7;white-space:pre-wrap;">' +
         escapeHtml(message.message) +
         '</p></div>',
-      '<p style="margin:0;font-size:12px;color:#64748B;">This is an automatic acknowledgement. You do not need to reply to it.</p>',
+      '<p style="margin:0;font-size:12px;color:#A1A1AA;">This is an automatic acknowledgement. You do not need to reply to it.</p>',
     ].join('')
   );
   const text = [
@@ -184,14 +193,14 @@ export function buildVisitorAcknowledgement(message) {
 }
 
 export function buildReply(message, body) {
-  const subject = message.subject ? 'Re: ' + message.subject : 'Re: your message';
+  const subject = subjectLine(message.subject ? 'Re: ' + message.subject : 'Re: your message');
   const html = layout(
     'Reply from ' + (process.env.ADMIN_NOTIFICATION_EMAIL || 'the site owner'),
     [
       paragraph('Hi ' + message.name + ','),
-      '<div style="font-size:14px;line-height:1.7;color:#243247;white-space:pre-wrap;margin-bottom:18px;">' + escapeHtml(body) + '</div>',
-      '<div style="padding:12px 14px;background:#EEF8F6;border-left:3px solid #0D9488;border-radius:4px;color:#64748B;font-size:13px;line-height:1.6;">' +
-        '<strong style="color:#243247;">Your original message:</strong><br />' +
+      '<div style="font-size:14px;line-height:1.7;color:#E4E4E7;white-space:pre-wrap;margin-bottom:18px;">' + escapeHtml(body) + '</div>',
+      '<div style="padding:12px 14px;background:#14170D;border-left:3px solid #C6F432;border-radius:4px;color:#A1A1AA;font-size:13px;line-height:1.6;">' +
+        '<strong style="color:#FFFFFF;">Your original message:</strong><br />' +
         escapeHtml(message.message) +
         '</div>',
     ].join('')

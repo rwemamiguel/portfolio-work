@@ -41,6 +41,7 @@ export default function ChatWidget() {
   const startedRef = useRef(false);
   const closedRef = useRef(false);
   const listRef = useRef(null);
+  const launcherRef = useRef(null);
 
   function startChat(name) {
     const socket = getVisitorSocket();
@@ -110,6 +111,20 @@ export default function ChatWidget() {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, open, started]);
 
+  // Escape closes the chat panel and returns keyboard focus to the launcher.
+  useEffect(function () {
+    if (!open) return undefined;
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        openRef.current = false;
+        if (launcherRef.current) launcherRef.current.focus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return function () { window.removeEventListener('keydown', onKeyDown); };
+  }, [open]);
+
   function toggle() {
     const next = !open;
     setOpen(next);
@@ -161,6 +176,7 @@ export default function ChatWidget() {
     <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3">
       {open && (
         <div
+          id="live-chat-dialog"
           role="dialog"
           aria-label="Live chat"
           className="flex h-[460px] w-[350px] max-w-[calc(100vw-2.5rem)] animate-pop flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#111113]/95 shadow-soft backdrop-blur-xl"
@@ -299,9 +315,12 @@ export default function ChatWidget() {
       )}
 
       <button
+        ref={launcherRef}
         type="button"
         onClick={toggle}
         aria-label={open ? 'Close chat' : 'Open live chat'}
+        aria-expanded={open}
+        aria-controls="live-chat-dialog"
         className="group relative flex items-center gap-2.5 rounded-full border border-acid/60 bg-acid px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.7)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D] hover:shadow-glow"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:scale-110">

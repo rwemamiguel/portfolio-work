@@ -247,28 +247,28 @@ test('visitor presence, admin presence and the live snapshot are broadcast and u
   // Visitor navigates: the debounced snapshot updates the admin dashboard.
   const moved = nextEvent(admin.socket, 'analytics:live', {
     timeout: 3000,
-    filter: (p) => p.online === 1 && p.pages['/projects'] === 1,
+    filter: (p) => p.online === 1 && p.pages['/blog'] === 1,
   });
-  visitor.socket.emit('presence:page', { path: '/projects?tab=1' });
-  assert.deepEqual(await moved, { online: 1, pages: { '/projects': 1 } });
+  visitor.socket.emit('presence:page', { path: '/blog?tab=1' });
+  assert.deepEqual(await moved, { online: 1, pages: { '/blog': 1 } });
 
   // A second visitor arrives; page:view also updates presence (query strings are stripped).
   const second = await connectVisitor();
   assert.deepEqual(second.presence[0], { online: true });
   const twoOnline = nextEvent(admin.socket, 'analytics:live', {
     timeout: 3000,
-    filter: (p) => p.online === 2 && p.pages['/projects'] === 1 && p.pages['/contact'] === 1,
+    filter: (p) => p.online === 2 && p.pages['/blog'] === 1 && p.pages['/blog/hello-world'] === 1,
   });
-  second.socket.emit('page:view', { path: '/contact?ref=email' });
-  assert.deepEqual(await twoOnline, { online: 2, pages: { '/projects': 1, '/contact': 1 } });
+  second.socket.emit('page:view', { path: '/blog/hello-world?ref=email' });
+  assert.deepEqual(await twoOnline, { online: 2, pages: { '/blog': 1, '/blog/hello-world': 1 } });
 
-  // A path that is not site-relative is normalised to '/'.
+  // Paths outside the public route allowlist (including absolute URLs) are normalised to '/'.
   const normalised = nextEvent(admin.socket, 'analytics:live', {
     timeout: 3000,
     filter: (p) => p.online === 2 && p.pages['/'] === 1,
   });
-  second.socket.emit('page:view', { path: 'https://evil.example/phish' });
-  assert.deepEqual(await normalised, { online: 2, pages: { '/projects': 1, '/': 1 } });
+  second.socket.emit('page:view', { path: '/projects?tab=1' });
+  assert.deepEqual(await normalised, { online: 2, pages: { '/blog': 1, '/': 1 } });
 
   // Disconnecting a visitor removes them from the live count and updates the admin.
   const oneAgain = nextEvent(admin.socket, 'analytics:live', { timeout: 3000, filter: (p) => p.online === 1 });
@@ -718,4 +718,42 @@ test('changing the admin password disconnects older admin sockets and invalidate
   const visitor = await connectVisitor();
   const stillConnected = visitor.socket.connected;
   assert.equal(stillConnected, true);
+});
+
+test('admin logout disconnects dashboard sockets and revokes the old session and socket token', async () => {
+  const admin = await connectAdmin();
+  const disconnected = new Promise((resolve) => admin.socket.once('disconnect', (reason) => resolve(reason)));
+
+  const out = await admin.session.auth(request(app).post('/api/auth/logout'));
+  assert.equal(out.status, 200);
+  assert.equal(await disconnected, 'io server disconnect');
+
+  const staleMe = await admin.session.auth(request(app).get('/api/auth/me'), { csrf: false });
+  assert.equal(staleMe.status, 401);
+
+  await assert.rejects(connectSocket(admin.token), /Session was invalidated/);
+
+  const fresh = await adminAuth();
+  assert.equal(fresh.session.csrfToken.length, 64);
+});
+
+test('visitor sockets are capped per visitor and a closed tab frees a slot', async () => {
+  const auth = await visitorAuth();
+  const sockets = [];
+  for (let i = 0; i < 8; i += 1) sockets.push(await connectSocket(auth.token));
+
+  await assert.rejects(connectSocket(auth.token), /Too many connections/);
+
+  // Closing one tab frees a slot; retry briefly because the server processes the disconnect asynchronously.
+  sockets[0].disconnect();
+  await waitFor(async function () {
+    try {
+      const replacement = await connectSocket(auth.token);
+      sockets.push(replacement);
+      return replacement.connected;
+    } catch (err) {
+      return false;
+    }
+  }, { timeout: 3000, interval: 100 });
+  assert.equal(sockets.filter((socket) => socket.connected).length, 8);
 });

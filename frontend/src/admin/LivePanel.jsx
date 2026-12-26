@@ -27,9 +27,9 @@ function RankList({ items, empty }) {
               <span className="truncate text-whitish">{item.label}</span>
               <span className="shrink-0 font-mono text-lightgrey">{item.count}</span>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mint-soft/80">
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal"
+                className="h-full rounded-full bg-gradient-to-r from-acid-dim to-acid"
                 style={{ width: Math.max(3, ((Number(item.count) || 0) / max) * 100) + '%' }}
               />
             </div>
@@ -76,12 +76,12 @@ export default function LivePanel() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="relative overflow-hidden rounded-2xl border border-teal/15 bg-gradient-to-br from-mint-soft/90 to-surface-1 p-5 shadow-card">
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+        <div className="relative overflow-hidden rounded-2xl border border-acid/15 bg-gradient-to-br from-acid/[0.08] to-surface-1 p-5 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-acid/10 blur-2xl" />
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-acid">
             <span className="relative flex h-2 w-2">
-              {connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />}
-              <span className={'relative inline-flex h-2 w-2 rounded-full ' + (connected ? 'bg-teal' : 'bg-muted')} />
+              {connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-acid opacity-60" />}
+              <span className={'relative inline-flex h-2 w-2 rounded-full ' + (connected ? 'bg-acid' : 'bg-muted')} />
             </span>
             {connected ? 'Live - online right now' : 'Reconnecting...'}
           </p>
@@ -150,7 +150,7 @@ export default function LivePanel() {
                   return (
                     <div key={day.date} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={day.date + ': ' + views + ' page views'}>
                       <div
-                        className={'w-full rounded-full ' + (views === 0 ? 'bg-mint' : 'bg-gradient-to-t from-teal-deep to-teal')}
+                        className={'w-full rounded-full ' + (views === 0 ? 'bg-white/[0.06]' : 'bg-gradient-to-t from-acid-dim to-acid')}
                         style={{ height: (views === 0 ? 3 : 8 + (views / busiest) * 76) + 'px' }}
                       />
                       <span className="font-mono text-[8px] text-lightgrey">{day.date.slice(8)}</span>

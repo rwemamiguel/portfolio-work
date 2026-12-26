@@ -9,7 +9,14 @@ export async function onRequest(context) {
   const target = backend + incoming.pathname + incoming.search;
 
   const headers = new Headers(context.request.headers);
+  // Never forward client-supplied forwarding headers. Cloudflare sets CF-Connecting-IP at
+  // the edge, so pass that verified value (and only that value) to the backend.
   headers.delete('host');
+  headers.delete('x-forwarded-for');
+  headers.delete('x-forwarded-host');
+  headers.delete('x-real-ip');
+  const clientIp = context.request.headers.get('cf-connecting-ip');
+  if (clientIp) headers.set('x-forwarded-for', clientIp);
 
   const method = context.request.method;
   const init = { method, headers };

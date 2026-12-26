@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { api, API_URL } from '../api/client.js';
 import { resolveMediaUrl } from '../lib/media.js';
 
-const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-surface-2';
+const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-acid/[0.08] file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-acid hover:file:bg-surface-2';
 
 function resolveAssetUrl(value) {
   return resolveMediaUrl(value);
@@ -69,8 +69,8 @@ export default function ResumePanel({ settings, onSettingsChange }) {
 
   return (
     <div className="animate-enter space-y-4">
-      <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft via-surface-1 to-surface-1 p-5 shadow-card sm:p-6">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-teal/10 blur-2xl" />
+      <div className="relative overflow-hidden rounded-2xl border border-acid/20 bg-gradient-to-br from-acid/[0.08] via-surface-1 to-surface-1 p-5 shadow-card sm:p-6">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-acid/10 blur-2xl" />
         <div className="relative">
           <p className="eyebrow">Active resume</p>
           <p className="mt-3 font-display text-xl font-semibold tracking-tight text-whitish">
@@ -117,13 +117,13 @@ export default function ResumePanel({ settings, onSettingsChange }) {
       <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">Generated PDF</p>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
-          The generated resume is always available at <span className="rounded-md bg-surface-0 px-1.5 py-0.5 font-mono text-xs text-teal-deep">GET /api/resume</span>. It is built from:
+          The generated resume is always available at <span className="rounded-md bg-surface-0 px-1.5 py-0.5 font-mono text-xs text-acid">GET /api/resume</span>. It is built from:
         </p>
         <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm text-lightgrey sm:grid-cols-2">
           {['Full name, title, tagline and contact line', 'Profile bio', 'Experience entries with highlights', 'Up to four featured projects', 'Skills grouped by category', 'Interests'].map(function (line) {
             return (
               <li key={line} className="flex items-start gap-2.5">
-                <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-teal/20 bg-mint-soft text-[9px] text-teal-deep" aria-hidden="true">&#10003;</span>
+                <span className="mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-acid/20 bg-acid/[0.08] text-[9px] text-acid" aria-hidden="true">&#10003;</span>
                 <span>{line}</span>
               </li>
             );

@@ -21,7 +21,15 @@ export function PostCard({ post }) {
         </div>
       )}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-acid">{formatDate(post.publishedAt)}</p>
+        <p className="flex flex-wrap items-center gap-x-2 font-mono text-[10px] uppercase tracking-[0.16em] text-acid">
+          <span>{formatDate(post.publishedAt)}</span>
+          {Number(post.readingTime) > 0 && (
+            <>
+              <span aria-hidden="true" className="text-neutral-600">&middot;</span>
+              <span className="normal-case tracking-[0.08em] text-neutral-400">{post.readingTime} min read</span>
+            </>
+          )}
+        </p>
         <h3 className="mt-2 font-display text-lg font-semibold leading-snug tracking-tight text-white transition-colors group-hover:text-acid">{post.title}</h3>
         {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-6 text-lightgrey">{post.excerpt}</p>}
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">

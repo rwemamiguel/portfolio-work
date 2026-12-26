@@ -255,10 +255,10 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
               <span className="text-neutral-500">&lt;</span> Hello, I&apos;m <span className="text-neutral-500">/&gt;</span>
             </p>
 
-            <h1 className="font-display text-[2.75rem] font-bold uppercase leading-[0.92] tracking-[-0.035em] text-white sm:text-[4.1rem] lg:text-[4.35rem] xl:text-[5rem]">
+            <h1 className="font-display text-[2.75rem] font-bold uppercase leading-[0.9] tracking-[-0.035em] text-white sm:text-[4.1rem] lg:text-[4.35rem] xl:text-[5rem]">
               <span className="block">{firstName}</span>
               {restName && (
-                <span className="mt-1 block text-acid">
+                <span className="hero-name-last mt-1 block text-acid">
                   {restName}
                 </span>
               )}

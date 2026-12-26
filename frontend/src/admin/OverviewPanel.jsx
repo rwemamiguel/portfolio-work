@@ -150,7 +150,14 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
     return { top: top.slice(0, 4), areas: top.length };
   }, [data]);
 
-  if (error && !data) return <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>;
+  if (error && !data) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">
+        <span>{error}</span>
+        <button type="button" className="btn-secondary btn-xs" onClick={function () { load(); }}>Retry</button>
+      </div>
+    );
+  }
   if (!data) return <OverviewSkeleton />;
 
   const unread = Number(data.inbox.unread) || 0;
@@ -247,6 +254,12 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
 
   return (
     <div className="space-y-5">
+      {error && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">
+          <span>Could not refresh the overview — showing the last loaded data. {error}</span>
+          <button type="button" className="btn-secondary btn-xs" onClick={function () { load(); }}>Retry</button>
+        </div>
+      )}
       <div className="dash-anim" style={{ animationDelay: '20ms' }}>
         <LivePanel />
       </div>

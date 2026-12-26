@@ -10,7 +10,7 @@ const TYPE_FILTERS = [
   { value: 'resume', label: 'Resumes' },
 ];
 
-const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-mint-soft file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-teal-deep hover:file:bg-surface-2';
+const FILE_INPUT_CLASS = 'block w-full cursor-pointer rounded-xl border border-secondgrey/80 bg-surface-0/50 font-mono text-xs text-lightgrey file:mr-3 file:cursor-pointer file:rounded-l-xl file:border-0 file:border-r file:border-secondgrey/80 file:bg-acid/[0.08] file:px-4 file:py-3 file:font-mono file:text-xs file:font-medium file:text-acid hover:file:bg-surface-2';
 
 // Media Library: every file uploaded to Cloudinary (project images, blog covers, profile
 // photos, resume PDFs). Uploads here return a URL you can paste or use via the forms' image picker.
@@ -203,7 +203,7 @@ export default function MediaLibraryPanel({ settings }) {
         <MediaGridSkeleton count={6} />
       ) : items.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-secondgrey bg-surface-1/85 px-6 py-14 text-center shadow-card">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-acid/15 bg-acid/[0.08] text-acid">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
             </svg>
@@ -226,14 +226,14 @@ export default function MediaLibraryPanel({ settings }) {
             const isImage = item.type !== 'resume';
             const activeResume = item.type === 'resume' && settings && settings.resumeUrl && settings.resumeUrl === item.url;
             return (
-              <article key={item.id} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-secondgrey/80 bg-surface-1 shadow-card transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-teal/35 hover:shadow-lift">
+              <article key={item.id} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-secondgrey/80 bg-surface-1 shadow-card transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/35 hover:shadow-lift">
                 {isImage && item.url ? (
                   <a href={item.url} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-secondgrey/70 bg-surface-0">
                     <img src={item.url} alt={item.originalName || 'Uploaded image'} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 ease-smooth group-hover:scale-[1.03]" />
                   </a>
                 ) : (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex aspect-video flex-col items-center justify-center gap-2 border-b border-secondgrey/70 bg-gradient-to-br from-surface-0 via-surface-1 to-mint-soft font-mono text-xs text-teal-deep">
-                    <span className="rounded-lg border border-teal/30 bg-mint-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em]">PDF</span>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex aspect-video flex-col items-center justify-center gap-2 border-b border-secondgrey/70 bg-gradient-to-br from-surface-0 via-surface-1 to-acid/[0.08] font-mono text-xs text-acid">
+                    <span className="rounded-lg border border-acid/30 bg-acid/[0.08] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.15em]">PDF</span>
                     <span className="max-w-full truncate px-4 text-[10px] text-lightgrey">{item.originalName || 'Resume PDF'}</span>
                   </a>
                 )}
@@ -247,7 +247,7 @@ export default function MediaLibraryPanel({ settings }) {
                     {[item.format ? String(item.format).toUpperCase() : '', formatBytes(item.bytes), item.width && item.height ? item.width + '×' + item.height : '', formatDateTime(item.createdAt)].filter(Boolean).join(' · ')}
                   </p>
                   {activeResume && (
-                    <p className="mt-2.5 rounded-xl border border-teal/25 bg-mint-soft px-3 py-2 font-mono text-[10px] leading-4 text-teal-deep">
+                    <p className="mt-2.5 rounded-xl border border-acid/25 bg-acid/[0.08] px-3 py-2 font-mono text-[10px] leading-4 text-acid">
                       This is the active resume shown on the public site. Replace or reset it under Resume before deleting it here.
                     </p>
                   )}

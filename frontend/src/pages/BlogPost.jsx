@@ -13,12 +13,15 @@ export default function BlogPost() {
   const { slug } = useParams();
   const [post, setPost] = useState(null);
   const [settings, setSettings] = useState(null);
-  const [state, setState] = useState('loading'); // loading | ready | missing
+  const [state, setState] = useState('loading'); // loading | ready | missing | error
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const trackedSlugRef = useRef('');
 
   useEffect(function () {
     let active = true;
     setState('loading');
+    setLoadError('');
     setPost(null);
     api.getPost(slug)
       .then(function (data) {
@@ -26,11 +29,17 @@ export default function BlogPost() {
         setPost(data);
         setState('ready');
       })
-      .catch(function () {
-        if (active) setState('missing');
+      .catch(function (err) {
+        if (!active) return;
+        if (err && err.status === 404) {
+          setState('missing');
+        } else {
+          setLoadError((err && err.message) || 'Could not load this article.');
+          setState('error');
+        }
       });
     return function () { active = false; };
-  }, [slug]);
+  }, [slug, attempt]);
 
   useEffect(function () {
     api.getSettings().then(setSettings).catch(function () {});
@@ -49,7 +58,7 @@ export default function BlogPost() {
   useSeo({
     title: post
       ? (post.seoTitle || post.title + (settings?.fullName ? ' | ' + settings.fullName : ''))
-      : (state === 'missing' ? 'Post not found' : undefined),
+      : (state === 'missing' ? 'Post not found' : state === 'error' ? 'Article unavailable' : undefined),
     description: post ? (post.seoDescription || post.excerpt || settings?.tagline || '') : undefined,
     image: post ? (post.coverImage || settings?.seoImage || settings?.photoUrl) : undefined,
     type: 'article',
@@ -72,6 +81,22 @@ export default function BlogPost() {
             This article may have been unpublished, or the link is incorrect.
           </p>
           <Link to="/blog" className="btn-secondary btn-xs mt-6">&larr; All articles</Link>
+        </div>
+      )}
+
+      {state === 'error' && (
+        <div role="alert" className="animate-enter rounded-3xl border border-error/25 bg-error/5 px-6 py-14 text-center">
+          <p className="eyebrow">Connection problem</p>
+          <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-whitish">Couldn&apos;t load this article</h1>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-lightgrey">
+            {loadError} The post is still there — this is usually a temporary network or server issue.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" className="btn-primary btn-xs" onClick={function () { setAttempt(function (n) { return n + 1; }); }}>
+              Try again
+            </button>
+            <Link to="/blog" className="btn-secondary btn-xs">&larr; All articles</Link>
+          </div>
         </div>
       )}
 

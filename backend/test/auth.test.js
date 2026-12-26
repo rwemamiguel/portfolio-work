@@ -111,6 +111,16 @@ test('logout needs the CSRF header and clears both cookies', async () => {
   const cleared = (ok.headers['set-cookie'] || []).join('\n');
   assert.match(cleared, /token=;/);
   assert.match(cleared, /csrf_token=;/);
+
+  // Logout bumps tokenVersion so a copied cookie stops working server-side.
+  const admin = await Admin.findOne();
+  assert.equal(admin.tokenVersion, 1);
+  const replay = await session.auth(request(app).get('/api/auth/me'), { csrf: false });
+  assert.equal(replay.status, 401);
+
+  // A fresh login still works after logout.
+  const again = await login(app);
+  assert.equal(again.csrfToken.length, 64);
 });
 
 test('tampered, forged or expired session tokens are rejected', async () => {
@@ -285,6 +295,12 @@ test('NoSQL operator keys and dotted paths are rejected in bodies and queries', 
 
   const dotted = await fresh(request(app).post('/api/auth/login')).send({ 'password.x': 'value' });
   assert.equal(dotted.status, 400);
+
+  let deep = { leaf: true };
+  for (let i = 0; i < 12; i += 1) deep = { nested: deep };
+  const tooDeep = await fresh(request(app).post('/api/auth/login')).send({ password: 'value', ...deep });
+  assert.equal(tooDeep.status, 400);
+  assert.equal(tooDeep.body.error, 'Invalid request fields.');
 
   const query = await request(app).get('/api/projects?status[$ne]=archived');
   assert.equal(query.status, 400);

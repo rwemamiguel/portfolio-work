@@ -26,7 +26,7 @@ const EMAIL_STATUSES = [
 
 const EMAIL_BADGE = {
   pending: 'border-warning/40 bg-warning/5 text-warning',
-  sent: 'border-teal/40 bg-mint-soft text-teal-deep',
+  sent: 'border-acid/40 bg-acid/[0.08] text-acid',
   delivered: 'border-success/40 bg-success/5 text-success',
   bounced: 'border-error/40 bg-error/5 text-error',
   complained: 'border-error/40 bg-error/5 text-error',
@@ -290,7 +290,7 @@ export default function InboxPanel({ onChange }) {
               {result ? result.total + (result.total === 1 ? ' message' : ' messages') : 'Messages'}
             </span>
             {result && result.unread > 0 && (
-              <span className="rounded-full border border-teal/20 bg-mint-soft px-2 py-0.5 font-mono text-[10px] text-teal-deep">{result.unread} unread</span>
+              <span className="rounded-full border border-acid/20 bg-acid/[0.08] px-2 py-0.5 font-mono text-[10px] text-acid">{result.unread} unread</span>
             )}
           </div>
 
@@ -302,7 +302,7 @@ export default function InboxPanel({ onChange }) {
                 {hasFilters ? (
                   <>
                     No messages match these filters.{' '}
-                    <button type="button" onClick={clearFilters} className="text-teal-deep underline underline-offset-2">Clear filters</button>
+                    <button type="button" onClick={clearFilters} className="text-acid underline underline-offset-2">Clear filters</button>
                   </>
                 ) : (
                   'No messages yet. They appear here the moment someone uses the contact form.'
@@ -318,12 +318,12 @@ export default function InboxPanel({ onChange }) {
                     onClick={function () { open(message); }}
                     className={
                       'relative block w-full border-b border-secondgrey/60 px-4 py-3.5 text-left transition-colors last:border-b-0 ' +
-                      (active ? 'bg-mint-soft/70' : 'hover:bg-mint-soft/35')
+                      (active ? 'bg-acid/[0.08]' : 'hover:bg-white/[0.04]')
                     }
                   >
-                    {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-teal" />}
+                    {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-acid" />}
                     <div className="flex items-center gap-2">
-                      {!message.read && <span className="h-2 w-2 shrink-0 rounded-full bg-teal" aria-label="Unread" />}
+                      {!message.read && <span className="h-2 w-2 shrink-0 rounded-full bg-acid" aria-label="Unread" />}
                       <span className={'truncate text-sm ' + (message.read ? 'text-lightgrey' : 'font-semibold text-whitish')}>
                         {message.name}
                       </span>
@@ -335,7 +335,7 @@ export default function InboxPanel({ onChange }) {
                         {message.emailStatus || 'pending'}
                       </span>
                       {message.status === 'archived' && <span className="badge border-secondgrey text-lightgrey">Archived</span>}
-                      {message.replyCount > 0 && <span className="badge border-teal/40 bg-mint-soft/60 text-teal-deep">Replied</span>}
+                      {message.replyCount > 0 && <span className="badge border-acid/40 bg-acid/[0.08] text-acid">Replied</span>}
                     </div>
                   </button>
                 );
@@ -360,7 +360,7 @@ export default function InboxPanel({ onChange }) {
         <div className="min-w-0 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur sm:p-6">
           {!selected ? (
             <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-secondgrey/70 bg-surface-0/40 px-6 py-10 text-center">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-acid/15 bg-acid/[0.08] text-acid">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <path d="M3 12l3-7h12l3 7v7H3zM3 12h5l1 3h6l1-3h5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -381,13 +381,13 @@ export default function InboxPanel({ onChange }) {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <EmailBadge status={selected.emailStatus} />
                   {selectedArchived && <span className="badge border-secondgrey text-lightgrey">Archived</span>}
-                  <span className={'badge ' + (selected.read ? 'border-secondgrey text-lightgrey' : 'border-teal/40 bg-mint-soft text-teal-deep')}>
+                  <span className={'badge ' + (selected.read ? 'border-secondgrey text-lightgrey' : 'border-acid/40 bg-acid/[0.08] text-acid')}>
                     {selected.read ? 'Read' : 'Unread'}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-5 whitespace-pre-wrap break-words rounded-2xl border border-teal/10 bg-mint-soft/45 p-4 text-sm leading-7 text-whitish sm:p-5">
+              <div className="mt-5 whitespace-pre-wrap break-words rounded-2xl border border-white/10 bg-surface-0/60 p-4 text-sm leading-7 text-whitish sm:p-5">
                 {selected.message}
               </div>
 

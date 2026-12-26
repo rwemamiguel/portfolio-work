@@ -52,19 +52,6 @@ export default function Testimonials({ items }) {
             );
           })}
         </div>
-
-        {items.length > 1 && (
-          <div className="mt-8 flex items-center justify-center gap-1.5" aria-hidden="true">
-            {items.map(function (_, index) {
-              return (
-                <span
-                  key={index}
-                  className={'h-1.5 rounded-full ' + (index === 0 ? 'w-4 bg-acid' : 'w-1.5 bg-white/20')}
-                />
-              );
-            })}
-          </div>
-        )}
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import Post from '../models/Post.js';
+import Settings from '../models/Settings.js';
 import asyncHandler from '../lib/asyncHandler.js';
 
 const router = Router();
@@ -52,6 +53,61 @@ router.get('/sitemap.xml', asyncHandler(async (req, res) => {
     '',
   ].join('\n');
   res.type('application/xml');
+  res.setHeader('Cache-Control', 'public, max-age=600');
+  res.send(body);
+}));
+
+router.get('/rss.xml', asyncHandler(async (req, res) => {
+  const base = siteUrl();
+  const [settings, posts] = await Promise.all([
+    Settings.getSingleton().catch(() => null),
+    Post.find({ published: true })
+      .select('title slug excerpt seoDescription category tags publishedAt updatedAt')
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .limit(50)
+      .lean(),
+  ]);
+  const siteName = (settings && settings.fullName) || 'Portfolio';
+  const description =
+    (settings && (settings.blogIntro || settings.seoDescription || settings.tagline)) ||
+    'Articles and notes on software engineering.';
+  const feedTitle = siteName + ' | Blog';
+  const feedUrl = base + '/rss.xml';
+  const items = posts.map(function (post) {
+    const link = base + '/blog/' + encodeURIComponent(post.slug);
+    const date = new Date(post.publishedAt || post.updatedAt || Date.now());
+    const summary = post.excerpt || post.seoDescription || '';
+    const categories = []
+      .concat(post.category ? [post.category] : [])
+      .concat(Array.isArray(post.tags) ? post.tags : [])
+      .filter(Boolean);
+    return [
+      '    <item>',
+      '      <title>' + escapeXml(post.title) + '</title>',
+      '      <link>' + escapeXml(link) + '</link>',
+      '      <guid isPermaLink="true">' + escapeXml(link) + '</guid>',
+      '      <pubDate>' + escapeXml(Number.isNaN(date.getTime()) ? new Date().toUTCString() : date.toUTCString()) + '</pubDate>',
+      '      <description>' + escapeXml(summary) + '</description>',
+      ...categories.map(function (category) { return '      <category>' + escapeXml(category) + '</category>'; }),
+      '    </item>',
+    ].join('\n');
+  });
+  const body = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    '    <title>' + escapeXml(feedTitle) + '</title>',
+    '    <link>' + escapeXml(base + '/blog') + '</link>',
+    '    <description>' + escapeXml(description) + '</description>',
+    '    <language>en</language>',
+    '    <lastBuildDate>' + escapeXml(new Date().toUTCString()) + '</lastBuildDate>',
+    '    <atom:link href="' + escapeXml(feedUrl) + '" rel="self" type="application/rss+xml" />',
+    ...items,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
+  res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=600');
   res.send(body);
 }));

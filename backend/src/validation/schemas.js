@@ -101,7 +101,7 @@ export const postSchema = z.object({
   tags: stringArray(15, 40).optional(),
   seoTitle: z.string().trim().max(180).optional(),
   seoDescription: z.string().trim().max(320).optional(),
-  readingTime: z.number().min(1).max(240).optional(),
+  readingTime: z.number().min(1).max(240).nullable().optional(),
   published: z.boolean().optional(),
   publishedAt: z.string().datetime().nullable().optional(),
   order: z.number().optional(),
@@ -163,10 +163,25 @@ export const settingsUpdateSchema = z.object({
   acknowledgementsEnabled: z.boolean().optional(),
 });
 
+const noControlChars = /[\u0000-\u001f\u007f]/;
+function singleLine(value) {
+  return !noControlChars.test(value);
+}
+
 export const contactSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required.').max(100),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Name is required.')
+    .max(100)
+    .refine(singleLine, 'Name cannot contain line breaks or control characters.'),
   email: z.string().trim().toLowerCase().email('Please enter a valid email address.').max(200),
-  subject: z.string().trim().max(200).optional(),
+  subject: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(singleLine, 'Subject cannot contain line breaks or control characters.')
+    .optional(),
   message: z.string().trim().min(1, 'Message is required.').max(5000),
   website: z.string().max(200).optional(), // honeypot
   turnstileToken: z.string().max(4096).optional(),

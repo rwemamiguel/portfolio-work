@@ -19,9 +19,15 @@ function cleanText(value, max) {
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 
+// Restrict live presence to real public routes so a client cannot inject arbitrary keys
+// into the admin live snapshot (only the homepage, blog index and blog posts exist).
 function cleanPath(value) {
-  if (typeof value !== 'string' || value.charAt(0) !== '/') return '/';
-  return value.split('?')[0].split('#')[0].slice(0, 200) || '/';
+  if (typeof value !== 'string') return '/';
+  const path = value.split('?')[0].split('#')[0].trim();
+  if (path === '/' || path === '') return '/';
+  if (/^\/[a-z0-9-]+\/?$/i.test(path) && path.replace(/\/$/, '').toLowerCase() === '/blog') return '/blog';
+  if (/^\/blog\/[a-z0-9._-]+$/i.test(path)) return path.slice(0, 160);
+  return '/';
 }
 
 function summary(session) {
@@ -55,6 +61,8 @@ export function initSockets(httpServer, app, origins) {
   const acceptingAdmins = new Set();
   const replyLimiter = createMemoryLimiter({ limit: 30, windowMs: 10000 });
   const visitorChatLimiter = createMemoryLimiter({ limit: 25, windowMs: 60000 });
+  const presenceLimiter = createMemoryLimiter({ limit: 60, windowMs: 10000 });
+  const MAX_VISITOR_SOCKETS = 8;
 
   function chatOpen() {
     const open = acceptingAdmins.size > 0;
@@ -126,6 +134,11 @@ export function initSockets(httpServer, app, origins) {
         if (!visitor) return next(new Error('Invalid visitor token'));
         const exists = await VisitorSession.exists({ visitorId: visitor.visitorId });
         if (!exists) return next(new Error('Unknown visitor'));
+        let tabs = 0;
+        for (const entry of visitors.values()) {
+          if (entry.visitorId === visitor.visitorId) tabs += 1;
+        }
+        if (tabs >= MAX_VISITOR_SOCKETS) return next(new Error('Too many connections'));
         socket.data.isAdmin = false;
         socket.data.visitorId = visitor.visitorId;
         socket.data.sessionId = visitor.sessionId;
@@ -197,18 +210,17 @@ export function initSockets(httpServer, app, origins) {
 
     // Presence-only path update; historical page views are ingested over HTTP so the server
     // can attach the signed visitor cookie and unique index.
-    socket.on('page:view', function (data) {
+    function updatePresence(data) {
+      if (!presenceLimiter.allow(String(socket.id))) return;
       const visitor = visitors.get(socket.id);
       if (!visitor) return;
-      visitor.path = cleanPath(data && data.path);
+      const next = cleanPath(data && data.path);
+      if (next === visitor.path) return;
+      visitor.path = next;
       scheduleSnapshot();
-    });
-    socket.on('presence:page', function (data) {
-      const visitor = visitors.get(socket.id);
-      if (!visitor) return;
-      visitor.path = cleanPath(data && data.path);
-      scheduleSnapshot();
-    });
+    }
+    socket.on('page:view', updatePresence);
+    socket.on('presence:page', updatePresence);
 
     // Start (or resume) this visitor's conversation. The visitor id comes from the token.
     socket.on('chat:start', async function (data, ack) {
@@ -268,7 +280,8 @@ export function initSockets(httpServer, app, origins) {
         io.to('admins').emit('chat:message', { session: summary(session), message: plain(message) });
 
         if (!wasUnread) {
-          createNotification({
+          // Await so the dashboard notification is durable before the sender's ack.
+          await createNotification({
             type: 'chat_message',
             title: 'New chat message from ' + session.name,
             body: text.slice(0, 160),

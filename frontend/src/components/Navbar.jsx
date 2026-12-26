@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import BookCallButton from './BookCallButton.jsx';
@@ -48,6 +48,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
   const onHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
 
   useEffect(function () {
     function onScroll() { setScrolled(window.scrollY > 24); }
@@ -61,6 +62,19 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
     window.addEventListener('resize', onResize);
     return function () { window.removeEventListener('resize', onResize); };
   }, []);
+
+  // Escape closes the mobile drawer and returns keyboard focus to the menu button.
+  useEffect(function () {
+    if (!menuOpen) return undefined;
+    function onKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        if (menuButtonRef.current) menuButtonRef.current.focus();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return function () { window.removeEventListener('keydown', onKeyDown); };
+  }, [menuOpen]);
 
   function closeMenu() { setMenuOpen(false); }
 
@@ -148,6 +162,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
           )}
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={function () { setMenuOpen(function (open) { return !open; }); }}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -171,9 +186,10 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       {/* Mobile drawer */}
       <div
         id="mobile-menu"
+        aria-hidden={!menuOpen}
         className={
           'mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border-white/[0.08] bg-[#0A0B0F]/95 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-all duration-300 lg:hidden ' +
-          (menuOpen ? 'max-h-[560px] border' : 'max-h-0 border-0')
+          (menuOpen ? 'visible max-h-[560px] border' : 'invisible max-h-0 border-0')
         }
       >
         <ul className="flex flex-col gap-1 px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em]">
@@ -184,6 +200,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                   <Link
                     to={link.to}
                     onClick={closeMenu}
+                    tabIndex={menuOpen ? undefined : -1}
                     className="flex items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-neutral-300 transition-colors hover:bg-white/[0.05] hover:text-white"
                   >
                     {link.label}
@@ -198,6 +215,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
                 <a
                   href={linkHref(link.id)}
                   onClick={closeMenu}
+                  tabIndex={menuOpen ? undefined : -1}
                   aria-current={isActive ? 'location' : undefined}
                   className={
                     'flex items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ' +
@@ -216,6 +234,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
               target="_blank"
               rel="noopener noreferrer"
               onClick={onResumeClick}
+              tabIndex={menuOpen ? undefined : -1}
               className="flex items-center justify-between rounded-xl px-3.5 py-2.5 font-medium text-acid transition-colors hover:bg-acid/10"
             >
               Download resume <span aria-hidden="true">&#8599;</span>

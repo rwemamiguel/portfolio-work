@@ -16,11 +16,12 @@ import logger from '../lib/logger.js';
 const router = Router();
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TEAL = '#0D9488';
-const DEEP_TEAL = '#115E59';
-const INK = '#243247';
-const MUTED = '#64748B';
-const LINE = '#E2E8F0';
+// Print-friendly greens derived from the site accent (#C6F432 is too light for text on paper).
+const ACCENT = '#3F6212';
+const ACCENT_DEEP = '#365314';
+const INK = '#111827';
+const MUTED = '#4B5563';
+const LINE = '#E5E7EB';
 
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
@@ -129,15 +130,17 @@ router.get('/', asyncHandler(async (req, res) => {
   const fileName = name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-resume.pdf';
 
   const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: name + ' - Resume', Author: name } });
+  // Default remains a download; ?inline=1 lets the browser preview the PDF in a new tab.
+  const inline = req.query.inline === '1' || req.query.inline === 'true';
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', 'attachment; filename="' + fileName + '"');
+  res.setHeader('Content-Disposition', (inline ? 'inline' : 'attachment') + '; filename="' + fileName + '"');
   res.setHeader('Cache-Control', 'no-store');
   doc.pipe(res);
 
   function heading(title) {
     if (doc.y > 700) doc.addPage();
     doc.moveDown(0.9);
-    doc.font('Helvetica-Bold').fontSize(10.5).fillColor(TEAL).text(title.toUpperCase(), { characterSpacing: 1 });
+    doc.font('Helvetica-Bold').fontSize(10.5).fillColor(ACCENT).text(title.toUpperCase(), { characterSpacing: 1 });
     const y = doc.y + 3;
     doc.moveTo(50, y).lineTo(545, y).lineWidth(0.6).strokeColor(LINE).stroke();
     doc.moveDown(0.6);
@@ -146,7 +149,7 @@ router.get('/', asyncHandler(async (req, res) => {
 
   // ---- Header ----
   doc.font('Helvetica-Bold').fontSize(24).fillColor(INK).text(name.toUpperCase());
-  if (settings.title) doc.font('Helvetica-Bold').fontSize(11).fillColor(DEEP_TEAL).text(settings.title);
+  if (settings.title) doc.font('Helvetica-Bold').fontSize(11).fillColor(ACCENT_DEEP).text(settings.title);
   if (settings.tagline) doc.font('Helvetica').fontSize(10.5).fillColor(MUTED).text(settings.tagline);
   function shortLink(url) {
     return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -194,7 +197,7 @@ router.get('/', asyncHandler(async (req, res) => {
       const stack = (project.technologies || []).slice(0, 10).join(', ');
       if (stack) doc.fontSize(9).fillColor(MUTED).text('Stack: ' + stack);
       const link = project.liveUrl || project.githubUrl;
-      if (link) doc.fontSize(9).fillColor(DEEP_TEAL).text(link);
+      if (link) doc.fontSize(9).fillColor(ACCENT_DEEP).text(link);
       doc.fillColor(INK).moveDown(0.5);
     });
   }

@@ -6,29 +6,29 @@ A production-oriented personal portfolio with a private admin CMS:
 - **Admin dashboard** (`/admin`) — 15 sections for content, inbox, appointments, live chat, analytics, notifications, media, resume, settings and account security.
 - **Backend API** - Express 4 + Mongoose 9 + MongoDB, Zod validation, JWT cookie auth with CSRF protection, Resend or SMTP/Nodemailer email, verified webhooks from Resend and Cal.com, Cloudinary uploads, Socket.IO realtime, and privacy-friendly visitor analytics.
 
-Visual identity is fixed to **White + Teal + Mint, light mode only**:
+Visual identity is fixed to **near-black + acid lime, dark mode only**:
 
 | Token | Value |
 | --- | --- |
-| Page background | `#F7FCFB` / `#FFFFFF` |
-| Surfaces | `#D9F3EE` / `#EEF8F6` |
-| Primary teal | `#0D9488` |
-| Deep teal | `#115E59` |
-| Text / secondary / muted | `#243247` / `#64748B` / `#94A3B8` |
-| Borders | `#E2E8F0` |
-| Success / warning / error | `#16A34A` / `#D97706` / `#DC2626` |
+| Page background | `#08090C` |
+| Surfaces | `#0D0E11` / `#111216` / `#1B1D23` |
+| Primary accent (acid lime) | `#C6F432` |
+| Dim accent | `#A3D11B` |
+| Text / secondary / muted | `#F5F5F4` / `#9CA3AF` / `#6B7280` |
+| Borders | `#23252B` |
+| Success / warning / error | `#4ADE80` / `#FBBF24` / `#F87171` |
 
-There is no dark mode and there are no orange accents. The theme is enforced by the backend (`PUT /api/settings` always stores `{ accent: '#0D9488', mode: 'light' }`).
+There is no light mode and no teal/mint palette. The theme is enforced by the backend (`PUT /api/settings` always stores `{ accent: '#C6F432', mode: 'dark' }`, and legacy documents are normalised when read). The generated resume PDF and notification emails use print/email-friendly greens derived from the accent.
 
 ---
 
 ## Verification status
 
-Last verified on 2026-12-21 in this workspace:
+Last verified on 2026-12-26 in this workspace:
 
 | Check | Result |
 | --- | --- |
-| Backend integration tests (`cd backend && npm test`) | **120 tests, 120 pass, 0 fail** (~1–3 min in this workspace) |
+| Backend integration tests (`cd backend && npm test`) | **129 tests, 129 pass, 0 fail** (~4–5 min in this workspace) |
 | Backend dependency audit (`cd backend && npm audit`) | **0 vulnerabilities** |
 | Frontend production build (`cd frontend && npm run build`) | **Passes** (Vite 8.4.4); one non-fatal warning that the lazy `AdminDashboard` chunk is >500 kB (charting library) |
 | Frontend dependency audit (`cd frontend && npm audit`) | **0 vulnerabilities** |
@@ -72,9 +72,9 @@ What those checks **do not** prove:
 **Public site**
 
 - All copy, links, section visibility and section order are edited from the dashboard — no code changes or redeploys needed.
-- Resume is served at `/api/resume`: either the uploaded PDF or one generated live from database content with PDFKit.
-- Booking button opens Cal.com's official embed in an in-page modal (light theme, teal brand colour).
-- Blog with published/draft posts, categories, per-post slugs, reading pages and view counters.
+- Resume is served at `/api/resume`: either the uploaded PDF or one generated live from database content with PDFKit. Add `?inline=1` to preview it in the browser instead of downloading.
+- Booking button opens Cal.com's official embed in an in-page modal (dark theme, acid-lime brand colour).
+- Blog with published/draft posts, categories, per-post slugs, reading pages, client-side search and tag filters, reading time, view counters, and an RSS 2.0 feed at `/rss.xml`.
 - Contact form with server-side validation, honeypot, Cloudflare Turnstile, duplicate protection, rate limiting, and persistent email delivery tracking.
 - Live chat widget: visitors can chat only while an admin dashboard is open and accepting chats. Conversations persist in MongoDB.
 - Privacy-friendly analytics: anonymous signed visitor cookie, no raw IP addresses stored, TTL cleanup, aggregate reporting.
@@ -90,16 +90,16 @@ What those checks **do not** prove:
 - Media Library: upload images to Cloudinary, search, copy URL, delete (guards the active resume file).
 - Resume: upload a PDF resume or reset to the auto-generated PDF.
 - Website Settings: profile, hero/about copy, social links, section order/visibility, SEO defaults, email acknowledgement toggle.
-- Security & Account: change password (invalidates every other session) and session info.
+- Security & Account: change password (invalidates every other session) and session info. Logging out also revokes the session server-side and disconnects admin dashboard sockets.
 
 **Backend**
 
-- JWT admin auth in an HTTP-only cookie; double-submit + session-bound CSRF token for cookie-authenticated mutations.
-- Helmet, CORS allowlist, trusted-origin check, NoSQL operator-key rejection, body/file size limits, per-route rate limits, safe error responses.
+- JWT admin auth in an HTTP-only cookie; double-submit + session-bound CSRF token for cookie-authenticated mutations; logout bumps `tokenVersion` and disconnects admin sockets.
+- Helmet, CORS allowlist, trusted-origin check, NoSQL operator-key and excessive-depth payload rejection, body/file size limits, per-route rate limits, safe error responses.
 - Delivery queue for email with idempotency keys, retry backoff and Resend webhook delivery tracking.
-- Idempotent Cal.com and Resend webhook processing with raw-body signature verification.
+- Idempotent Cal.com and Resend webhook processing with raw-body signature verification; stored links are restricted to `http(s)`.
 - Upload validation using MIME type, extension and magic bytes.
-- Socket.IO with strict origin, token-purpose and room checks.
+- Socket.IO with strict origin, token-purpose and room checks; presence paths are allowlisted, rate-limited, and each visitor is capped at 8 concurrent sockets.
 
 ## 2. Tech stack
 
@@ -142,12 +142,13 @@ portfolio-mongo/
 │  │  ├─ sockets/             # Socket.IO handshake + visitor/admin events
 │  │  ├─ data/                # portfolio-content.json imported by seedContent.js
 │  │  ├─ scripts/             # createAdmin.js, seedContent.js, migrate.js, backup.js, importFromMySql.js
-│  ├─ test/                   # 9 integration test files + helpers.js (120 tests)
+│  ├─ test/                   # 12 integration test files + helpers.js (129 tests)
 │  └─ uploads/projects/       # bundled project cover images served at /uploads/projects/...
 └─ frontend/
    ├─ .env.example
-   ├─ vercel.json             # Vercel: /api, /uploads, /sitemap.xml, /robots.txt rewrites + SPA fallback
-   ├─ functions/              # Cloudflare Pages Functions: proxy /api, /uploads, sitemap.xml, robots.txt to Render
+   ├─ vercel.json             # Vercel: /api, /uploads, /sitemap.xml, /robots.txt, /rss.xml rewrites + SPA fallback + security headers
+   ├─ public/_headers         # Cloudflare Pages security headers (X-Frame-Options, CSP frame-ancestors, HSTS, ...)
+   ├─ functions/              # Cloudflare Pages Functions: proxy /api, /uploads, sitemap.xml, robots.txt, rss.xml to Render
    ├─ vite.config.js          # dev proxy: /api, /uploads and /socket.io (ws) → http://localhost:4000
    └─ src/
       ├─ App.jsx              # lazy routes: /, /blog, /blog/:slug, /admin, /admin/dashboard, 404
@@ -500,7 +501,7 @@ Behavior (`backend/src/lib/turnstile.js`, `POST /api/messages`):
 
 #### Embed
 
-- The site loads Cal.com's official embed script (`frontend/src/lib/calEmbed.js`) with `theme: 'light'` and brand colour `#0D9488`; no wrapper library or dark styling is used.
+- The site loads Cal.com's official embed script (`frontend/src/lib/calEmbed.js`) with `theme: 'dark'` and brand colour `#C6F432`; no wrapper library is used.
 - In the dashboard → **Website Settings**, set `calendarUrl` to your Cal.com link slug (for example `your-username/intro-call`; a full `https://cal.com/...` URL is normalised) . The public "Book a call" button opens the booking flow in an in-page modal. Booking button clicks are tracked as `booking_click` events, which stay distinct from actual bookings (bookings only come from verified webhooks).
 - `discordUrl`/`linkedinUrl` etc. are plain profile links and unrelated to Cal.com.
 
@@ -731,6 +732,8 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 **Transport and headers**
 
 - `helmet` with CSP disabled on this service (it only returns JSON, PDFs and XML, never HTML pages); `X-Powered-By` disabled; cross-origin resource policy set to `cross-origin` so generated PDFs and assets can load.
+- Frontend hosts send `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'`, HSTS, `Referrer-Policy`, `Permissions-Policy` and `X-Content-Type-Options` via `frontend/public/_headers` (Cloudflare Pages) and `frontend/vercel.json` (Vercel).
+- The Cloudflare Pages `/api/*` proxy strips client-supplied `X-Forwarded-For`/`X-Forwarded-Host`/`X-Real-IP` and forwards only the edge-verified `CF-Connecting-IP` as `X-Forwarded-For`.
 - `cors` restricted to `FRONTEND_URL` origins with credentials, methods `GET, POST, PUT, PATCH, DELETE, OPTIONS` and headers `Content-Type, X-CSRF-Token, X-Requested-With`.
 - `requireTrustedOrigin` blocks state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) whose `Origin`/`Referer` is not in the allowlist — defence in depth alongside CSRF tokens.
 - `app.set('trust proxy', 1)` for correct client IPs behind Render/Vercel/Netlify-style proxies.
@@ -742,14 +745,14 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 - Login issues an 8-hour JWT in the HTTP-only `token` cookie (`SameSite` from `COOKIE_SAMESITE`, default `Lax`; `Secure` when `NODE_ENV=production`). The token carries the session id and `tokenVersion`.
 - **CSRF**: a readable `csrf_token` cookie holds `HMAC(JWT_SECRET, "csrf:" + sessionId)`. Every authenticated mutation must send the matching `x-csrf-token` header (`requireAdmin` → `requireAuth` → `requireCsrf`), and the value is also compared against the session-bound value derived server-side. Missing/mismatched → `403 "Security token missing or invalid. Refresh the page and try again."`. Login, logout, `GET /api/auth/me` and change-password return a fresh `csrfToken`, so the SPA recovers after reloads. `GET /api/auth/socket-token` returns the short-lived admin socket token.
 - **Password change** (`POST /api/auth/change-password`, min 10 characters) increments `tokenVersion`, invalidating every other session and socket connection; the current browser receives a fresh cookie/token pair.
-- Logout clears both cookies.
+- Logout clears both cookies, bumps `tokenVersion` (revoking copied tokens) and disconnects every admin dashboard socket.
 - Security notifications are created for failed admin logins and password changes.
 - The `Admin` model has no public registration route.
 
 **Input validation and NoSQL injection**
 
 - Every write route validates with Zod schemas (`src/validation/schemas.js`); generic CRUD resources use per-model schemas and strip unknown fields.
-- `sanitizeRequestKeys` middleware walks `req.body`, `req.query` and `req.params` and rejects keys starting with `$`, containing `.`, or named `__proto__` / `constructor` / `prototype` anywhere nested → `400`.
+- `sanitizeRequestKeys` middleware walks `req.body`, `req.query` and `req.params` and rejects keys starting with `$`, containing `.`, or named `__proto__` / `constructor` / `prototype` anywhere nested, as well as payloads nested deeper than 8 levels → `400`. Contact `name`/`subject` reject control characters, and outbound email subjects are stripped to a single line.
 - `mongoose` queries never interpolate raw user objects; regex search inputs are escaped.
 - The error handler maps known errors to safe messages (`400`, `409` duplicate, custom statuses) and returns generic `500 "Something went wrong on the server."` for everything else — stack traces and provider details never reach clients. Structured request logs include a request id (`X-Request-Id` response header).
 
@@ -763,6 +766,7 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 | `/api/*` global (except `/api/health` and webhooks mounted earlier) | 900 / 15 min / IP |
 | Socket visitor `chat:start` | 25 per minute per visitor |
 | Socket visitor `chat:message` | 25 per minute per visitor (separate bucket from `chat:start`) |
+| Socket visitor presence updates | 60 per 10 seconds per socket; max 8 sockets per visitor |
 | Socket admin `chat:reply` | 30 per 10 seconds per admin socket |
 
 **Upload hardening**
@@ -780,7 +784,7 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 
 **Socket.IO**
 
-- Origin allowlist, auth token required, admin vs visitor token purposes separated, admin `tokenVersion` verified, visitor existence verified, room membership derived from signed identity, 100 kB buffer, text sanitization/truncation, per-actor message rate limits.
+- Origin allowlist, auth token required, admin vs visitor token purposes separated, admin `tokenVersion` verified, visitor existence verified, room membership derived from signed identity, 100 kB buffer, text sanitization/truncation, per-actor message rate limits, presence paths restricted to `/`, `/blog` and `/blog/:slug`, concurrent visitor sockets capped per visitor.
 
 **Dependencies**
 
@@ -793,7 +797,7 @@ The dashboard is lazy-loaded as a separate bundle, so the public site does not p
 ## 12. SEO and performance
 
 - `useSeo()` (`frontend/src/lib/useSeo.js`) updates `document.title`, meta description, canonical URL, robots (`noindex` for admin pages) and Open Graph/Twitter tags on route changes. The public home page uses settings SEO defaults; blog index and each blog post set their own title/description/image/slug URL; unknown routes render a no-index 404.
-- The backend serves `GET /robots.txt` (disallows `/admin` and `/api/`, references the sitemap) and `GET /sitemap.xml` (home, `/blog`, and every published post, up to 1,000). Both are proxied from the frontend origin by `vercel.json` or the Cloudflare Pages Functions in `frontend/functions/` so they appear on your public domain. Set `PUBLIC_SITE_URL` to your canonical public URL.
+- The backend serves `GET /robots.txt` (disallows `/admin` and `/api/`, references the sitemap), `GET /sitemap.xml` (home, `/blog`, and every published post, up to 1,000) and `GET /rss.xml` (RSS 2.0 feed of the latest 50 published posts, cached 10 minutes). All are proxied from the frontend origin by `vercel.json` or the Cloudflare Pages Functions in `frontend/functions/` so they appear on your public domain, and `frontend/index.html` advertises the feed via `<link rel="alternate" type="application/rss+xml">`. Set `PUBLIC_SITE_URL` to your canonical public URL.
 - Route-level code splitting: `PublicSite`, `BlogIndex`, `BlogPost`, `AdminDashboard`, `AdminLogin` and heavy admin features are loaded with `React.lazy` + `Suspense`. The public landing bundle stays small (~61 kB for PublicSite; the admin chunk with Recharts is loaded only on `/admin/dashboard`).
 - Images are lazy-loaded; Cloudinary URLs in the UI request appropriately sized/optimized variants where configured; admin lists are paginated (and large lists filter client-side with search).
 - Forms have associated labels, error messages use `role="alert"`, buttons have `aria-label`/disabled states, focus styles are visible, and modals/drawers close on Escape.
@@ -815,19 +819,22 @@ npm test
 - Each test file runs in its own process against its own in-memory database; no `.env` file is required.
 - `globalThis.fetch` is stubbed for Resend, Turnstile and GitHub; Cloudinary's `upload_stream` / `destroy` are mocked; tests set their own environment variables.
 
-Current suite (120 tests, all passing):
+Current suite (129 tests, all passing):
 
 | File | Tests | Coverage |
 | --- | --- | --- |
-| `test/auth.test.js` | 15 | Login, cookie flags, CSRF enforcement, `/me`, logout, password change + session invalidation, socket token. |
-| `test/contact.test.js` | 16 | Validation, honeypot, Turnstile (missing/failed), persistence-before-email, provider failure recorded without losing the message, dedupe window, inbox search/filter/read/archive/delete, retry, reply. |
+| `test/auth.test.js` | 15 | Login, cookie flags, CSRF enforcement, `/me`, logout + session revocation, password change + session invalidation, socket token, NoSQL operator and deep-payload rejection, origin guard, rate limits. |
+| `test/contact.test.js` | 17 | Validation (including control-character rejection in names/subjects), honeypot, Turnstile (missing/failed), persistence-before-email, provider failure recorded without losing the message, dedupe window, inbox search/filter/read/archive/delete, retry, reply. |
 | `test/resend-webhook.test.js` | 9 | Svix signature verification (missing/bad/valid), delivered/bounced/complained/failed handling, idempotent duplicates, notifications. |
 | `test/cal-webhook.test.js` | 14 | HMAC verification, `BOOKING_CREATED`, `BOOKING_RESCHEDULED` (previous booking marked), `BOOKING_CANCELLED` (retained), `BOOKING_REJECTED`, duplicates, unknown events, timezone-aware responses, read-only admin access (internal note only). |
 | `test/analytics.test.js` | 22 | Visitor cookie issuance/signing, event ingestion, bot & admin exclusion, dedupe, TTL/retention config, summary aggregations, live vs historical, conversion rate. |
-| `test/chat.test.js` | 15 | Socket auth (visitor/admin/purpose/origin), presence/accepting state, chat start/message/reply, read flags, close/archive, delete, rate limits, persistence. |
+| `test/chat.test.js` | 17 | Socket auth (visitor/admin/purpose/origin), presence allowlist/accepting state, chat start/message/reply, read flags, close/archive, delete, rate limits, per-visitor socket cap, logout and password-change socket revocation, persistence. |
 | `test/upload.test.js` | 13 | Image/resume validation (MIME, extension, magic bytes, size), Cloudinary success/failure, media library listing/search/delete, active-resume deletion guard, resume upload/reset and generated PDF. |
 | `test/smtp.test.js` | 2 | Nodemailer SMTP delivery through a local test SMTP server, provider metadata, and retrying a failed Resend job after switching to SMTP. |
 | `test/env.test.js` | 14 | `validateEnv` required/optional rules, production checks, timezone/retention validation, email provider status/warnings. |
+| `test/seo.test.js` | 2 | `robots.txt`, `sitemap.xml` and the escaped RSS 2.0 feed (`/rss.xml`) on `PUBLIC_SITE_URL`, published posts only. |
+| `test/settings.test.js` | 2 | Legacy name/theme normalisation on read, fixed dark/acid-lime theme enforced on update. |
+| `test/posts.test.js` | 2 | Reading-time auto-calculation on create/update, explicit overrides and validation. |
 
 > Test count may rise as tests are added; the pass/fail summary at the end of the run is the source of truth.
 
@@ -838,7 +845,7 @@ cd frontend
 npm run build
 ```
 
-Last verified: Vite 8.4.4 build succeeds. It prints one warning that a chunk (`AdminDashboard-*.js`, containing Recharts) is larger than 500 kB after minification — this is informational, not an error; the chunk is already lazy-loaded so it never blocks the public page.
+Last verified on 2026-12-26: Vite 8.4.4 build succeeds. It prints one warning that a chunk (`AdminDashboard-*.js`, containing Recharts) is larger than 500 kB after minification – this is informational, not an error; the chunk is already lazy-loaded so it never blocks the public page.
 
 ### Dependency audits
 
@@ -862,14 +869,14 @@ Run after deployment or when configuring integrations:
 7. Upload an image in Media Library and a PDF in Resume; confirm Cloudinary folders `portfolio/images` and `portfolio/resumes`; verify the active resume cannot be deleted from Media Library.
 8. Open two browser contexts (one admin accepting chats, one visitor) → start a chat, exchange messages, close the chat and confirm the widget shows it as archived; verify the live visitor counter in Overview/Live panel.
 9. Open public pages in a fresh incognito window → Visitor Analytics shows pageviews/live presence; browsing `/admin` must not add analytics events.
-10. Request `/sitemap.xml` and `/robots.txt` from the public frontend domain.
+10. Request `/sitemap.xml`, `/robots.txt` and `/rss.xml` from the public frontend domain; `/rss.xml` should return XML (`application/rss+xml`) listing published posts.
 11. View page source of `/` and confirm title/description/OG tags render after JS (note the SPA social-preview caveat in [§12](#12-seo-and-performance)).
 
 No automated browser end-to-end tests (Playwright/Cypress) are currently included.
 
 ## 14. Deployment
 
-Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel, Netlify or Cloudflare Pages**. The frontend proxies `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to the backend and falls back to `index.html` for SPA routes.
+Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB Atlas** + **frontend on Vercel, Netlify or Cloudflare Pages**. The frontend proxies `/api`, `/uploads`, `/sitemap.xml`, `/robots.txt` and `/rss.xml` to the backend and falls back to `index.html` for SPA routes.
 
 ### 1. Database — MongoDB Atlas
 
@@ -906,10 +913,10 @@ Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB At
 
 1. Import `frontend` as the project root.
 2. Build command `npm run build`; output directory `dist`.
-3. Proxy `/api`, `/uploads`, `/sitemap.xml` and `/robots.txt` to your backend:
-   - **Vercel** — edit `frontend/vercel.json` (already set to `https://portfolio-work-il4a.onrender.com`); change the target there if your backend moves.
-   - **Cloudflare Pages** — the Functions in `frontend/functions/` proxy those paths to `https://portfolio-work-il4a.onrender.com`. Set `BACKEND_ORIGIN` in the Pages project to override the target. Pages serves `index.html` automatically for SPA routes (no `_redirects` file needed).
-   - **Netlify** — add `netlify.toml` redirects for the same four paths (Netlify rewrites are separate from Cloudflare Pages).
+3. Proxy `/api`, `/uploads`, `/sitemap.xml`, `/robots.txt` and `/rss.xml` to your backend:
+   - **Vercel** — edit `frontend/vercel.json` (already set to `https://portfolio-work-il4a.onrender.com`); change the target there if your backend moves. It also sets security headers.
+   - **Cloudflare Pages** — the Functions in `frontend/functions/` proxy those paths to `https://portfolio-work-il4a.onrender.com` (the `/api` proxy forwards only `CF-Connecting-IP` as `X-Forwarded-For`). Set `BACKEND_ORIGIN` in the Pages project to override the target. `frontend/public/_headers` adds security headers to static responses. Pages serves `index.html` automatically for SPA routes (no `_redirects` file needed).
+   - **Netlify** — add `netlify.toml` redirects for the same five paths (Netlify rewrites are separate from Cloudflare Pages) plus matching headers.
 4. Environment variables (project settings — these are baked in at build time, so redeploy after changing them):
    - `VITE_API_URL` — leave **empty** to use the same-origin `/api` proxy (recommended; keeps cookies first-party and `COOKIE_SAMESITE=lax` works).
    - `VITE_SOCKET_URL=https://portfolio-work-il4a.onrender.com` — **required in production**: static hosts and Pages Functions do not proxy Socket.IO WebSockets, so the client connects directly to Render. Add every frontend origin (`https://<project>.pages.dev`, custom domain) to the backend's `FRONTEND_URL`.
@@ -924,7 +931,7 @@ Recommended topology: **backend on Render** (or any Node.js host) + **MongoDB At
 4. **Settings → Variables and Secrets**: add `VITE_SOCKET_URL=https://portfolio-work-il4a.onrender.com` (and `VITE_TURNSTILE_SITE_KEY` if you use Turnstile) for Production and Preview. Optionally add `BACKEND_ORIGIN` to point the Functions at another backend.
 5. **Save and Deploy**; the site will be live at `https://<project-name>.pages.dev`. Do not use dashboard **Direct Upload** when relying on the Functions — it does not deploy `functions/`; use Git integration or `npx wrangler pages deploy dist --project-name <name>` from `frontend`.
 6. In Render → backend → Environment, add the Pages URL to `FRONTEND_URL` (comma-separated with any existing origins), set `PUBLIC_SITE_URL=https://<project-name>.pages.dev`, and add the Pages hostname to the Cloudflare Turnstile widget. Render redeploys after saving env changes.
-7. Verify from mobile data without WARP: `/api/health`, `/api/settings`, `/uploads/projects/...`, `/sitemap.xml`, admin login, and live chat.
+7. Verify from mobile data without WARP: `/api/health`, `/api/settings`, `/uploads/projects/...`, `/sitemap.xml`, `/rss.xml`, admin login, and live chat.
 
 #### Alternative: cross-origin API without rewrites
 
@@ -1009,6 +1016,7 @@ Base URL: `/api` (same origin via proxy/rewrite in the standard deployment). Aut
 | `POST /api/webhooks/cal` | Cal.com signature | Booking webhook (raw body, `X-Cal-Signature-256`) |
 | `POST /api/webhooks/resend` | Svix signature | Email delivery webhook (raw body) |
 | `GET /sitemap.xml`, `GET /robots.txt` | Public (root, not `/api`) | SEO files |
+| `GET /rss.xml` | Public (root, not `/api`) | RSS 2.0 feed of the latest 50 published posts |
 
 Resource item paths: `/api/projects` (published/featured flags, slug, description, case-study fields, technologies, image, links, metrics, related skills), `/api/skills` (category, proficiency, featured, optional icon/years), `/api/experience`, `/api/posts` (published drafts, category, slug, excerpt, content, optional `seoTitle`, cover image, views), `/api/categories`, `/api/testimonials`. Public list endpoints return only published/visible items (for posts, the public list omits the long `content` field); `GET /api/posts/slug/:slug` returns one published post in full. Refer to `frontend/src/admin/resources.js` for the exact fields shown in the UI and `backend/src/validation/schemas.js` for the accepted field set.
 
@@ -1055,7 +1063,7 @@ Integrate the contents of `rm-portfolio-content-pack/` into my existing portfoli
 6. Create the supplied blog articles as unpublished drafts.
 7. Do not publish sample testimonials as genuine endorsements. Leave them out of public content until real testimonials are provided.
 8. Populate the public website sections and ensure the content is editable through the existing admin dashboard.
-9. Preserve the White + Teal + Mint light-only design throughout the public website and admin dashboard.
+9. Preserve the near-black + acid-lime dark-only design throughout the public website and admin dashboard.
 
 ### Image storage — IMPORTANT
 

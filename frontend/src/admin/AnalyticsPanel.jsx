@@ -43,7 +43,7 @@ function presetRange(days) {
 
 function Stat({ label, value, note }) {
   return (
-    <div className="rounded-2xl border border-secondgrey/70 bg-surface-0/55 p-4 transition-colors hover:border-teal/25 hover:bg-white/[0.06]">
+    <div className="rounded-2xl border border-secondgrey/70 bg-surface-0/55 p-4 transition-colors hover:border-acid/25 hover:bg-white/[0.06]">
       <p className="font-display text-2xl font-semibold tracking-tight text-whitish">{value}</p>
       <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.15em] text-lightgrey">{label}</p>
       {note && <p className="mt-1 font-mono text-[9px] leading-4 text-muted">{note}</p>}
@@ -77,8 +77,8 @@ function RankList({ items, empty }) {
               <span className="truncate text-whitish" title={item.label}>{item.label}</span>
               <span className="shrink-0 font-mono text-lightgrey">{count.toLocaleString()}</span>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-mint">
-              <div className="h-full rounded-full bg-gradient-to-r from-teal-deep to-teal" style={{ width: Math.max(3, (count / max) * 100) + '%' }} />
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-full rounded-full bg-gradient-to-r from-acid-dim to-acid" style={{ width: Math.max(3, (count / max) * 100) + '%' }} />
             </div>
           </div>
         );
@@ -140,6 +140,10 @@ export default function AnalyticsPanel() {
 
   useEffect(function () {
     mountedRef.current = true;
+    // A new date range must never display the previous range's numbers while loading.
+    setSummary(null);
+    setError('');
+    setRefreshing(false);
     setLoading(true);
     load(false);
     return function () { mountedRef.current = false; };
@@ -231,19 +235,22 @@ export default function AnalyticsPanel() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">
-          {error}
-        </p>
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs leading-5 text-error">
+          <span>{summary ? 'Could not refresh analytics — showing the last loaded data. ' : ''}{error}</span>
+          <button type="button" className="btn-secondary btn-xs" disabled={loading || refreshing} onClick={function () { load(Boolean(summary)); }}>
+            Try again
+          </button>
+        </div>
       )}
 
       {/* Realtime presence (not affected by the date range) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft to-surface-1 p-5 shadow-card">
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
-          <p className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+        <div className="relative overflow-hidden rounded-2xl border border-acid/20 bg-gradient-to-br from-acid/[0.08] to-surface-1 p-5 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-acid/10 blur-2xl" />
+          <p className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-acid">
             <span className="relative flex h-2 w-2">
-              {live && live.connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />}
-              <span className={'relative inline-flex h-2 w-2 rounded-full ' + (live && live.connected ? 'bg-teal' : 'bg-muted')} />
+              {live && live.connected && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-acid opacity-60" />}
+              <span className={'relative inline-flex h-2 w-2 rounded-full ' + (live && live.connected ? 'bg-acid' : 'bg-muted')} />
             </span>
             {live && live.connected ? 'Live right now' : 'Realtime reconnecting...'}
           </p>
@@ -251,7 +258,7 @@ export default function AnalyticsPanel() {
           <p className="relative mt-1.5 font-mono text-[11px] text-lightgrey">
             {(live ? live.live.online : 0) === 1 ? 'visitor' : 'visitors'} on the public site right now
           </p>
-          <p className="relative mt-3.5 border-t border-teal/15 pt-3.5 font-mono text-[9px] leading-4 text-lightgrey">
+          <p className="relative mt-3.5 border-t border-acid/15 pt-3.5 font-mono text-[9px] leading-4 text-lightgrey">
             Live presence is shown separately from the historical unique visitor counts and is not limited by the date range.
           </p>
         </div>
@@ -265,10 +272,9 @@ export default function AnalyticsPanel() {
       {overview && (
         <>
           <p className="font-mono text-[10px] leading-5 text-lightgrey">
-            Showing {from} to {to}
-            {range && range.from ? ' · server range ' + range.from.slice(0, 10) + ' to ' + range.to.slice(0, 10) : ''}
+            Showing {range && range.from ? range.from.slice(0, 10) : from} to {range && range.to ? range.to.slice(0, 10) : to}
             {' '}· daily buckets in {timezone}
-            {refreshing ? ' · refreshing...' : ''}
+            {error ? ' · refresh failed, showing previous data' : refreshing ? ' · refreshing...' : ''}
           </p>
 
           {/* Audience */}

@@ -193,7 +193,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
       </div>
 
-      <div className="pointer-events-none relative select-none overflow-hidden px-2" aria-hidden="true">
+      <div className="pointer-events-none relative select-none overflow-hidden px-2 pb-20 sm:pb-16 lg:pb-12" aria-hidden="true">
         <p className="footer-watermark">{fullName}</p>
       </div>
     </footer>

@@ -17,7 +17,6 @@ import SettingsPanel from './SettingsPanel.jsx';
 import SecurityPanel from './SecurityPanel.jsx';
 import { RESOURCES } from './resources.js';
 
-const PANEL_KEYS = ['overview', 'inbox', 'appointments', 'chat', 'analytics', 'notifications', 'media', 'resume', 'settings', 'security'];
 const SIDEBAR_KEY = 'adminSidebarCollapsed';
 
 function sectionFromHash() {
@@ -302,12 +301,6 @@ function Dashboard() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {PANEL_KEYS.indexOf(section) !== -1 && (
-                  <span className="hidden items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 font-mono text-[10px] text-lightgrey sm:inline-flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />
-                    Auto-saved draft state
-                  </span>
-                )}
                 {section === 'overview' && (
                   <button
                     type="button"

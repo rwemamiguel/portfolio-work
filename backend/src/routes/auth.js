@@ -56,9 +56,17 @@ router.post(
   })
 );
 
-// POST /api/auth/logout - clears the cookie (CSRF protected)
+// POST /api/auth/logout - clears the cookie (CSRF protected) and revokes the session
+// server-side so copied session/socket tokens and open dashboard sockets stop working.
 router.post('/logout', requireAdmin, asyncHandler(async (req, res) => {
   clearAdminSession(res);
+  await Admin.findByIdAndUpdate(req.admin.id, { $inc: { tokenVersion: 1 } });
+  const io = getIo();
+  if (io) {
+    for (const [, socket] of io.sockets.sockets) {
+      if (socket.data && socket.data.isAdmin) socket.disconnect(true);
+    }
+  }
   res.json({ ok: true });
 }));
 

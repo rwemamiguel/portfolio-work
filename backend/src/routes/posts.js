@@ -18,6 +18,16 @@ const router = crudRouter(Post, {
     const alreadyHasDate = existing && existing.publishedAt;
     if (data.published && !alreadyHasDate) data.publishedAt = new Date().toISOString();
     if (data.publishedAt === '' || data.publishedAt === null) delete data.publishedAt;
+    // Leaving reading time empty auto-calculates it from the article body (~200 words/min).
+    if (data.readingTime === null || data.readingTime === undefined) {
+      if (data.readingTime === null || data.content !== undefined || !existing) {
+        const content = data.content !== undefined ? data.content : (existing && existing.content) || '';
+        const words = String(content).trim().split(/\s+/).filter(Boolean).length;
+        data.readingTime = Math.max(1, Math.ceil(words / 200));
+      } else {
+        delete data.readingTime;
+      }
+    }
     if (data.tags) data.tags = Array.from(new Set(data.tags.map((tag) => tag.trim()).filter(Boolean)));
     if (data.slug === '') delete data.slug;
   },

@@ -111,8 +111,8 @@ export default function SecurityPanel() {
               maxLength={200}
             />
           </div>
-          <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-full border border-secondgrey/80 bg-surface-0/50 px-3.5 py-2 text-sm text-lightgrey transition-colors hover:border-teal/30 hover:text-whitish">
-            <input type="checkbox" checked={showPasswords} onChange={function (e) { setShowPasswords(e.target.checked); }} className="h-4 w-4 accent-teal" />
+          <label className="flex w-fit cursor-pointer items-center gap-2.5 rounded-full border border-secondgrey/80 bg-surface-0/50 px-3.5 py-2 text-sm text-lightgrey transition-colors hover:border-acid/30 hover:text-whitish">
+            <input type="checkbox" checked={showPasswords} onChange={function (e) { setShowPasswords(e.target.checked); }} className="h-4 w-4 accent-acid" />
             Show passwords
           </label>
         </div>
@@ -128,10 +128,10 @@ export default function SecurityPanel() {
       <div className="rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
         <p className="eyebrow">How the admin session is protected</p>
         <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm leading-6 text-lightgrey md:grid-cols-2">
-          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" /><span>The login session lives in an HTTP-only cookie that page scripts cannot read.</span></li>
-          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" /><span>Every state-changing admin request must include the matching CSRF token.</span></li>
-          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" /><span>Login attempts are rate-limited, and passwords are stored as bcrypt hashes.</span></li>
-          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" aria-hidden="true" /><span>Realtime dashboard sockets use short-lived server-issued tokens tied to this session.</span></li>
+          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" /><span>The login session lives in an HTTP-only cookie that page scripts cannot read.</span></li>
+          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" /><span>Every state-changing admin request must include the matching CSRF token.</span></li>
+          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" /><span>Login attempts are rate-limited, and passwords are stored as bcrypt hashes.</span></li>
+          <li className="flex items-start gap-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/45 px-3.5 py-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" /><span>Realtime dashboard sockets use short-lived server-issued tokens tied to this session.</span></li>
         </ul>
       </div>
 

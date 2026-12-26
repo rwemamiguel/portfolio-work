@@ -22,8 +22,12 @@ export function requestContext(req, res, next) {
 
 // Rejects object keys that look like MongoDB operators or dotted paths anywhere in
 // req.body / req.query / req.params. Legitimate payloads only use plain field names.
+const MAX_PAYLOAD_DEPTH = 8;
+
 function findDangerousKey(value, depth = 0) {
-  if (value === null || typeof value !== 'object' || depth > 8) return false;
+  if (value === null || typeof value !== 'object') return false;
+  // Reject payloads nested deeper than any legitimate request instead of skipping them.
+  if (depth > MAX_PAYLOAD_DEPTH) return true;
   const entries = Array.isArray(value) ? value.map(function (v) { return ['', v]; }) : Object.entries(value);
   for (const [key, child] of entries) {
     if (typeof key === 'string' && key !== '' && (key.charAt(0) === '$' || key.indexOf('.') !== -1 || key === '__proto__' || key === 'constructor' || key === 'prototype')) {

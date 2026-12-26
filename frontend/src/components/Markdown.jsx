@@ -10,7 +10,20 @@ function inline(text) {
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (link) {
       const safe = /^(https?:\/\/|\/|#|mailto:)/.test(link[2]);
-      if (safe) return <a key={index} href={link[2]} className="font-medium text-acid underline decoration-acid/40 underline-offset-4 transition-colors hover:text-white">{link[1]}</a>;
+      if (safe) {
+        const external = /^https?:\/\//i.test(link[2]);
+        return (
+          <a
+            key={index}
+            href={link[2]}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            className="font-medium text-acid underline decoration-acid/40 underline-offset-4 transition-colors hover:text-white"
+          >
+            {link[1]}
+          </a>
+        );
+      }
     }
     return part;
   });
@@ -42,11 +55,12 @@ export default function Markdown({ text }) {
     const heading = line.match(/^(#{1,3})\s+(.*)$/);
     if (heading) {
       const level = heading[1].length;
+      const Heading = 'h' + level;
       const size = level === 1 ? 'text-3xl' : level === 2 ? 'text-2xl' : 'text-xl';
       blocks.push(
-        <h2 key={blocks.length} className={'mb-4 mt-10 font-display font-semibold tracking-tight text-whitish ' + size}>
+        <Heading key={blocks.length} className={'mb-4 mt-10 font-display font-semibold tracking-tight text-whitish ' + size}>
           {inline(heading[2])}
-        </h2>
+        </Heading>
       );
       i++;
       continue;

@@ -24,9 +24,9 @@ export default function ToastStack({ onNavigate }) {
               if (onNavigate && toast.go) onNavigate(toast.go);
               dismissToast(toast.id);
             }}
-            className="animate-pop rounded-2xl border border-teal/25 bg-surface-1/95 px-4 py-3 text-left shadow-soft backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-teal/50 hover:bg-mint-soft/60"
+            className="animate-pop rounded-2xl border border-acid/25 bg-surface-1/95 px-4 py-3 text-left shadow-soft backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:border-acid/50 hover:bg-acid/[0.08]"
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-acid">
               {LABELS[toast.go] || 'Update'}
             </p>
             <p className="mt-1 text-sm font-semibold text-whitish">{toast.title}</p>

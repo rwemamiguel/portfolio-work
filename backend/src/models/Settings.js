@@ -74,11 +74,11 @@ const settingsSchema = new mongoose.Schema(
     // Optional automatic acknowledgement to the visitor (only when email is configured)
     acknowledgementsEnabled: { type: Boolean, default: false },
 
-    // The official White + Teal + Mint identity is fixed; kept only so older clients/clients reading
+    // The official near-black + acid-lime dark identity is fixed; kept so older clients reading
     // the field still see a consistent value. The API never lets this be changed.
     theme: {
-      accent: { type: String, default: '#0D9488' },
-      mode: { type: String, enum: ['light'], default: 'light' },
+      accent: { type: String, default: '#C6F432' },
+      mode: { type: String, enum: ['dark'], default: 'dark' },
     },
   },
   { timestamps: true }
@@ -99,10 +99,17 @@ settingsSchema.statics.getSingleton = async function () {
     }
   }
   // One-time identity correction for databases seeded with the old word order.
+  let changed = false;
   if (doc && /^rwema\s+miguel$/i.test(String(doc.fullName || '').trim())) {
     doc.fullName = 'Miguel Rwema';
-    await doc.save();
+    changed = true;
   }
+  // Normalise the legacy teal/light theme value returned by older databases.
+  if (doc && (!doc.theme || doc.theme.accent !== '#C6F432' || doc.theme.mode !== 'dark')) {
+    doc.theme = { accent: '#C6F432', mode: 'dark' };
+    changed = true;
+  }
+  if (changed) await doc.save();
   return doc;
 };
 

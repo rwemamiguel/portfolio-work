@@ -48,8 +48,8 @@ export default function AdminLogin() {
 
   return (
     <div className="admin-ui relative flex min-h-screen items-center justify-center overflow-hidden bg-slate px-5 py-16">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-teal/15 blur-[130px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-mint blur-[120px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-acid/15 blur-[130px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-white/[0.06] blur-[120px]" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-soft opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]" />
 
       <Link
@@ -61,12 +61,12 @@ export default function AdminLogin() {
 
       <div className="relative w-full max-w-sm animate-enter">
         <div className="mb-7 flex justify-center">
-          <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-surface-1 shadow-soft">
+          <span className="grid h-16 w-16 place-items-center rounded-3xl border border-acid/15 bg-surface-1 shadow-soft">
             <Logo showWordmark={false} size={38} accentClass="text-[#C6F432]" />
           </span>
         </div>
         <form onSubmit={handleSubmit} className="panel relative overflow-hidden p-8 shadow-soft">
-          <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-mint-soft/80 blur-3xl" />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-acid/[0.08] blur-3xl" />
           <div className="relative">
             <p className="eyebrow">Admin console</p>
             <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-whitish">{siteName || 'Portfolio admin'}</h1>

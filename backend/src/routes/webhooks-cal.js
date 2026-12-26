@@ -43,6 +43,13 @@ function isHttpUrl(value) {
   return typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value);
 }
 
+// Only ever store http(s) links: these values are rendered as clickable anchor hrefs in
+// the dashboard, and anything else (javascript:, data:, …) would be unsafe there.
+function safeHttpUrl(value) {
+  const cleaned = text(value, 500);
+  return isHttpUrl(cleaned) ? cleaned : '';
+}
+
 function parseDate(value) {
   if (!value) return null;
   const date = new Date(value);
@@ -91,7 +98,7 @@ function normalizeBody(body) {
     trigger,
     uid: text(data.uid || data.bookingUid || data.bookingId || data.id || body.uid || '', 160),
     eventTypeId: text(data.eventTypeId || eventType.id || eventType.slug || '', 80),
-    calBookingUrl: isHttpUrl(data.url) ? data.url : text(data.bookingUrl || data.url || '', 500),
+    calBookingUrl: safeHttpUrl(data.url) || safeHttpUrl(data.bookingUrl),
     eventTitle: text(data.title || data.eventTitle || eventType.title || eventType.slug || 'Appointment', 200) || 'Appointment',
     attendeeName,
     attendeeEmail,
@@ -102,7 +109,11 @@ function normalizeBody(body) {
     startTime: parseDate(data.startTime || data.start),
     endTime: parseDate(data.endTime || data.end),
     timezone: attendeeTimezone || organizerTimezone || text(data.timeZone || '', 80) || 'UTC',
-    meetingUrl: text(data.meetingUrl || data.videoCallUrl || data.metadata?.videoCallUrl || loc.meetingUrl || '', 500),
+    meetingUrl:
+      safeHttpUrl(data.meetingUrl) ||
+      safeHttpUrl(data.videoCallUrl) ||
+      safeHttpUrl(data.metadata?.videoCallUrl) ||
+      safeHttpUrl(loc.meetingUrl),
     location: loc.location,
     additionalInfo: text(data.additionalInformation || data.additionalNotes || data.description || '', 2000),
     cancellationReason: text(data.cancellationReason || data.cancellation?.reason || body.cancellationReason || '', 500),

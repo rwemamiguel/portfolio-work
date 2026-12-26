@@ -16,6 +16,11 @@ import { toDateInput } from '../lib/format.js';
 import { useAdminLive } from './AdminLive.jsx';
 import { TableSkeleton, CalendarSkeleton, Skeleton } from '../components/Skeleton.jsx';
 
+// Links from webhook payloads are only rendered when they are plain http(s) URLs.
+function safeHttpUrl(value) {
+  return typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value.trim()) ? value.trim() : '';
+}
+
 const BROWSER_TZ = (function () {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -25,7 +30,7 @@ const BROWSER_TZ = (function () {
 })();
 
 const STATUS_META = {
-  scheduled: { label: 'Scheduled', className: 'border-teal/40 bg-mint-soft text-teal-deep' },
+  scheduled: { label: 'Scheduled', className: 'border-acid/40 bg-acid/[0.08] text-acid' },
   rescheduled: { label: 'Rescheduled', className: 'border-warning/40 bg-warning/5 text-warning' },
   cancelled: { label: 'Cancelled', className: 'border-error/40 bg-error/5 text-error' },
   rejected: { label: 'Rejected', className: 'border-error/40 bg-error/5 text-error' },
@@ -33,7 +38,7 @@ const STATUS_META = {
 };
 
 const CHIP_META = {
-  scheduled: 'border-teal/40 bg-mint-soft text-teal-deep hover:border-teal',
+  scheduled: 'border-acid/40 bg-acid/[0.08] text-acid hover:border-acid',
   rescheduled: 'border-warning/40 bg-warning/5 text-warning hover:border-warning',
   cancelled: 'border-error/40 bg-error/5 text-error line-through hover:border-error',
   rejected: 'border-error/40 bg-error/5 text-error line-through hover:border-error',
@@ -64,8 +69,21 @@ function inZone(value, timezone, pattern) {
   }
 }
 
+const UNKNOWN_STATUS_META = {
+  label: 'Unknown status',
+  className: 'border-secondgrey bg-surface-0 text-lightgrey',
+};
+
+function statusMeta(status) {
+  return STATUS_META[status] || { ...UNKNOWN_STATUS_META, label: status ? String(status) : UNKNOWN_STATUS_META.label };
+}
+
+function statusChip(status) {
+  return CHIP_META[status] || 'border-secondgrey bg-surface-0 text-lightgrey hover:border-muted';
+}
+
 function StatusBadge({ status }) {
-  const meta = STATUS_META[status] || STATUS_META.scheduled;
+  const meta = statusMeta(status);
   return <span className={'badge ' + meta.className}>{meta.label}</span>;
 }
 
@@ -121,6 +139,7 @@ export default function AppointmentsPanel() {
 
   const requestRef = useRef(0);
   const calRequestRef = useRef(0);
+  const calGridKeyRef = useRef('');
   const selectedRef = useRef(null);
   selectedRef.current = selected;
 
@@ -182,9 +201,17 @@ export default function AppointmentsPanel() {
 
   const loadMonth = useCallback(function () {
     const requestId = ++calRequestRef.current;
-    setCalLoading(true);
     const from = gridStart.toISOString();
     const to = gridEnd.toISOString();
+    // Switching months must not keep showing the previous month's bookings while the new
+    // grid loads; same-month live refreshes keep the existing items on screen.
+    const gridKey = from + '|' + to;
+    if (calGridKeyRef.current !== gridKey) {
+      calGridKeyRef.current = gridKey;
+      setMonthItems([]);
+      setCalError('');
+    }
+    setCalLoading(true);
     async function fetchAll() {
       const items = [];
       let pageNumber = 1;
@@ -368,7 +395,7 @@ export default function AppointmentsPanel() {
                 {listError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{listError}</p>}
                 {listItems.length === 0 ? (
                   <div className="px-6 py-14 text-center">
-                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+                    <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-acid/15 bg-acid/[0.08] text-acid">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                         <rect x="4" y="6" width="16" height="15" rx="2" />
                         <path d="M4 10h16M8 3v4M16 3v4" strokeLinecap="round" />
@@ -409,13 +436,13 @@ export default function AppointmentsPanel() {
                             <tr
                               key={item.id}
                               onClick={function () { openAppointment(item); }}
-                              className={'cursor-pointer border-b border-secondgrey/60 align-top transition-colors last:border-b-0 ' + (active ? 'bg-mint-soft/70' : 'hover:bg-mint-soft/35')}
+                              className={'cursor-pointer border-b border-secondgrey/60 align-top transition-colors last:border-b-0 ' + (active ? 'bg-acid/[0.08]' : 'hover:bg-white/[0.04]')}
                             >
                               <td className="px-4 py-3.5">
                                 <button
                                   type="button"
                                   onClick={function (e) { e.stopPropagation(); openAppointment(item); }}
-                                  className="text-left text-sm font-medium text-whitish hover:text-teal-deep"
+                                  className="text-left text-sm font-medium text-whitish hover:text-acid"
                                 >
                                   {inZone(item.startTime, BROWSER_TZ, 'EEE, MMM d yyyy')}
                                   <span className="block font-mono text-[11px] font-normal text-lightgrey">
@@ -432,7 +459,7 @@ export default function AppointmentsPanel() {
                               </td>
                               <td className="px-4 py-3.5">
                                 <p className="text-sm text-whitish">{item.eventTitle || 'Appointment'}</p>
-                                {item.meetingUrl && <p className="mt-0.5 font-mono text-[10px] text-teal-deep">Meeting link attached</p>}
+                                {item.meetingUrl && <p className="mt-0.5 font-mono text-[10px] text-acid">Meeting link attached</p>}
                               </td>
                               <td className="px-4 py-3.5"><StatusBadge status={item.status} /></td>
                             </tr>
@@ -445,9 +472,9 @@ export default function AppointmentsPanel() {
 
                 {list && list.pages > 1 && (
                   <div className="flex items-center justify-between gap-2 border-t border-secondgrey/70 px-3 py-3">
-                    <button type="button" className="btn-secondary btn-xs" disabled={page <= 1} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
+                    <button type="button" className="btn-secondary btn-xs" disabled={page <= 1 || listLoading} onClick={function () { setPage(page - 1); }}>&larr; Prev</button>
                     <span className="font-mono text-[10px] text-lightgrey">Page {list.page} of {list.pages} · {list.total} total</span>
-                    <button type="button" className="btn-secondary btn-xs" disabled={page >= list.pages} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>
+                    <button type="button" className="btn-secondary btn-xs" disabled={page >= list.pages || listLoading} onClick={function () { setPage(page + 1); }}>Next &rarr;</button>
                   </div>
                 )}
               </div>
@@ -462,7 +489,7 @@ export default function AppointmentsPanel() {
               {calError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{calError}</p>}
               <div className="overflow-x-auto">
                 <div className="min-w-[620px]">
-                  <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
+                  <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-white/[0.03]">
                     {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
                       return <div key={day} className="px-2 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
                     })}
@@ -501,12 +528,12 @@ export default function AppointmentsPanel() {
                                 <button
                                   key={item.id}
                                   type="button"
-                                  title={(item.attendeeName || 'Appointment') + ' · ' + (STATUS_META[item.status] || {}).label}
+                                  title={(item.attendeeName || 'Appointment') + ' · ' + statusMeta(item.status).label}
                                   onClick={function () { openAppointment(item); }}
                                   className={
                                     'block w-full truncate rounded-md border px-1.5 py-0.5 text-left font-mono text-[10px] transition-colors ' +
-                                    (CHIP_META[item.status] || CHIP_META.scheduled) +
-                                    (active ? ' ring-1 ring-teal' : '')
+                                    statusChip(item.status) +
+                                    (active ? ' ring-1 ring-acid' : '')
                                   }
                                 >
                                   {inZone(item.startTime, BROWSER_TZ, 'HH:mm')} {item.attendeeName || item.eventTitle || 'Booking'}
@@ -514,7 +541,22 @@ export default function AppointmentsPanel() {
                               );
                             })}
                             {dayItems.length > 4 && (
-                              <p className="px-1 font-mono text-[9px] text-lightgrey">+{dayItems.length - 4} more</p>
+                              <button
+                                type="button"
+                                title={'Show all ' + dayItems.length + ' bookings on ' + format(day, 'MMM d')}
+                                onClick={function () {
+                                  setScope('all');
+                                  setStatus('');
+                                  setQueryInput('');
+                                  setQuery('');
+                                  setFromDate(key);
+                                  setToDate(key);
+                                  setView('list');
+                                }}
+                                className="block w-full rounded-md px-1 py-0.5 text-left font-mono text-[9px] text-acid underline decoration-acid/30 underline-offset-2 transition-colors hover:bg-acid/[0.08]"
+                              >
+                                +{dayItems.length - 4} more
+                              </button>
                             )}
                           </div>
                         </div>
@@ -543,7 +585,7 @@ export default function AppointmentsPanel() {
         <aside className="min-w-0 self-start rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-5 shadow-card backdrop-blur">
           {!selected ? (
             <div className="py-6 text-center">
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-acid/15 bg-acid/[0.08] text-acid">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                   <rect x="4" y="6" width="16" height="15" rx="2" />
                   <path d="M4 10h16M8 3v4M16 3v4" strokeLinecap="round" />
@@ -596,12 +638,12 @@ export default function AppointmentsPanel() {
                     )}
                   </div>
                 )}
-                {selected.meetingUrl && (
+                {safeHttpUrl(selected.meetingUrl) && (
                   <div>
                     <dt className="label mb-0.5">Meeting link</dt>
                     <dd>
-                      <a href={selected.meetingUrl} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-xs text-teal-deep underline underline-offset-4">
-                        {selected.meetingUrl}
+                      <a href={safeHttpUrl(selected.meetingUrl)} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-xs text-acid underline underline-offset-4">
+                        {safeHttpUrl(selected.meetingUrl)}
                       </a>
                     </dd>
                   </div>
@@ -628,10 +670,10 @@ export default function AppointmentsPanel() {
                   <dt className="label mb-0.5">Cal.com booking</dt>
                   <dd className="break-all font-mono text-[10px] text-lightgrey">
                     {selected.calBookingUid}
-                    {selected.calBookingUrl && (
+                    {safeHttpUrl(selected.calBookingUrl) && (
                       <>
                         {' · '}
-                        <a href={selected.calBookingUrl} target="_blank" rel="noopener noreferrer" className="text-teal-deep underline underline-offset-2">open in Cal.com</a>
+                        <a href={safeHttpUrl(selected.calBookingUrl)} target="_blank" rel="noopener noreferrer" className="text-acid underline underline-offset-2">open in Cal.com</a>
                       </>
                     )}
                   </dd>
@@ -657,7 +699,7 @@ export default function AppointmentsPanel() {
                   maxLength={2000}
                   placeholder="Only visible in this dashboard. Never sent to the attendee."
                   value={note}
-                  onChange={function (e) { setNote(e.target.value); }}
+                  onChange={function (e) { setNote(e.target.value); if (noteSaved) setNoteSaved(false); if (noteError) setNoteError(''); }}
                 />
                 {noteError && <p role="alert" className="mt-2 font-mono text-[11px] text-error">{noteError}</p>}
                 {noteSaved && <p role="status" className="mt-2 font-mono text-[11px] text-success">Note saved.</p>}

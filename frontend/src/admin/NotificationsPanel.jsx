@@ -23,8 +23,8 @@ TYPES.forEach(function (type) { if (type.value) TYPE_LABELS[type.value] = type.l
 const SECTION_KEYS = ['overview', 'projects', 'skills', 'experience', 'posts', 'testimonials', 'inbox', 'appointments', 'chat', 'analytics', 'notifications', 'media', 'resume', 'settings', 'security'];
 
 const TYPE_CLASS = {
-  contact_message: 'border-teal/40 bg-mint-soft text-teal-deep',
-  chat_message: 'border-teal/40 bg-mint-soft text-teal-deep',
+  contact_message: 'border-acid/40 bg-acid/[0.08] text-acid',
+  chat_message: 'border-acid/40 bg-acid/[0.08] text-acid',
   appointment_created: 'border-success/40 bg-success/5 text-success',
   appointment_rescheduled: 'border-warning/40 bg-warning/5 text-warning',
   appointment_cancelled: 'border-error/40 bg-error/5 text-error',
@@ -184,7 +184,7 @@ export default function NotificationsPanel({ onNavigate }) {
         <NotificationsSkeleton rows={5} />
       ) : items.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-secondgrey bg-surface-1/85 px-6 py-14 text-center shadow-card">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-acid/15 bg-acid/[0.08] text-acid">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4" />
             </svg>
@@ -205,8 +205,8 @@ export default function NotificationsPanel({ onNavigate }) {
         <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
           {items.map(function (item) {
             return (
-              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-surface-1 hover:bg-mint-soft/25' : 'bg-mint-soft/55 hover:bg-mint-soft/70')}>
-                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal shadow-[0_0_0_4px_rgba(198,244,50,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
+              <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-surface-1 hover:bg-white/[0.04]' : 'bg-acid/[0.08] hover:bg-acid/[0.12]')}>
+                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-acid shadow-[0_0_0_4px_rgba(198,244,50,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={'badge ' + (TYPE_CLASS[item.type] || 'border-secondgrey bg-surface-0 text-lightgrey')}>

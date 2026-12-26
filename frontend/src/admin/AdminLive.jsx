@@ -143,6 +143,12 @@ export function AdminLiveProvider({ children }) {
     socket.on('connect', function () {
       setConnected(true);
       socket.emit('chat:accepting', acceptingRef.current);
+      // Resync anything missed while disconnected (or while the tab was asleep):
+      // chat list, inbox/chat/notification badges.
+      reloadChats();
+      refreshInboxUnread();
+      refreshChatsUnread();
+      refreshNotificationsUnread();
     });
     socket.on('disconnect', function () { setConnected(false); });
     socket.on('connect_error', function () { setConnected(false); });
@@ -255,6 +261,7 @@ export function AdminLiveProvider({ children }) {
     };
   }, [addToast, refreshChatsUnread, refreshInboxUnread, refreshNotificationsUnread, reloadChats, schedule, updateSessions]);
 
+
   function setAccepting(value) {
     acceptingRef.current = value;
     setAcceptingState(value);
@@ -266,7 +273,16 @@ export function AdminLiveProvider({ children }) {
       if (!socketRef.current || !socketRef.current.connected) {
         return resolve({ ok: false, error: 'offline' });
       }
+      let settled = false;
+      const timer = window.setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        resolve({ ok: false, error: 'timeout' });
+      }, 15000);
       socketRef.current.emit('chat:reply', { sessionId: sessionId, text: text }, function (result) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         resolve(result || { ok: false, error: 'server' });
       });
     });

@@ -107,6 +107,31 @@ test('contact validation rejects malformed submissions without persisting anythi
   assert.equal(fetchMock.calls.length, 0);
 });
 
+test('contact names and subjects reject line breaks and control characters', async () => {
+  fetchMock = mockFetch(async () => {
+    throw new Error('fetch must not be called for invalid input');
+  });
+
+  const newlineName = await submitContact(contactBody({ name: 'Ada\r\nBcc: evil@example.test' }));
+  assert.equal(newlineName.status, 400);
+  assert.match(newlineName.body.error, /control characters/i);
+
+  const controlSubject = await submitContact(contactBody({ subject: 'Hello\u0000World' }));
+  assert.equal(controlSubject.status, 400);
+  assert.match(controlSubject.body.error, /control characters/i);
+
+  assert.equal(await Message.countDocuments(), 0);
+  assert.equal(fetchMock.calls.length, 0);
+
+  // Ordinary punctuation and accents remain valid.
+  const valid = await submitContact(
+    contactBody({ name: 'Ada Lovelace-Smith', subject: 'Question about C++ & APIs!' })
+  );
+  assert.equal(valid.status, 201);
+  assert.equal(await Message.countDocuments(), 1);
+  assert.equal(fetchMock.calls.length, 0);
+});
+
 test('the honeypot field pretends success but never stores or emails the submission', async () => {
   setEmailEnv();
   fetchMock = mockFetch(resendSuccess());

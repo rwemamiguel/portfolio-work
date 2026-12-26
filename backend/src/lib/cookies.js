@@ -74,7 +74,10 @@ export function setAdminSession(res, admin, sid) {
 
 export function clearAdminSession(res) {
   res.clearCookie(ADMIN_COOKIE, clearCookieOptions());
-  res.clearCookie(CSRF_COOKIE, csrfCookieOptions());
+  // clearCookie expires immediately; passing maxAge is deprecated in Express 5.
+  const csrfOptions = csrfCookieOptions();
+  delete csrfOptions.maxAge;
+  res.clearCookie(CSRF_COOKIE, csrfOptions);
 }
 
 // ---- visitor / session identity (server-issued, HMAC-signed) ----

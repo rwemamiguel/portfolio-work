@@ -41,7 +41,7 @@ function NavButton({ item, isActive, count, delay, onSelect, collapsed }) {
       onClick={function () { onSelect(item.key); }}
       style={{ animationDelay: delay + 'ms' }}
       className={
-        'dash-nav-item group flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-[12.5px] transition-all duration-200' +
+        'dash-nav-item group flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left text-[12.5px] transition-all duration-200' +
         collapsedOnly +
         ' ' +
         (isActive
@@ -51,7 +51,7 @@ function NavButton({ item, isActive, count, delay, onSelect, collapsed }) {
     >
       <span
         className={
-          'relative grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors ' +
+          'relative grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors lg:h-6 lg:w-6 ' +
           (isActive
             ? 'bg-acid text-black shadow-[0_6px_14px_-8px_rgba(198,244,50,0.75)]'
             : 'bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white')
@@ -167,7 +167,7 @@ export default function AdminSidebar({
         {/* Navigation */}
         <nav
           aria-label="Dashboard sections"
-          className={'mt-6 flex flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden pr-1 ' + (collapsed ? 'lg:pr-0' : '')}
+          className={'mt-4 flex flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden pr-1 ' + (collapsed ? 'lg:pr-0' : '')}
         >
           {GROUPS.map(function (group) {
             const groupItems = group.keys.map(function (key) { return byKey[key]; }).filter(Boolean);
@@ -176,13 +176,13 @@ export default function AdminSidebar({
               <div
                 key={group.label}
                 className={
-                  'mb-5 ' +
+                  'mb-3 ' +
                   (collapsed
                     ? 'lg:mb-3 lg:border-t lg:border-white/[0.06] lg:pt-3 lg:first:mb-0 lg:first:border-t-0 lg:first:pt-0'
                     : '')
                 }
               >
-                <p className={'mb-2 px-2.5 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500 ' + (collapsed ? 'lg:hidden' : '')}>
+                <p className={'mb-1.5 px-2.5 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500 ' + (collapsed ? 'lg:hidden' : '')}>
                   {group.label}
                 </p>
                 <div className="space-y-0.5">
@@ -194,8 +194,8 @@ export default function AdminSidebar({
         </nav>
 
         {/* Footer actions */}
-        <div className="mt-3 border-t border-white/[0.06] pt-4">
-          <div className="mb-3 space-y-0.5">
+        <div className="mt-2 border-t border-white/[0.06] pt-3">
+          <div className="mb-2 space-y-0.5">
             {FOOTER_KEYS.map(renderItem)}
           </div>
           <a
@@ -205,11 +205,11 @@ export default function AdminSidebar({
             aria-label="View live site"
             title={collapsed ? 'View live site' : undefined}
             className={
-              'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12.5px] text-lightgrey transition-colors hover:bg-white/[0.045] hover:text-white' +
+              'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px] text-lightgrey transition-colors hover:bg-white/[0.045] hover:text-white' +
               (collapsed ? ' lg:justify-center lg:px-0' : '')
             }
           >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white lg:h-6 lg:w-6">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7 17L17 7M9 7h8v8" />
               </svg>
@@ -222,11 +222,11 @@ export default function AdminSidebar({
             aria-label="Log out"
             title={collapsed ? 'Log out' : undefined}
             className={
-              'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12.5px] text-lightgrey transition-colors hover:bg-white/[0.045] hover:text-white' +
+              'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-lightgrey transition-colors hover:bg-white/[0.045] hover:text-white' +
               (collapsed ? ' lg:justify-center lg:px-0' : '')
             }
           >
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[0.04] text-lightgrey group-hover:bg-white/[0.08] group-hover:text-white lg:h-6 lg:w-6">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />
               </svg>

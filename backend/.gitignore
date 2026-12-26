@@ -7,7 +7,8 @@
 node_modules/
 
 # MongoDB backups
-backend/backup/
+backup/
+backups/
 
 # Logs
 *.log

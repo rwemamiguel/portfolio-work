@@ -12,7 +12,7 @@ router.get('/', asyncHandler(async (req, res) => {
   res.json(await Settings.getSingleton());
 }));
 
-// PUT /api/settings - admin only. The White + Teal + Mint identity is fixed and not configurable.
+// PUT /api/settings - admin only. The near-black + acid-lime identity is fixed and not configurable.
 router.put('/', requireAdmin, asyncHandler(async (req, res) => {
   const parsed = settingsUpdateSchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ error: formatZodError(parsed.error) });
@@ -39,7 +39,7 @@ router.put('/', requireAdmin, asyncHandler(async (req, res) => {
       doc.set(key, value);
     }
   }
-  doc.theme = { accent: '#0D9488', mode: 'light' }; // the official identity is fixed
+  doc.theme = { accent: '#C6F432', mode: 'dark' }; // the official identity is fixed
   await doc.save();
 
   // Let every open public tab reflect status / copy changes instantly.

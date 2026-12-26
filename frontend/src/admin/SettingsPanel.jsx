@@ -13,6 +13,7 @@ export default function SettingsPanel({ settings: external, onSettingsChange }) 
 
   useEffect(function () {
     setCurrent(external || null);
+    setSaved(false);
   }, [external]);
 
   useEffect(function () {
@@ -41,10 +42,17 @@ export default function SettingsPanel({ settings: external, onSettingsChange }) 
           Settings saved. Open public tabs update immediately.
         </p>
       )}
-      <p className="mb-4 rounded-xl border border-teal/15 bg-mint-soft/60 px-4 py-3 font-mono text-[10px] leading-5 text-lightgrey">
-        The visual identity (black &amp; white, dark mode) is fixed. The Resume upload and active resume link live under Resume.
+      <p className="mb-4 rounded-xl border border-acid/15 bg-acid/[0.06] px-4 py-3 font-mono text-[10px] leading-5 text-lightgrey">
+        The visual identity (near-black &amp; acid-lime, dark mode) is fixed. The Resume upload and active resume link live under Resume.
       </p>
-      <FieldForm key={current.id || 'settings'} fields={SETTINGS_FIELDS} initial={current} onSubmit={save} submitLabel="Save settings" />
+      <FieldForm
+        key={current.id || 'settings'}
+        fields={SETTINGS_FIELDS}
+        initial={current}
+        onSubmit={save}
+        onChange={function () { if (saved) setSaved(false); }}
+        submitLabel="Save settings"
+      />
     </div>
   );
 }
