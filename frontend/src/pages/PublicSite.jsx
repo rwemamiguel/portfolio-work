@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client.js';
 import { initCalEmbed } from '../lib/calEmbed.js';
+import { normalizeSettings } from '../lib/brand.js';
 import useSeo from '../lib/useSeo.js';
 import { getVisitorSocket } from '../lib/socket.js';
 import Navbar from '../components/Navbar.jsx';
@@ -59,7 +60,7 @@ export default function PublicSite() {
   useEffect(function () {
     const socket = getVisitorSocket();
     function onUpdate(next) {
-      if (next && typeof next === 'object') setSettings(next);
+      if (next && typeof next === 'object') setSettings(normalizeSettings(next));
     }
     socket.on('settings:update', onUpdate);
     return function () { socket.off('settings:update', onUpdate); };
@@ -123,26 +124,45 @@ export default function PublicSite() {
   }, []);
 
   // Highlight the nav link of the section currently in the viewport.
+  // A scroll-position calculation keeps Projects highlighted for the entire
+  // projects section instead of letting adjacent observers fight each other.
   const sectionSignature = sectionState.visible.join(',');
   useEffect(function () {
-    if (typeof IntersectionObserver === 'undefined') return undefined;
-    const observers = [];
-    sectionState.visible.forEach(function (id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const observer = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) setActiveSection(id);
-          });
-        },
-        { threshold: 0.25, rootMargin: '-15% 0px -45% 0px' }
-      );
-      observer.observe(el);
-      observers.push(observer);
-    });
-    return function () { observers.forEach(function (o) { o.disconnect(); }); };
-  }, [sectionSignature]);
+    const ids = sectionState.visible;
+    if (!ids.length) return undefined;
+    let frame = 0;
+
+    function computeActive() {
+      const probe = window.scrollY + Math.min(window.innerHeight * 0.36, 300) + 96;
+      let current = ids[0];
+      ids.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= probe) current = id;
+      });
+      const doc = document.documentElement;
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) current = ids[ids.length - 1];
+      setActiveSection(function (previous) { return previous === current ? previous : current; });
+    }
+
+    function onScroll() {
+      if (frame) return;
+      frame = window.requestAnimationFrame(function () {
+        frame = 0;
+        computeActive();
+      });
+    }
+
+    computeActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return function () {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [sectionSignature, booted]);
 
   // Fade-in reveal animation as sections enter the viewport.
   useEffect(function () {
@@ -175,7 +195,14 @@ export default function PublicSite() {
         scrollTargetId={nextAfterHero}
       />
     ),
-    about: <About settings={settings} />,
+    about: (
+      <About
+        settings={settings}
+        projectCount={projects.length}
+        skillCount={skills.length}
+        experienceCount={experience.length}
+      />
+    ),
     skills: <Skills skills={skills} />,
     projects: <Projects projects={projects} settings={settings} />,
     experience: <Experience items={experience} />,

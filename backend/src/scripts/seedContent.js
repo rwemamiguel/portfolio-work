@@ -34,7 +34,7 @@ const pack = JSON.parse(fs.readFileSync(contentPath, 'utf8'));
 const GUIDE_COPY = {
   title: 'Software Developer',
   heroIntro:
-    "I'm Rwema Miguel, a software developer focused on full-stack web applications. I enjoy connecting clean user interfaces with dependable backend services, well-structured data and practical product thinking.",
+    "I'm Miguel Rwema, a software developer focused on full-stack web applications. I enjoy connecting clean user interfaces with dependable backend services, well-structured data and practical product thinking.",
   engineeringFocus:
     'Full-stack product development: connecting React interfaces, API endpoints and persistent data. Backend engineering: Express.js services, REST API design, validation and authentication workflows. Data modelling: relational database work with MySQL and Prisma and ongoing exploration of MongoDB. Real-time experiences: learning and applying Socket.IO for live updates and interactive features. Product-minded implementation: understanding the workflow and user need before choosing the implementation.',
   engineeringPhilosophy: [
@@ -103,6 +103,7 @@ async function seedSettings() {
     linkedinUrl: source.linkedinUrl || '',
     discordUrl: source.discordUrl || '',
     twitterUrl: source.twitterUrl || '',
+    instagramUrl: source.instagramUrl || '',
     calendarUrl: source.calendarUrl || '',
     photoUrl: source.photoUrl || '/images/profile.jpg',
     status: source.status || 'available',

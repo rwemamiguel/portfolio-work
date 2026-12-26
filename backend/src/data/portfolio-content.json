@@ -1,6 +1,6 @@
 {
   "settings": {
-    "fullName": "Rwema Miguel",
+    "fullName": "Miguel Rwema",
     "tagline": "Software Developer | Full-Stack Web Applications",
     "bio": "I am a software development student and full-stack developer focused on building practical web applications. I work across frontend interfaces, backend APIs, database design and application integration, with a particular interest in backend engineering, system design, real-time features and dependable software.",
     "strengths": [
@@ -16,9 +16,10 @@
     "phone": "",
     "githubUrl": "https://github.com/rwemamiguel",
     "githubUsername": "rwemamiguel",
-    "linkedinUrl": "",
+    "linkedinUrl": "https://www.linkedin.com/in/rwemamiguel/",
     "discordUrl": "",
-    "twitterUrl": "",
+    "twitterUrl": "https://x.com/miguel_rw1",
+    "instagramUrl": "https://www.instagram.com/rwema_miguel/",
     "calendarUrl": "",
     "photoUrl": "/images/profile.jpg",
     "status": "available",

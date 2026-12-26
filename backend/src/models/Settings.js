@@ -9,7 +9,7 @@ const settingsSchema = new mongoose.Schema(
     singleton: { type: String, default: 'main', unique: true }, // guarantees only one settings document
 
     // Identity
-    fullName: { type: String, default: 'Rwema Miguel' },
+    fullName: { type: String, default: 'Miguel Rwema' },
     title: { type: String, default: 'Software Engineer' },
     tagline: { type: String, default: 'Aspiring full-stack developer, focused on backend development with JavaScript.' },
     heroIntro: { type: String, default: '' },
@@ -37,6 +37,7 @@ const settingsSchema = new mongoose.Schema(
     linkedinUrl: { type: String, default: '' },
     discordUrl: { type: String, default: '' },
     twitterUrl: { type: String, default: '' },
+    instagramUrl: { type: String, default: '' },
     calendarUrl: { type: String, default: '' }, // Cal.com slug such as "username/intro-call"
     photoUrl: { type: String, default: '/images/profile.jpg' },
     resumeUrl: { type: String, default: '' }, // optional uploaded PDF; empty = generated from database
@@ -96,6 +97,11 @@ settingsSchema.statics.getSingleton = async function () {
       if (err.code === 11000) doc = await this.findOne({ singleton: 'main' }); // two requests raced
       else throw err;
     }
+  }
+  // One-time identity correction for databases seeded with the old word order.
+  if (doc && /^rwema\s+miguel$/i.test(String(doc.fullName || '').trim())) {
+    doc.fullName = 'Miguel Rwema';
+    await doc.save();
   }
   return doc;
 };

@@ -214,8 +214,9 @@ export const SETTINGS_FIELDS = [
   { name: 'githubUsername', label: 'GitHub username (optional)', type: 'text', half: true, hint: 'Only needed if it cannot be read from the URL.' },
   { name: 'githubFeaturedRepos', label: 'Featured GitHub repositories', type: 'tags', hint: 'Repository names to show first (comma separated).' },
   { name: 'linkedinUrl', label: 'LinkedIn URL', type: 'url', half: true },
-  { name: 'discordUrl', label: 'Discord URL', type: 'url', half: true },
   { name: 'twitterUrl', label: 'X / Twitter URL', type: 'url', half: true },
+  { name: 'instagramUrl', label: 'Instagram URL', type: 'url', half: true },
+  { name: 'discordUrl', label: 'Discord URL', type: 'url', half: true },
   { name: 'calendarUrl', label: 'Cal.com link', type: 'text', half: true, hint: 'Just the part after cal.com/, e.g. yourname/intro-call.' },
 
   { type: 'heading', label: 'Homepage sections' },

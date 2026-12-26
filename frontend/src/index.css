@@ -41,7 +41,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
+  scroll-padding-top: 110px;
 }
 
 body {
@@ -158,6 +158,20 @@ p {
 }
 .terminal-scan {
   animation: scan-line 9s linear infinite;
+}
+@keyframes terminal-cursor-blink {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+.terminal-cursor {
+  animation: terminal-cursor-blink 1.05s steps(1) infinite;
+}
+@keyframes terminal-line-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.terminal-line-in {
+  animation: terminal-line-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ---------------------------------------------------------------------------
@@ -539,6 +553,8 @@ p {
   .initial-loader__track-fill,
   .hero-globe-spin,
   .terminal-scan,
+  .terminal-cursor,
+  .terminal-line-in,
   .animate-bounce-y,
   .animate-ping,
   .animate-pulse,

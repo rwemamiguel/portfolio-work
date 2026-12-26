@@ -100,7 +100,7 @@ if (settingsRows.length > 0) {
   await Settings.findOneAndUpdate(
     { singleton: 'main' },
     {
-      fullName: row.full_name || 'Rwema Miguel',
+      fullName: row.full_name || 'Miguel Rwema',
       tagline: row.tagline || '',
       bio: row.bio || '',
       strengths: parseJson(row.strengths, []),

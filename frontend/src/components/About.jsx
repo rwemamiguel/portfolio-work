@@ -1,16 +1,13 @@
-import { resolveMediaUrl } from '../lib/media.js';
+import { normalizeFullName } from '../lib/brand.js';
+import { statusInfo } from './StatusBadge.jsx';
 
 /**
  * About
  *
- * Editorial profile section matching the reference: acid label, framed portrait, large
- * bio headline, real portfolio counts and the supporting strengths / focus blocks.
- * Everything is driven by Website Settings; optional blocks stay hidden when empty.
+ * Full profile section: bio, approach, engineering focus/philosophy, strengths,
+ * professional values, interests, location, status and real portfolio counts.
+ * The portrait now lives in the hero, so nothing here repeats the profile image.
  */
-function resolveImageUrl(url) {
-  return resolveMediaUrl(url) || '/images/profile.jpg';
-}
-
 function StatTile({ icon, value, label }) {
   return (
     <div className="flex items-center gap-3.5 rounded-xl border border-white/[0.07] bg-[#101114] px-4 py-3.5">
@@ -21,6 +18,18 @@ function StatTile({ icon, value, label }) {
         <p className="font-display text-2xl font-semibold leading-none tracking-tight text-white">{value}</p>
         <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-lightgrey">{label}</p>
       </div>
+    </div>
+  );
+}
+
+function InfoCard({ label, children, className = '' }) {
+  return (
+    <div className={'rounded-xl border border-white/[0.07] bg-[#101114] p-5 ' + className}>
+      <p className="mb-2.5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-acid">
+        <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />
+        {label}
+      </p>
+      {children}
     </div>
   );
 }
@@ -41,142 +50,173 @@ const StarIcon = (
   </svg>
 );
 
+const PinIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </svg>
+);
+const MailIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4" y="6" width="16" height="12" rx="1.5" />
+    <path d="M4 7l8 6 8-6" />
+  </svg>
+);
+const BriefcaseIcon = (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="7" width="18" height="13" rx="2" />
+    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18" />
+  </svg>
+);
+
 export default function About({ settings, projectCount = 0, skillCount = 0, experienceCount = 0 }) {
   const bio = settings?.bio || '';
   const approach = settings?.approach || '';
   const strengths = Array.isArray(settings?.strengths) ? settings.strengths.filter(Boolean) : [];
+  const values = Array.isArray(settings?.values) ? settings.values.filter(Boolean) : [];
   const engineeringFocus = settings?.engineeringFocus || '';
   const engineeringPhilosophy = settings?.engineeringPhilosophy || '';
   const interests = settings?.interests || '';
-  const photoUrl = resolveImageUrl(settings?.photoUrl);
   const location = settings?.location || '';
-  const fullName = settings?.fullName || '';
+  const email = settings?.email || '';
+  const title = settings?.title || '';
+  const tagline = settings?.tagline || '';
+  const fullName = normalizeFullName(settings?.fullName) || 'Miguel Rwema';
+  const status = statusInfo(settings);
+  const statusText = settings?.statusText || status.label;
 
-  // Highlight the closing words of the bio in acid lime, like the reference headline.
-  const words = bio.trim().split(/\s+/).filter(Boolean);
-  const highlightCount = words.length > 4 ? Math.min(3, Math.ceil(words.length * 0.18)) : 0;
-  const bioLead = highlightCount > 0 ? words.slice(0, words.length - highlightCount).join(' ') : bio;
-  const bioTail = highlightCount > 0 ? words.slice(words.length - highlightCount).join(' ') : '';
+  const facts = [
+    title && { icon: BriefcaseIcon, label: 'Role', value: title },
+    location && { icon: PinIcon, label: 'Location', value: location },
+    { icon: StarIcon, label: 'Availability', value: statusText },
+    email && { icon: MailIcon, label: 'Email', value: email, href: 'mailto:' + email },
+  ].filter(Boolean);
 
   return (
     <section id="about" className="relative overflow-hidden border-t border-white/[0.06]">
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
-        <div className="grid items-start gap-10 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-16">
-          {/* Profile column */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-acid">
+            <span aria-hidden="true" className="h-px w-6 bg-acid/70" />
+            About me
+          </p>
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-neutral-500">
+            {location || 'Remote'} · {status.label}
+          </span>
+        </div>
+
+        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
+          {/* Main editorial biography */}
           <div className="animate-enter">
-            <p className="mb-6 flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-acid">
-              <span aria-hidden="true" className="h-px w-6 bg-acid/70" />
-              About me
-            </p>
+            <h2 className="reveal max-w-4xl font-display text-[1.75rem] font-medium leading-[1.3] tracking-[-0.02em] text-neutral-200 sm:text-[2.15rem] lg:text-[2.35rem]">
+              I&apos;m <span className="font-semibold text-acid">{fullName}</span>
+              {title ? <span>, {title}.</span> : <span>.</span>}
+              {tagline && <span className="block text-neutral-400"> {tagline}</span>}
+            </h2>
 
-            <div className="group relative flex gap-4">
-              <span aria-hidden="true" className="w-[3px] shrink-0 rounded-full bg-gradient-to-b from-acid via-acid/50 to-transparent" />
-              <div className="relative w-full max-w-[300px]">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-white/10 bg-surface-0 shadow-soft">
-                  <img
-                    src={photoUrl}
-                    alt={fullName ? 'Portrait of ' + fullName : 'Profile photo'}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
-                    onError={function (event) {
-                      event.currentTarget.onerror = null;
-                      event.currentTarget.src = '/images/profile.jpg';
-                    }}
-                  />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" />
-                  {location && (
-                    <span className="absolute bottom-3 left-3 rounded-md border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-200 backdrop-blur">
-                      {location}
-                    </span>
-                  )}
-                </div>
-                <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-2 h-7 w-7 rounded-tr-lg border-r-2 border-t-2 border-acid/60" />
-                <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-2 h-7 w-7 rounded-bl-lg border-b-2 border-l-2 border-white/15" />
-              </div>
-            </div>
-          </div>
-
-          {/* Content column */}
-          <div className="max-w-4xl">
             {bio && (
-              <h2 className="reveal font-display text-[1.7rem] font-medium leading-[1.35] tracking-[-0.02em] text-neutral-200 sm:text-[2rem] lg:text-[2.15rem]">
-                I&apos;m <span className="font-semibold text-white">{fullName || 'a developer'}</span>, {bioLead}
-                {bioTail && <span className="text-acid"> {bioTail}</span>}
-              </h2>
+              <p className="mt-6 max-w-4xl text-base leading-8 text-lightgrey">{bio}</p>
             )}
 
             {approach && (
-              <p className="mt-6 max-w-3xl border-l-2 border-acid/40 pl-4 text-sm leading-7 text-lightgrey">
+              <p className="mt-5 max-w-4xl border-l-2 border-acid/40 pl-4 text-sm leading-7 text-neutral-300">
                 {approach}
               </p>
             )}
 
-            {/* Real portfolio counts - no invented claims */}
-            <div className="mt-9 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
               <StatTile icon={CodeIcon} value={String(Number(projectCount) || 0).padStart(2, '0')} label="Projects delivered" />
               <StatTile icon={LayersIcon} value={String(Number(experienceCount) || 0).padStart(2, '0')} label="Experience entries" />
               <StatTile icon={StarIcon} value={String(Number(skillCount) || 0).padStart(2, '0')} label="Skills & tools" />
             </div>
 
-            {strengths.length > 0 && (
-              <div className="mt-8">
-                <p className="mb-3 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">Core strengths</p>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {strengths.slice(0, 6).map(function (strength, index) {
-                    return (
-                      <div
-                        key={strength + '-' + index}
-                        className="group/strength rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/35 hover:bg-acid/[0.04]"
-                      >
-                        <div className="mb-2.5 flex items-center justify-between">
-                          <span className="font-mono text-[10px] font-medium text-acid">0{index + 1}</span>
-                          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/15 transition-colors duration-300 group-hover/strength:bg-acid" />
-                        </div>
-                        <p className="text-xs leading-6 text-neutral-200">{strength}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {(engineeringFocus || engineeringPhilosophy) && (
               <div className="mt-6 grid gap-4 lg:grid-cols-2">
                 {engineeringFocus && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#101114] p-5">
-                    <p className="mb-2.5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-acid">
-                      <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />
-                      Engineering focus
-                    </p>
+                  <InfoCard label="Engineering focus">
                     <p className="text-sm leading-7 text-lightgrey">{engineeringFocus}</p>
-                  </div>
+                  </InfoCard>
                 )}
                 {engineeringPhilosophy && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#101114] p-5">
-                    <p className="mb-2.5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-acid">
-                      <span className="h-1.5 w-1.5 rounded-full bg-acid" aria-hidden="true" />
-                      Engineering philosophy
-                    </p>
+                  <InfoCard label="Engineering philosophy">
                     <p className="whitespace-pre-line text-sm leading-7 text-lightgrey">{engineeringPhilosophy}</p>
-                  </div>
+                  </InfoCard>
                 )}
               </div>
             )}
 
-            {interests && (
-              <div className="mt-5 flex gap-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
-                <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-acid/20 bg-acid/[0.08] text-acid" aria-hidden="true">
-                  {StarIcon}
-                </span>
-                <div>
-                  <p className="mb-1.5 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">Beyond the code</p>
-                  <p className="max-w-2xl text-sm leading-7 text-lightgrey">{interests}</p>
-                </div>
+            {(interests || values.length > 0) && (
+              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                {interests && (
+                  <InfoCard label="Interests & focus areas">
+                    <p className="text-sm leading-7 text-lightgrey">{interests}</p>
+                  </InfoCard>
+                )}
+                {values.length > 0 && (
+                  <InfoCard label="Professional values">
+                    <ul className="flex flex-wrap gap-2">
+                      {values.map(function (value, index) {
+                        return (
+                          <li key={value + '-' + index} className="rounded-md border border-acid/20 bg-acid/[0.06] px-2.5 py-1.5 font-mono text-[10px] leading-5 text-neutral-200">
+                            {value}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </InfoCard>
+                )}
               </div>
             )}
           </div>
+
+          {/* Side column: quick facts + strengths */}
+          <aside className="animate-enter space-y-4" style={{ animationDelay: '100ms' }}>
+            <div className="rounded-2xl border border-white/[0.08] bg-[#101114] p-5 shadow-card">
+              <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">Quick facts</p>
+              <ul className="mt-4 space-y-3">
+                {facts.map(function (fact) {
+                  const content = (
+                    <>
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-acid/20 bg-acid/[0.07] text-acid" aria-hidden="true">
+                        {fact.icon}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[8.5px] uppercase tracking-[0.16em] text-neutral-500">{fact.label}</span>
+                        <span className="mt-0.5 block break-words text-sm text-neutral-200">{fact.value}</span>
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={fact.label}>
+                      {fact.href ? (
+                        <a href={fact.href} className="flex items-start gap-3 rounded-lg p-1 transition-colors hover:bg-white/[0.03] hover:text-acid">
+                          {content}
+                        </a>
+                      ) : (
+                        <div className="flex items-start gap-3 p-1">{content}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {strengths.length > 0 && (
+              <div className="rounded-2xl border border-white/[0.08] bg-[#101114] p-5 shadow-card">
+                <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">Core strengths</p>
+                <ul className="mt-4 space-y-2.5">
+                  {strengths.map(function (strength, index) {
+                    return (
+                      <li key={strength + '-' + index} className="flex gap-3 text-sm leading-6 text-neutral-300">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" />
+                        <span>{strength}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </aside>
         </div>
       </div>
     </section>

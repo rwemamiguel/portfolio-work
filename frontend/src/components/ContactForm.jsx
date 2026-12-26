@@ -199,7 +199,7 @@ export default function ContactForm() {
           id="cf-message"
           name="message"
           rows={5}
-          className="input resize-y"
+          className="input resize-none"
           value={form.message}
           onChange={function (e) { update('message', e.target.value); }}
           required

@@ -1,5 +1,16 @@
 import { formatMonth } from '../lib/format.js';
 
+// Experience copy should read as finished sentences/phrases: strip trailing
+// ellipses and repeated dots, then add a period when a phrase has no ending.
+function cleanPhrase(value) {
+  let text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  text = text.replace(/(?:\s*(?:\.{2,}|…+))+\s*$/g, '').trim();
+  if (!text) return '';
+  if (!/[.!?]["')\]]?$/.test(text)) text += '.';
+  return text;
+}
+
 // Work experience timeline matching the reference: date column, acid timeline rail,
 // bordered company card and narrative + achievements beside it.
 export default function Experience({ items }) {
@@ -19,6 +30,7 @@ export default function Experience({ items }) {
             const dates = formatMonth(job.startDate) + (end ? ' – ' + end : '');
             const technologies = Array.isArray(job.technologies) ? job.technologies.filter(Boolean) : [];
             const highlights = Array.isArray(job.highlights) ? job.highlights.filter(Boolean) : [];
+            const description = cleanPhrase(job.description);
             return (
               <article
                 key={job.id}
@@ -64,14 +76,14 @@ export default function Experience({ items }) {
 
                 {/* Narrative */}
                 <div className="md:pt-1">
-                  {job.description && <p className="text-sm leading-7 text-lightgrey">{job.description}</p>}
+                  {description && <p className="text-sm leading-7 text-lightgrey">{description}</p>}
                   {highlights.length > 0 && (
                     <ul className="mt-3 space-y-2">
                       {highlights.map(function (line, i) {
                         return (
                           <li key={i} className="flex gap-3 text-sm leading-6 text-neutral-300">
                             <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-acid" aria-hidden="true" />
-                            <span>{line}</span>
+                            <span>{cleanPhrase(line)}</span>
                           </li>
                         );
                       })}

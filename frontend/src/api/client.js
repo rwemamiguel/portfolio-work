@@ -2,6 +2,8 @@
 // - in development Vite forwards /api to http://localhost:4000 (see vite.config.js)
 // - in production Vercel/Netlify forward /api to your backend (see vercel.json / public/_redirects)
 // Set VITE_API_URL only when the API lives on a different origin.
+import { normalizeSettings } from '../lib/brand.js';
+
 export const API_URL = import.meta.env.VITE_API_URL || '';
 
 // Token-based CSRF protection (double-submit cookie). The server sets a readable
@@ -132,7 +134,7 @@ export const api = {
   },
 
   // ---- public reads ----
-  getSettings: function () { return request('/api/settings'); },
+  getSettings: function () { return request('/api/settings').then(normalizeSettings); },
   getProjects: resources.projects.list,
   getProject: function (slug) { return request('/api/projects/slug/' + encodeURIComponent(slug)); },
   getSkills: resources.skills.list,
@@ -145,7 +147,7 @@ export const api = {
   sendMessage: function (data) { return request('/api/messages', { method: 'POST', body: data }); },
 
   // ---- settings ----
-  updateSettings: function (data) { return request('/api/settings', { method: 'PUT', body: data }); },
+  updateSettings: function (data) { return request('/api/settings', { method: 'PUT', body: data }).then(normalizeSettings); },
 
   // ---- resources (admin CRUD) ----
   resources: resources,

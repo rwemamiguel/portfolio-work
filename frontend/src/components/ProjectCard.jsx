@@ -23,12 +23,12 @@ function GithubGlyph() {
 function ArrowIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-      <path d="M7 17L17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export default function ProjectCard({ project, spotlight = false }) {
+export default function ProjectCard({ project, scope, spotlight = false, onDetails }) {
   const {
     title,
     description,
@@ -65,9 +65,8 @@ export default function ProjectCard({ project, spotlight = false }) {
 
   const skills = Array.isArray(project.skills) ? project.skills.filter(Boolean) : [];
   const technologies = Array.isArray(project.technologies) ? project.technologies.filter(Boolean) : [];
-  const impactMetrics = Array.isArray(project.metrics) ? project.metrics.filter(function (m) { return m && (m.label || m.value); }) : [];
-  const visibleSkills = skills.slice(0, spotlight ? 5 : 3);
-  const arrowHref = liveUrl || githubUrl || '';
+  const visibleSkills = skills.slice(0, spotlight ? 4 : 3);
+  const shortDescription = String(description || '').replace(/\s+/g, ' ').trim();
 
   const imageSrc = resolveOptimizedMediaUrl(imageUrl, 800) || null;
 
@@ -88,7 +87,7 @@ export default function ProjectCard({ project, spotlight = false }) {
               className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none"
               onError={function (event) { event.currentTarget.style.display = 'none'; }}
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10" />
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center bg-grid-acid">
@@ -97,6 +96,12 @@ export default function ProjectCard({ project, spotlight = false }) {
             </span>
             <span className="mt-2.5 font-mono text-[9px] uppercase tracking-[0.22em] text-neutral-500">No preview image</span>
           </div>
+        )}
+
+        {scope && (
+          <span className="absolute left-3 top-3 rounded-md border border-white/10 bg-black/65 px-2.5 py-1 font-mono text-[8px] font-semibold uppercase tracking-[0.14em] text-acid backdrop-blur">
+            {scope}
+          </span>
         )}
 
         {featured && (
@@ -115,23 +120,7 @@ export default function ProjectCard({ project, spotlight = false }) {
         </h3>
         {role && <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-neutral-500">{role}</p>}
 
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-lightgrey">{description}</p>
-
-        {impactMetrics.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {impactMetrics.map(function (metric, index) {
-              return (
-                <div
-                  key={(metric.label || 'metric') + '-' + index}
-                  className="min-w-[6.5rem] flex-1 rounded-lg border border-white/[0.07] bg-white/[0.025] px-3 py-2"
-                >
-                  <p className="font-mono text-xs font-semibold text-white">{metric.value}</p>
-                  <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-lightgrey">{metric.label}</p>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <p className="mt-3 line-clamp-2 text-sm leading-6 text-lightgrey">{shortDescription}</p>
 
         {(visibleSkills.length > 0 || technologies.length > 0) && (
           <div className="mt-4 flex flex-wrap gap-1.5">
@@ -148,19 +137,31 @@ export default function ProjectCard({ project, spotlight = false }) {
           </div>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
-          <div className="flex min-w-0 items-center gap-1.5">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] pt-4">
+          <button
+            type="button"
+            onClick={function () { if (onDetails) onDetails(project); }}
+            className="group/details inline-flex items-center gap-2 rounded-lg border border-acid/35 bg-acid/[0.07] px-3.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-acid transition-all duration-200 hover:border-acid hover:bg-acid hover:text-black"
+            aria-label={'View full details for ' + title}
+          >
+            Details
+            <span className="transition-transform duration-200 group-hover/details:translate-x-0.5" aria-hidden="true">
+              <ArrowIcon />
+            </span>
+          </button>
+
+          <div className="flex items-center gap-1">
             {liveUrl && (
               <a
                 href={liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={'View live ' + title + ' project'}
+                title="Live project"
                 onClick={function () { trackEvent({ type: 'project_click', label: title + ' - Live demo', projectId: project.id }); }}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 font-mono text-[10px] text-neutral-300 transition-colors hover:bg-acid/10 hover:text-acid"
+                className="grid h-8 w-8 place-items-center rounded-md border border-white/10 bg-white/[0.03] text-neutral-300 transition-colors hover:border-acid/40 hover:text-acid"
               >
                 <ExternalLinkIcon />
-                <span>Live project</span>
               </a>
             )}
             {githubUrl && (
@@ -169,30 +170,14 @@ export default function ProjectCard({ project, spotlight = false }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={'View source code for ' + title}
+                title="Source code"
                 onClick={function () { trackEvent({ type: 'click', label: title + ' - Source code', projectId: project.id }); }}
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 font-mono text-[10px] text-neutral-400 transition-colors hover:bg-white/[0.06] hover:text-white"
+                className="grid h-8 w-8 place-items-center rounded-md border border-white/10 bg-white/[0.03] text-neutral-400 transition-colors hover:border-acid/40 hover:text-white"
               >
                 <GithubGlyph />
-                <span>Source</span>
               </a>
             )}
-            {!liveUrl && !githubUrl && <span className="px-1 font-mono text-[10px] text-muted">No public links</span>}
           </div>
-
-          {arrowHref && (
-            <a
-              href={arrowHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={'Open ' + title}
-              onClick={function () {
-                if (arrowHref === liveUrl) trackEvent({ type: 'project_click', label: title + ' - Arrow link', projectId: project.id });
-              }}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-acid transition-all duration-300 group-hover:border-acid/50 group-hover:bg-acid group-hover:text-black"
-            >
-              <ArrowIcon />
-            </a>
-          )}
         </div>
       </div>
     </article>

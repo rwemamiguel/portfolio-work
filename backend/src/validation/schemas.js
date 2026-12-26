@@ -142,6 +142,7 @@ export const settingsUpdateSchema = z.object({
   linkedinUrl: httpUrl.optional(),
   discordUrl: httpUrl.optional(),
   twitterUrl: httpUrl.optional(),
+  instagramUrl: httpUrl.optional(),
   calendarUrl: z.string().trim().max(200).optional(),
   photoUrl: assetUrl.optional(),
   resumeUrl: assetUrl.optional(),
