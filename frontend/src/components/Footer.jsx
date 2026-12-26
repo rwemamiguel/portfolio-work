@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { normalizeFullName } from '../lib/brand.js';
@@ -29,6 +30,7 @@ const FOOTER_LINKS = [
 
 export default function Footer({ settings, hiddenSections = [] }) {
   const fullName = normalizeFullName(settings?.fullName) || 'Miguel Rwema';
+  const watermarkRef = useRef(null);
   const githubUrl = settings?.githubUrl;
   const linkedinUrl = settings?.linkedinUrl;
   const discordUrl = settings?.discordUrl;
@@ -40,6 +42,51 @@ export default function Footer({ settings, hiddenSections = [] }) {
   const links = FOOTER_LINKS.filter(function (link) { return hiddenSections.indexOf(link.id) === -1; });
   const hasSocial = Boolean(githubUrl || linkedinUrl || discordUrl || twitterUrl || instagramUrl);
 
+  // Scale the wordmark so its text width always spans the full viewport edge to edge,
+  // regardless of the visitor's display width or the name saved in settings.
+  useLayoutEffect(function () {
+    const el = watermarkRef.current;
+    const wrap = el && el.parentElement;
+    if (!el || !wrap) return undefined;
+
+    function fitWatermark() {
+      const available = wrap.clientWidth;
+      if (!available) return;
+      const cs = window.getComputedStyle(el);
+      const size = parseFloat(cs.fontSize);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!(size > 0) || !ctx) return;
+
+      ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      if ('letterSpacing' in ctx && cs.letterSpacing && cs.letterSpacing !== 'normal') {
+        ctx.letterSpacing = cs.letterSpacing;
+      }
+      const metrics = ctx.measureText(el.textContent || '');
+      const inkLeft = -metrics.actualBoundingBoxLeft;
+      const inkWidth = metrics.actualBoundingBoxRight - inkLeft;
+      if (!(inkWidth > 0)) return;
+
+      const scale = available / inkWidth;
+      el.style.fontSize = size * scale + 'px';
+      el.style.textAlign = 'left';
+      el.style.textIndent = -inkLeft * scale + 'px';
+    }
+
+    fitWatermark();
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(fitWatermark);
+      observer.observe(wrap);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitWatermark).catch(function () {});
+    }
+    return function () {
+      if (observer) observer.disconnect();
+    };
+  }, [fullName]);
+
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -50,17 +97,17 @@ export default function Footer({ settings, hiddenSections = [] }) {
       <span className="footer-aurora footer-aurora--one" aria-hidden="true" />
       <span className="footer-aurora footer-aurora--two" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-7xl px-5 pt-14 sm:px-8 lg:px-10 lg:pt-16">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-12">
+      <div className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-11 lg:px-10 lg:pt-12">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             <Logo size={32} />
-            <p className="mt-5 max-w-sm text-sm leading-relaxed text-lightgrey">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-lightgrey">
               {settings?.tagline || 'Software engineer building reliable web applications.'}
             </p>
             {email && (
               <a
                 href={'mailto:' + email}
-                className="group mt-5 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-4 font-mono text-xs text-neutral-300 backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid/[0.07] hover:text-acid"
+                className="group mt-4 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] py-1.5 pl-1.5 pr-4 font-mono text-xs text-neutral-300 backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid/40 hover:bg-acid/[0.07] hover:text-acid"
               >
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/[0.06] text-acid transition-colors duration-300 group-hover:bg-acid group-hover:text-black">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -74,8 +121,8 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
 
           <div>
-            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
-            <ul className="space-y-3 text-sm">
+            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
+            <ul className="space-y-2.5 text-sm">
               {links.map(function (link) {
                 return (
                   <li key={link.id}>
@@ -98,7 +145,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
 
           <div>
-            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
+            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
             <div className="flex flex-wrap items-center gap-2">
               {githubUrl && (
                 <SocialLink href={githubUrl} label="GitHub" trackType="github_click">
@@ -152,7 +199,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
               onClick={scrollToTop}
               aria-label="Back to top"
               title="Back to top"
-              className="group mt-7 inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-acid backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
+              className="group mt-5 inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-acid backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
             >
               <svg
                 width="13"
@@ -171,7 +218,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-6 font-mono text-[10.5px] text-neutral-500">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-5 font-mono text-[10.5px] text-neutral-500">
           <div className="flex flex-wrap items-center gap-3">
             <p>&copy; {year} {fullName}. All rights reserved.</p>
             <Link
@@ -193,8 +240,8 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
       </div>
 
-      <div className="pointer-events-none relative select-none overflow-hidden px-2 pb-20 sm:pb-16 lg:pb-12" aria-hidden="true">
-        <p className="footer-watermark">{fullName}</p>
+      <div className="pointer-events-none relative w-full select-none overflow-hidden pb-20 sm:pb-14 lg:pb-10" aria-hidden="true">
+        <p ref={watermarkRef} className="footer-watermark">{fullName}</p>
       </div>
     </footer>
   );

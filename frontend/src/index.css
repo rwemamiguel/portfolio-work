@@ -503,7 +503,7 @@ p {
   margin: 0;
   padding: 0.06em 0 0.2em;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
-  font-size: clamp(2rem, 15vw, 12rem);
+  font-size: 16.1vw;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.06em;
