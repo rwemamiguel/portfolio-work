@@ -97,8 +97,8 @@ export default function Footer({ settings, hiddenSections = [] }) {
       <span className="footer-aurora footer-aurora--one" aria-hidden="true" />
       <span className="footer-aurora footer-aurora--two" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-11 lg:px-10 lg:pt-12">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="relative mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-9 lg:px-10 lg:pt-10">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             <Logo size={32} />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-lightgrey">
@@ -121,8 +121,8 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
 
           <div>
-            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
-            <ul className="space-y-2.5 text-sm">
+            <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Navigate</p>
+            <ul className="space-y-2 text-sm">
               {links.map(function (link) {
                 return (
                   <li key={link.id}>
@@ -145,7 +145,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
 
           <div>
-            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
+            <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.26em] text-acid">Elsewhere</p>
             <div className="flex flex-wrap items-center gap-2">
               {githubUrl && (
                 <SocialLink href={githubUrl} label="GitHub" trackType="github_click">
@@ -199,7 +199,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
               onClick={scrollToTop}
               aria-label="Back to top"
               title="Back to top"
-              className="group mt-5 inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-acid backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
+              className="group mt-4 inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/[0.06] px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-acid backdrop-blur transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:border-acid hover:bg-acid hover:text-black hover:shadow-[0_14px_28px_-14px_rgba(198,244,50,0.65)]"
             >
               <svg
                 width="13"
@@ -218,7 +218,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-5 font-mono text-[10.5px] text-neutral-500">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-4 font-mono text-[10.5px] text-neutral-500">
           <div className="flex flex-wrap items-center gap-3">
             <p>&copy; {year} {fullName}. All rights reserved.</p>
             <Link
@@ -240,7 +240,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
       </div>
 
-      <div className="pointer-events-none relative w-full select-none overflow-hidden pb-20 sm:pb-14 lg:pb-10" aria-hidden="true">
+      <div className="pointer-events-none relative w-full select-none overflow-hidden pb-[4.25rem] sm:pb-14 lg:pb-10" aria-hidden="true">
         <p ref={watermarkRef} className="footer-watermark">{fullName}</p>
       </div>
     </footer>
