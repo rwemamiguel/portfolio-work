@@ -247,10 +247,10 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-10">
-        <div className="grid items-center gap-8 py-8 sm:py-10 lg:min-h-[calc(100dvh-92px)] lg:grid-cols-[1.04fr_0.96fr] lg:gap-8 lg:py-8 xl:gap-12">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8 lg:px-12 xl:px-16">
+        <div className="grid grid-cols-1 items-center gap-8 pb-8 pt-2 sm:gap-10 sm:pb-10 sm:pt-3 lg:min-h-[calc(100dvh-68px)] lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-12 lg:pb-8 lg:pt-1.5 xl:gap-20 xl:pb-10 xl:pt-2">
           {/* Left: intro */}
-          <div className="relative max-w-2xl animate-enter xl:pl-10">
+          <div className="relative max-w-2xl animate-enter lg:pl-1 lg:pr-4 xl:pl-6 xl:pr-8">
             <p className="mb-4 font-mono text-xs text-acid sm:text-[13px]">
               <span className="text-neutral-500">&lt;</span> Hello, I&apos;m <span className="text-neutral-500">/&gt;</span>
             </p>
@@ -311,7 +311,7 @@ export default function Hero({ settings, projectCount, experienceCount, skills, 
           </div>
 
           {/* Right: portrait blended with the wireframe globe + live terminal */}
-          <div className="relative mx-auto w-full max-w-[540px] animate-enter lg:ml-auto" style={{ animationDelay: '140ms' }}>
+          <div className="relative mx-auto w-full max-w-[500px] animate-enter lg:ml-auto lg:mr-0 xl:max-w-[520px]" style={{ animationDelay: '140ms' }}>
             <div className="relative flex min-h-[410px] flex-col items-center justify-center sm:min-h-[500px] lg:min-h-[520px]">
               {/* Globe behind the portrait */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">

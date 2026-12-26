@@ -26,13 +26,13 @@ const PRESETS = [
 ];
 
 const CHART_COLORS = {
-  pageviews: '#FFFFFF',
-  events: '#A1A1AA',
-  uniqueVisitors: '#D4D4D8',
-  sessions: '#71717A',
-  contactSubmits: '#E4E4E7',
-  resumeDownloads: '#FFFFFF',
-  bookings: '#A1A1AA',
+  pageviews: '#C6F432',
+  events: '#A3D11B',
+  uniqueVisitors: '#FFFFFF',
+  sessions: '#A1A1AA',
+  contactSubmits: '#C6F432',
+  resumeDownloads: '#38BDF8',
+  bookings: '#84CC16',
 };
 
 function presetRange(days) {
@@ -90,9 +90,9 @@ function RankList({ items, empty }) {
 const CHART_TOOLTIP = {
   contentStyle: {
     fontSize: 12,
-    border: '1px solid #3F3F46',
+    border: '1px solid rgba(255,255,255,0.12)',
     borderRadius: 14,
-    backgroundColor: '#18181B',
+    backgroundColor: '#111216',
     padding: '10px 12px',
     boxShadow: '0 18px 40px -18px rgba(0, 0, 0, 0.95)',
   },
@@ -218,7 +218,7 @@ export default function AnalyticsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { applyPreset(option); }}
-                className={'rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
+                className={'rounded-full border px-3 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-acid bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.45)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -237,7 +237,7 @@ export default function AnalyticsPanel() {
       )}
 
       {/* Realtime presence (not affected by the date range) */}
-      <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="relative overflow-hidden rounded-2xl border border-teal/20 bg-gradient-to-br from-mint-soft to-surface-1 p-5 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
           <p className="relative flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
@@ -311,7 +311,7 @@ export default function AnalyticsPanel() {
           </Card>
 
           {/* Time series charts */}
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Card title="Traffic over time" caption={'Daily totals · ' + timezone}>
               {!hasSeries ? (
                 <p className="font-mono text-xs text-lightgrey">No days in this range.</p>
@@ -367,7 +367,7 @@ export default function AnalyticsPanel() {
           </div>
 
           {/* Breakdowns */}
-          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
             <Card title="Top pages">
               <RankList items={summary.topPages} empty="No page views in this range yet." />
             </Card>

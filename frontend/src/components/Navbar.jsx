@@ -7,7 +7,8 @@ import { resolveMediaUrl } from '../lib/media.js';
 import { trackEvent } from '../lib/track.js';
 
 // Same-page section anchors. Each one is dropped when its section is hidden (empty or
-// switched off in Website Settings).
+// switched off in Website Settings). The Blog item always routes to the full /blog page
+// so writing stays reachable even when there are no published previews yet.
 const SECTION_LINKS = [
   { label: 'Home', id: 'hero' },
   { label: 'About', id: 'about' },
@@ -15,7 +16,17 @@ const SECTION_LINKS = [
   { label: 'Projects', id: 'projects' },
   { label: 'Experience', id: 'experience' },
   { label: 'Testimonials', id: 'testimonials' },
-  { label: 'Blog', id: 'blog' },
+  { label: 'Contact', id: 'contact' },
+];
+
+const NAV_ITEMS = [
+  { label: 'Home', id: 'hero' },
+  { label: 'About', id: 'about' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'Experience', id: 'experience' },
+  { label: 'Testimonials', id: 'testimonials' },
+  { label: 'Blog', to: '/blog', page: true },
   { label: 'Contact', id: 'contact' },
 ];
 
@@ -27,7 +38,7 @@ function resumeHref(resumeUrl) {
  * Sticky glass top navigation.
  * - Restyled floating header with an active-section highlight (Projects stays lit
  *   for the whole projects viewport).
- * - Only sections that are actually on the page are listed.
+ * - Only sections that are actually on the page are listed; Blog always links to /blog.
  * - Resume opens the uploaded PDF or the generated one from /api/resume.
  * - Right CTA opens the booking flow when a calendar is configured, or scrolls to Contact.
  * - Mobile: hamburger toggles a drop-down list of the same links.
@@ -53,7 +64,9 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
 
   function closeMenu() { setMenuOpen(false); }
 
-  const links = SECTION_LINKS.filter(function (link) { return link.id === 'hero' || hiddenSections.indexOf(link.id) === -1; });
+  const links = NAV_ITEMS.filter(function (link) {
+    return link.to || link.id === 'hero' || hiddenSections.indexOf(link.id) === -1;
+  });
   const docsHref = resumeHref(resumeUrl);
   const linkHref = function (id) { return onHome ? '#' + id : '/#' + id; };
   const hasCalendar = Boolean(calendarUrl && String(calendarUrl).trim());
@@ -64,7 +77,7 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
   }
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 lg:px-8">
+    <header className="sticky top-0 z-50 px-3 pt-2 sm:px-5 lg:px-8">
       <nav
         className={
           'relative mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 transition-all duration-300 sm:px-4 ' +
@@ -74,13 +87,25 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
         }
         aria-label="Primary"
       >
-        <Link to="/" onClick={closeMenu} aria-label="Miguel Rwema — home" className="shrink-0 rounded-xl px-1 py-1 transition-transform duration-300 hover:scale-[1.015]">
+        <Link to="/" onClick={closeMenu} aria-label="Miguel Rwema - home" className="shrink-0 rounded-xl px-1 py-1 transition-transform duration-300 hover:scale-[1.015]">
           <Logo size={32} />
         </Link>
 
         {/* Desktop links */}
         <div className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {links.map(function (link) {
+            if (link.to) {
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={closeMenu}
+                  className="relative rounded-lg border border-transparent px-2.5 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-300 transition-all duration-200 hover:bg-white/[0.05] hover:text-white xl:px-3"
+                >
+                  {link.label}
+                </Link>
+              );
+            }
             const isActive = onHome && activeSection === link.id;
             return (
               <a
@@ -153,6 +178,20 @@ export default function Navbar({ calendarUrl, resumeUrl, activeSection, hiddenSe
       >
         <ul className="flex flex-col gap-1 px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em]">
           {links.map(function (link) {
+            if (link.to) {
+              return (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    onClick={closeMenu}
+                    className="flex items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-neutral-300 transition-colors hover:bg-white/[0.05] hover:text-white"
+                  >
+                    {link.label}
+                    <span aria-hidden="true" className="text-acid">&#8599;</span>
+                  </Link>
+                </li>
+              );
+            }
             const isActive = onHome && activeSection === link.id;
             return (
               <li key={link.id}>

@@ -75,7 +75,7 @@ export default function LivePanel() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="relative overflow-hidden rounded-2xl border border-teal/15 bg-gradient-to-br from-mint-soft/90 to-surface-1 p-5 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal/10 blur-2xl" />
           <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-teal-deep">
@@ -112,7 +112,7 @@ export default function LivePanel() {
 
       {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">Analytics unavailable: {error}</p>}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card title="Being viewed right now">
           <RankList items={pages} empty={connected ? 'Nobody is on the public site at the moment.' : 'Waiting for the live connection...'} />
         </Card>
@@ -139,7 +139,7 @@ export default function LivePanel() {
       {!summary && !error && <LiveSummarySkeleton />}
 
       {summary && (
-        <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <Card title={'Page views, last ' + series.length + ' days'}>
             {series.length === 0 ? (
               <p className="font-mono text-xs text-lightgrey">No days in this range.</p>

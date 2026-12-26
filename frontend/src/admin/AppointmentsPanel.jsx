@@ -288,7 +288,7 @@ export default function AppointmentsPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setView(option.value); }}
-                className={'rounded-full px-4 py-2 font-mono text-xs transition-all duration-200 ' + (active ? 'bg-white text-black shadow-[0_8px_16px_-12px_rgba(17,94,89,0.9)]' : 'text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
+                className={'rounded-full px-4 py-2 font-mono text-xs transition-all duration-200 ' + (active ? 'bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.35)]' : 'text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -302,7 +302,7 @@ export default function AppointmentsPanel() {
 
       {/* List filters */}
       {view === 'list' && (
-        <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
           <div>
             <label className="label" htmlFor="appt-scope">When</label>
             <select id="appt-scope" className="input-sm" value={scope} onChange={function (e) { setScope(e.target.value); }}>
@@ -357,7 +357,7 @@ export default function AppointmentsPanel() {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         {/* Main: list or calendar */}
         <div className="min-w-0">
           {view === 'list' ? (
@@ -460,64 +460,68 @@ export default function AppointmentsPanel() {
           ) : (
             <div className="overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
               {calError && <p role="alert" className="border-b border-error/20 bg-error/5 px-4 py-3 font-mono text-xs text-error">{calError}</p>}
-              <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
-                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
-                  return <div key={day} className="px-2 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
-                })}
-              </div>
-              <div className="grid grid-cols-7">
-                {gridDays.map(function (day, dayIndex) {
-                  const key = format(day, 'yyyy-MM-dd');
-                  const dayItems = byDay[key] || [];
-                  const inMonth = isSameMonth(day, monthDate);
-                  const today = format(new Date(), 'yyyy-MM-dd') === key;
-                  const lastCol = dayIndex % 7 === 6;
-                  return (
-                    <div
-                      key={key}
-                      className={
-                        'min-h-[112px] border-b border-secondgrey/60 p-1.5 ' +
-                        (lastCol ? '' : 'border-r ') +
-                        (inMonth ? 'bg-surface-1' : 'bg-surface-0/60')
-                      }
-                    >
-                      <div className="mb-1 flex items-center justify-between">
-                        <span
+              <div className="overflow-x-auto">
+                <div className="min-w-[620px]">
+                  <div className="grid grid-cols-7 border-b border-secondgrey/70 bg-mint-soft/40">
+                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (day) {
+                      return <div key={day} className="px-2 py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-lightgrey">{day}</div>;
+                    })}
+                  </div>
+                  <div className="grid grid-cols-7">
+                    {gridDays.map(function (day, dayIndex) {
+                      const key = format(day, 'yyyy-MM-dd');
+                      const dayItems = byDay[key] || [];
+                      const inMonth = isSameMonth(day, monthDate);
+                      const today = format(new Date(), 'yyyy-MM-dd') === key;
+                      const lastCol = dayIndex % 7 === 6;
+                      return (
+                        <div
+                          key={key}
                           className={
-                            'grid h-6 w-6 place-items-center rounded-full font-mono text-[11px] ' +
-                            (today ? 'bg-white text-black' : inMonth ? 'text-whitish' : 'text-muted')
+                            'min-h-[112px] border-b border-secondgrey/60 p-1.5 ' +
+                            (lastCol ? '' : 'border-r ') +
+                            (inMonth ? 'bg-surface-1' : 'bg-surface-0/60')
                           }
                         >
-                          {format(day, 'd')}
-                        </span>
-                        {dayItems.length > 0 && <span className="font-mono text-[9px] text-lightgrey">{dayItems.length}</span>}
-                      </div>
-                      <div className="space-y-1">
-                        {dayItems.slice(0, 4).map(function (item) {
-                          const active = selected && selected.id === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              title={(item.attendeeName || 'Appointment') + ' · ' + (STATUS_META[item.status] || {}).label}
-                              onClick={function () { openAppointment(item); }}
+                          <div className="mb-1 flex items-center justify-between">
+                            <span
                               className={
-                                'block w-full truncate rounded-md border px-1.5 py-0.5 text-left font-mono text-[10px] transition-colors ' +
-                                (CHIP_META[item.status] || CHIP_META.scheduled) +
-                                (active ? ' ring-1 ring-teal' : '')
+                                'grid h-6 w-6 place-items-center rounded-full font-mono text-[11px] ' +
+                                (today ? 'bg-white text-black' : inMonth ? 'text-whitish' : 'text-muted')
                               }
                             >
-                              {inZone(item.startTime, BROWSER_TZ, 'HH:mm')} {item.attendeeName || item.eventTitle || 'Booking'}
-                            </button>
-                          );
-                        })}
-                        {dayItems.length > 4 && (
-                          <p className="px-1 font-mono text-[9px] text-lightgrey">+{dayItems.length - 4} more</p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+                              {format(day, 'd')}
+                            </span>
+                            {dayItems.length > 0 && <span className="font-mono text-[9px] text-lightgrey">{dayItems.length}</span>}
+                          </div>
+                          <div className="space-y-1">
+                            {dayItems.slice(0, 4).map(function (item) {
+                              const active = selected && selected.id === item.id;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  title={(item.attendeeName || 'Appointment') + ' · ' + (STATUS_META[item.status] || {}).label}
+                                  onClick={function () { openAppointment(item); }}
+                                  className={
+                                    'block w-full truncate rounded-md border px-1.5 py-0.5 text-left font-mono text-[10px] transition-colors ' +
+                                    (CHIP_META[item.status] || CHIP_META.scheduled) +
+                                    (active ? ' ring-1 ring-teal' : '')
+                                  }
+                                >
+                                  {inZone(item.startTime, BROWSER_TZ, 'HH:mm')} {item.attendeeName || item.eventTitle || 'Booking'}
+                                </button>
+                              );
+                            })}
+                            {dayItems.length > 4 && (
+                              <p className="px-1 font-mono text-[9px] text-lightgrey">+{dayItems.length - 4} more</p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
           )}

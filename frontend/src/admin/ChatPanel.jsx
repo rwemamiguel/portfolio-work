@@ -220,7 +220,7 @@ export default function ChatPanel() {
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex gap-1 rounded-full border border-secondgrey/80 bg-surface-1 p-1 shadow-card" role="group" aria-label="Filter conversations">
           {STATUS_FILTERS.map(function (option) {
             const active = statusFilter === option.value;
@@ -230,7 +230,7 @@ export default function ChatPanel() {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setStatusFilter(option.value); }}
-                className={'rounded-full px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'text-lightgrey hover:bg-mint-soft hover:text-whitish')}
+                className={'rounded-full px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.45)]' : 'text-lightgrey hover:bg-mint-soft hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -256,8 +256,8 @@ export default function ChatPanel() {
             : 'No conversations match these filters.'}
         </p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <div className="max-h-[65vh] overflow-y-auto rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="max-h-[38vh] overflow-y-auto rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur lg:max-h-[65vh]">
             {visible.map(function (session) {
               const last = (session.messages || [])[(session.messages || []).length - 1];
               const active = session.id === selectedId;
@@ -284,7 +284,7 @@ export default function ChatPanel() {
             })}
           </div>
 
-          <div className="flex h-[65vh] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
+          <div className="flex h-[60vh] min-h-[380px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur lg:h-[65vh] lg:min-h-[420px]">
             {!selected ? (
               <div className="m-auto max-w-xs px-6 text-center">
                 <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-teal/15 bg-mint-soft text-teal-deep">
@@ -341,7 +341,7 @@ export default function ChatPanel() {
                         <div className="max-w-[80%]">
                           <p
                             className={
-                              'whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 text-whitish shadow-[0_8px_20px_-18px_rgba(36,50,71,0.4)] ' +
+                              'whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-6 text-whitish shadow-[0_8px_20px_-18px_rgba(0,0,0,0.35)] ' +
                               (mine ? 'rounded-2xl rounded-br-md border border-teal/20 bg-mint-soft' : 'rounded-2xl rounded-bl-md border border-secondgrey/80 bg-surface-1')
                             }
                           >

@@ -46,14 +46,14 @@ export function initCalEmbed() {
 
   window.Cal('init', { origin: 'https://cal.com' });
 
-  // Matches the site's fixed light teal identity - never Cal's dark theme.
+  // Matches the site's fixed dark + acid-lime identity.
   window.Cal('ui', {
-    theme: 'light',
+    theme: 'dark',
     cssVarsPerTheme: {
-      light: { 'cal-brand': '#0D9488' },
-      dark: { 'cal-brand': '#0D9488' },
+      light: { 'cal-brand': '#C6F432' },
+      dark: { 'cal-brand': '#C6F432' },
     },
-    styles: { branding: { brandColor: '#0D9488' } },
+    styles: { branding: { brandColor: '#C6F432' } },
     hideEventTypeDetails: false,
     layout: 'month_view',
   });

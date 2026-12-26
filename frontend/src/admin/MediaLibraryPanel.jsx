@@ -146,7 +146,7 @@ export default function MediaLibraryPanel({ settings }) {
     <div className="animate-enter space-y-4">
       {/* Upload */}
       <form onSubmit={upload} className="flex flex-wrap items-end gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:p-5">
-        <div className="min-w-[240px] flex-1">
+        <div className="min-w-0 flex-1 basis-56 sm:min-w-[240px]">
           <label className="label" htmlFor="media-upload">Upload image</label>
           <input
             id="media-upload"
@@ -179,7 +179,7 @@ export default function MediaLibraryPanel({ settings }) {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setTypeFilter(option.value); }}
-                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
+                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-acid bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.45)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
@@ -192,7 +192,7 @@ export default function MediaLibraryPanel({ settings }) {
           placeholder="Search by file name, public id or folder..."
           value={queryInput}
           onChange={function (e) { setQueryInput(e.target.value); }}
-          className="input-sm min-w-[200px] flex-1"
+          className="input-sm min-w-0 flex-1 basis-48"
         />
         <span className="chip font-mono">
           {result ? result.total + (result.total === 1 ? ' file' : ' files') : '...'}
@@ -221,7 +221,7 @@ export default function MediaLibraryPanel({ settings }) {
           )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map(function (item) {
             const isImage = item.type !== 'resume';
             const activeResume = item.type === 'resume' && settings && settings.resumeUrl && settings.resumeUrl === item.url;

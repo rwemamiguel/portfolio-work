@@ -205,7 +205,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
     }
     if (field.type === 'checkboxes') {
       return (
-        <div className="grid gap-2.5 rounded-2xl border border-secondgrey/70 bg-surface-0/45 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2.5 rounded-2xl border border-secondgrey/70 bg-surface-0/45 p-4 sm:grid-cols-2 lg:grid-cols-3">
           {(field.options || []).map(function (option) {
             const key = optionValue(option);
             return (
@@ -351,7 +351,7 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
                 onClick={function () { set(on ? value.filter(function (id) { return id !== skill.id; }) : value.concat([skill.id])); }}
                 className={
                   'rounded-full border px-3 py-1.5 font-mono text-xs transition-all duration-200 ' +
-                  (on ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-secondgrey bg-surface-1 text-lightgrey hover:border-teal/40 hover:text-teal-deep')
+                  (on ? 'border-acid bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.45)]' : 'border-secondgrey bg-surface-1 text-lightgrey hover:border-teal/40 hover:text-teal-deep')
                 }
               >
                 {skill.name}
@@ -377,8 +377,8 @@ export default function FieldForm({ fields, initial, lookups = {}, onSubmit, onC
   }
 
   return (
-    <form onSubmit={submit} className="animate-enter rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-6 shadow-card backdrop-blur">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} className="animate-enter rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:p-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {fields.map(function (field, index) {
           if (field.type !== 'heading' && field.hideWhen && field.hideWhen(values)) return null;
 

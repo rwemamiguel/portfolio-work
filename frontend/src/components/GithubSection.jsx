@@ -39,7 +39,7 @@ export default function GithubSection({ github }) {
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
         <SectionHeader label="Open source" title="On GitHub" />
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="reveal overflow-hidden rounded-xl border border-white/[0.08] bg-[#101114] shadow-card">
             {data.repos.map(function (repo) {
               return (

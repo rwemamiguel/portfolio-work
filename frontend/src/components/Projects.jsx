@@ -149,7 +149,7 @@ function ProjectDetailsModal({ project, scope, onClose }) {
             )}
 
             {metrics.length > 0 && (
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {metrics.map(function (metric, index) {
                   return (
                     <div key={(metric.label || 'metric') + '-' + index} className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-4 py-3">
@@ -162,7 +162,7 @@ function ProjectDetailsModal({ project, scope, onClose }) {
             )}
 
             {(project.problemStatement || project.technicalSolution || project.architecture) && (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {project.problemStatement && (
                   <DetailBlock label="Problem">
                     <p className="text-sm leading-7 text-lightgrey">{project.problemStatement}</p>
@@ -185,7 +185,7 @@ function ProjectDetailsModal({ project, scope, onClose }) {
 
             {keyFeatures.length > 0 && (
               <DetailBlock label="Key features">
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {keyFeatures.map(function (feature, index) {
                     return (
                       <li key={index} className="flex gap-2.5 text-sm leading-6 text-neutral-300">

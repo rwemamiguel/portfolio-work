@@ -1,5 +1,5 @@
-// The portfolio uses one fixed identity: dark mode with an acid-lime accent.
-// The admin dashboard uses its own scoped navy + indigo tokens in src/index.css (.admin-ui).
+// The portfolio and the admin dashboard share one fixed identity: dark mode
+// with an acid-lime accent and near-black surfaces.
 export const BRAND = Object.freeze({
   primary: '#C6F432',
   deep: '#A3D11B',

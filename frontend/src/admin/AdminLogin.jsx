@@ -62,7 +62,7 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-sm animate-enter">
         <div className="mb-7 flex justify-center">
           <span className="grid h-16 w-16 place-items-center rounded-3xl border border-teal/15 bg-surface-1 shadow-soft">
-            <Logo showWordmark={false} size={38} accentClass="text-[#818CF8]" />
+            <Logo showWordmark={false} size={38} accentClass="text-[#C6F432]" />
           </span>
         </div>
         <form onSubmit={handleSubmit} className="panel relative overflow-hidden p-8 shadow-soft">

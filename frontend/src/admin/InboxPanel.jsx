@@ -250,7 +250,7 @@ export default function InboxPanel({ onChange }) {
   return (
     <div className="animate-enter space-y-4">
       {/* Filters */}
-      <div className="grid gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-secondgrey/80 bg-surface-1/95 p-4 shadow-card backdrop-blur sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <label className="label" htmlFor="inbox-search">Search</label>
           <input
@@ -282,7 +282,7 @@ export default function InboxPanel({ onChange }) {
 
       {error && <p role="alert" className="rounded-xl border border-error/25 bg-error/5 px-4 py-3 font-mono text-xs text-error">{error}</p>}
 
-      <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
         {/* List */}
         <div className="flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-secondgrey/80 bg-surface-1/95 shadow-card backdrop-blur">
           <div className="flex items-center justify-between border-b border-secondgrey/70 px-4 py-3.5">
@@ -294,7 +294,7 @@ export default function InboxPanel({ onChange }) {
             )}
           </div>
 
-          <div className="max-h-[70vh] flex-1 overflow-y-auto">
+          <div className="max-h-[42vh] flex-1 overflow-y-auto lg:max-h-[70vh]">
             {loading && items.length === 0 ? (
               <InboxListSkeleton rows={5} />
             ) : items.length === 0 ? (
@@ -391,7 +391,7 @@ export default function InboxPanel({ onChange }) {
                 {selected.message}
               </div>
 
-              <dl className="mt-4 grid gap-x-6 gap-y-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/40 p-4 font-mono text-[11px] sm:grid-cols-2">
+              <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 rounded-xl border border-secondgrey/70 bg-surface-0/40 p-4 font-mono text-[11px] sm:grid-cols-2">
                 {selected.pageUrl && (
                   <div><dt className="text-lightgrey">Sent from</dt><dd className="mt-0.5 break-all text-whitish">{selected.pageUrl}</dd></div>
                 )}

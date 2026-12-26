@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // rgb(var(--name) / <alpha-value>) lets Tailwind build /10, /40 ... opacity variants from a variable.
-// Public site: near-black + acid lime. Admin: deep navy-black + indigo (legacy teal/mint aliases).
+// Public site and admin dashboard share one palette: near-black surfaces + acid lime (#C6F432).
 const channel = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {
@@ -23,14 +23,15 @@ export default {
           dim: '#A3D11B',
           ink: '#0A0C07',
         },
-        // Legacy accent aliases -> admin indigo / blue.
+        // Legacy accent aliases used by older dashboard panels -> acid lime.
         teal: {
-          DEFAULT: '#5B5BF6',
-          deep: '#A5B4FC',
+          DEFAULT: '#C6F432',
+          deep: '#D4FF4D',
         },
+        // Legacy tinted surface aliases -> near-black with a subtle acid tint.
         mint: {
-          DEFAULT: '#23263D',
-          soft: '#171A2C',
+          DEFAULT: '#1C2015',
+          soft: '#14170D',
         },
         orange: channel('c-orange'),
         'orange-deep': channel('c-orange-deep'),

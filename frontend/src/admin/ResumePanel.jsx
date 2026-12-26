@@ -119,7 +119,7 @@ export default function ResumePanel({ settings, onSettingsChange }) {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-lightgrey">
           The generated resume is always available at <span className="rounded-md bg-surface-0 px-1.5 py-0.5 font-mono text-xs text-teal-deep">GET /api/resume</span>. It is built from:
         </p>
-        <ul className="mt-4 grid gap-2.5 text-sm text-lightgrey sm:grid-cols-2">
+        <ul className="mt-4 grid grid-cols-1 gap-2.5 text-sm text-lightgrey sm:grid-cols-2">
           {['Full name, title, tagline and contact line', 'Profile bio', 'Experience entries with highlights', 'Up to four featured projects', 'Skills grouped by category', 'Interests'].map(function (line) {
             return (
               <li key={line} className="flex items-start gap-2.5">

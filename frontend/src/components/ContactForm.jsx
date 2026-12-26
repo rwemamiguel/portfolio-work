@@ -151,7 +151,7 @@ export default function ContactForm() {
         Send a message
       </span>
 
-      <div className="relative mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="relative mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="cf-name">Name</label>
           <input

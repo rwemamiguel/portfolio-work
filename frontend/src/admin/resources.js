@@ -179,7 +179,7 @@ export const RESOURCES = {
 };
 
 // The Settings screen is one big form instead of a list. The palette is fixed
-// (White + Teal + Mint, light only) so there are no theme fields here.
+// (near-black + acid lime, dark only) so there are no theme fields here.
 export const SETTINGS_FIELDS = [
   { type: 'heading', label: 'Live status' },
   {

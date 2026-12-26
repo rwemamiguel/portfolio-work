@@ -105,7 +105,7 @@ export default function About({ settings, projectCount = 0, skillCount = 0, expe
           </span>
         </div>
 
-        <div className="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
+        <div className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-12">
           {/* Main editorial biography */}
           <div className="animate-enter">
             <h2 className="reveal max-w-4xl font-display text-[1.75rem] font-medium leading-[1.3] tracking-[-0.02em] text-neutral-200 sm:text-[2.15rem] lg:text-[2.35rem]">
@@ -124,14 +124,14 @@ export default function About({ settings, projectCount = 0, skillCount = 0, expe
               </p>
             )}
 
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <StatTile icon={CodeIcon} value={String(Number(projectCount) || 0).padStart(2, '0')} label="Projects delivered" />
               <StatTile icon={LayersIcon} value={String(Number(experienceCount) || 0).padStart(2, '0')} label="Experience entries" />
               <StatTile icon={StarIcon} value={String(Number(skillCount) || 0).padStart(2, '0')} label="Skills & tools" />
             </div>
 
             {(engineeringFocus || engineeringPhilosophy) && (
-              <div className="mt-6 grid gap-4 lg:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {engineeringFocus && (
                   <InfoCard label="Engineering focus">
                     <p className="text-sm leading-7 text-lightgrey">{engineeringFocus}</p>
@@ -146,7 +146,7 @@ export default function About({ settings, projectCount = 0, skillCount = 0, expe
             )}
 
             {(interests || values.length > 0) && (
-              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {interests && (
                   <InfoCard label="Interests & focus areas">
                     <p className="text-sm leading-7 text-lightgrey">{interests}</p>

@@ -95,7 +95,7 @@ export default function BlogIndex() {
           {activeTag === 'All' ? 'No articles published yet.' : 'No articles use the ' + activeTag + ' tag yet.'}
         </p>
       ) : (
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
           {visible.map(function (post) { return <PostCard key={post.id} post={post} />; })}
         </div>
       )}

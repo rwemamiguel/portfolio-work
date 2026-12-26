@@ -34,7 +34,7 @@ export default function Experience({ items }) {
             return (
               <article
                 key={job.id}
-                className="reveal grid gap-4 md:grid-cols-[128px_28px_minmax(0,280px)_minmax(0,1fr)] md:gap-x-5"
+                className="reveal grid grid-cols-1 gap-4 md:grid-cols-[128px_28px_minmax(0,280px)_minmax(0,1fr)] md:gap-x-5"
               >
                 {/* Date */}
                 <div className="md:pt-5">

@@ -8,7 +8,7 @@ import { OverviewSkeleton } from '../components/Skeleton.jsx';
 
 function IconTile({ children, tint = 'indigo' }) {
   const color = {
-    indigo: 'border-[#5B5BF6]/25 bg-[#5B5BF6]/[0.12] text-[#A5B4FC]',
+    indigo: 'border-[#C6F432]/25 bg-[#C6F432]/[0.12] text-[#C6F432]',
     orange: 'border-amber-400/25 bg-amber-400/[0.1] text-amber-300',
     blue: 'border-sky-400/25 bg-sky-400/[0.1] text-sky-300',
     green: 'border-lime-400/25 bg-lime-400/[0.1] text-lime-300',
@@ -29,11 +29,11 @@ function StatCard({ label, value, note, chip, chipTone = 'green', tint, icon, go
       className={
         'dash-anim dash-card group relative overflow-hidden rounded-xl border p-4 text-left sm:p-5 ' +
         (highlight
-          ? 'border-[#5B5BF6]/40 bg-[#131528]'
-          : 'border-white/[0.07] bg-[#0F1119]')
+          ? 'border-[#C6F432]/40 bg-[#14170D]'
+          : 'border-white/[0.07] bg-[#111216]')
       }
     >
-      <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#5B5BF6]/[0.12] blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+      <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#C6F432]/[0.12] blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       <div className="relative flex items-center justify-between gap-3">
         <p className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-lightgrey">{label}</p>
         <span className="flex h-5 w-5 shrink-0 items-center justify-center gap-[2px] text-neutral-500" aria-hidden="true">
@@ -66,7 +66,7 @@ function StatCard({ label, value, note, chip, chipTone = 'green', tint, icon, go
         {note && <span className="font-mono text-[9.5px] text-neutral-500">{note}</span>}
       </div>
 
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#5B5BF6] via-[#818CF8]/60 to-transparent" />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#C6F432] via-[#C6F432]/60 to-transparent" />
     </button>
   );
 }
@@ -76,7 +76,7 @@ function AttentionPill({ label, value, go, tone, onNavigate }) {
     amber: 'border-amber-400/30 bg-amber-400/[0.08] text-amber-200',
     blue: 'border-sky-400/30 bg-sky-400/[0.08] text-sky-200',
     green: 'border-lime-400/30 bg-lime-400/[0.08] text-lime-200',
-    indigo: 'border-[#5B5BF6]/30 bg-[#5B5BF6]/[0.1] text-[#C7D2FE]',
+    indigo: 'border-[#C6F432]/30 bg-[#C6F432]/[0.1] text-[#C6F432]',
   }[tone];
   return (
     <button
@@ -243,7 +243,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
   const boardExperience = data.experience.slice(0, 3);
 
   const timeline = data.experience.slice(0, 5);
-  const barColors = ['#5B5BF6', '#F59E0B', '#38BDF8', '#84CC16'];
+  const barColors = ['#C6F432', '#F59E0B', '#38BDF8', '#84CC16'];
 
   return (
     <div className="space-y-5">
@@ -282,9 +282,9 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
       </div>
 
       {/* Timeline + performance */}
-      <div className="grid gap-4 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         {/* Experience timeline */}
-        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '180ms' }}>
+        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '180ms' }}>
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Experience timeline</p>
@@ -293,7 +293,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
             <button
               type="button"
               onClick={function () { onNavigate('experience'); }}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A5B4FC] transition-colors hover:text-white"
+              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C6F432] transition-colors hover:text-white"
             >
               View all
             </button>
@@ -303,7 +303,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
             <button
               type="button"
               onClick={function () { onNavigate('experience'); }}
-              className="w-full rounded-xl border border-dashed border-white/12 px-4 py-10 text-left font-mono text-[10px] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white"
+              className="w-full rounded-xl border border-dashed border-white/12 px-4 py-10 text-left font-mono text-[10px] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white"
             >
               + Add your first work experience
             </button>
@@ -326,7 +326,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                         <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color, boxShadow: '0 0 0 4px ' + color + '22' }} />
                         <span className="h-px flex-1 bg-white/[0.08]" />
                       </span>
-                      <span className="mt-3 block rounded-xl border border-white/[0.08] bg-[#131622] px-3.5 py-3 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#5B5BF6]/45">
+                      <span className="mt-3 block rounded-xl border border-white/[0.08] bg-[#17191D] px-3.5 py-3 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-[#C6F432]/45">
                         <span className="flex items-start justify-between gap-2">
                           <span className="line-clamp-1 text-xs font-semibold text-white">{job.role}</span>
                           {job.current && <span className="shrink-0 rounded bg-lime-400/15 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.08em] text-lime-300">Now</span>}
@@ -342,13 +342,13 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
         </div>
 
         {/* Skills performance */}
-        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '220ms' }}>
+        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '220ms' }}>
           <div className="mb-4 flex items-center justify-between gap-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Skills performance</p>
             <button
               type="button"
               onClick={function () { onNavigate('skills'); }}
-              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A5B4FC] transition-colors hover:text-white"
+              className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C6F432] transition-colors hover:text-white"
             >
               Manage
             </button>
@@ -366,7 +366,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
             <button
               type="button"
               onClick={function () { onNavigate('skills'); }}
-              className="mt-5 w-full rounded-xl border border-dashed border-white/12 px-4 py-8 text-left font-mono text-[10px] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white"
+              className="mt-5 w-full rounded-xl border border-dashed border-white/12 px-4 py-8 text-left font-mono text-[10px] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white"
             >
               + Add skills to see the breakdown
             </button>
@@ -400,7 +400,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
       </div>
 
       {/* Content board (4-column kanban snapshot) */}
-      <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '260ms' }}>
+      <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '260ms' }}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Content board</p>
@@ -409,22 +409,22 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lightgrey">Click a card to manage it</span>
         </div>
 
-        <div className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-4">
           {/* Projects column */}
-          <div className="rounded-xl border border-white/[0.06] bg-[#0B0D14] p-3">
+          <div className="rounded-xl border border-white/[0.06] bg-[#0D0E11] p-3">
             <div className="mb-3 flex items-center justify-between gap-2 px-1">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-200">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#818CF8]" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C6F432]" aria-hidden="true" />
                 Projects
-                <span className="rounded-md bg-[#5B5BF6]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#C7D2FE]">{data.projects.length}</span>
+                <span className="rounded-md bg-[#C6F432]/15 px-1.5 py-0.5 text-[9px] font-semibold text-[#C6F432]">{data.projects.length}</span>
               </p>
-              <button type="button" onClick={function () { onNavigate('projects'); }} aria-label="Manage projects" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white">
+              <button type="button" onClick={function () { onNavigate('projects'); }} aria-label="Manage projects" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white">
                 +
               </button>
             </div>
             <div className="space-y-2">
               {boardProjects.length === 0 && (
-                <button type="button" onClick={function () { onNavigate('projects'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#5B5BF6]/45 hover:text-white">
+                <button type="button" onClick={function () { onNavigate('projects'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#C6F432]/45 hover:text-white">
                   + Add your first project
                 </button>
               )}
@@ -434,7 +434,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                     key={project.id}
                     type="button"
                     onClick={function () { onNavigate('projects'); }}
-                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#121521] px-3.5 py-3 text-left"
+                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#17191D] px-3.5 py-3 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 text-xs font-semibold leading-snug text-white">{project.title}</p>
@@ -452,20 +452,20 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
           </div>
 
           {/* Blog column */}
-          <div className="rounded-xl border border-white/[0.06] bg-[#0B0D14] p-3">
+          <div className="rounded-xl border border-white/[0.06] bg-[#0D0E11] p-3">
             <div className="mb-3 flex items-center justify-between gap-2 px-1">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true" />
                 Blog
                 <span className="rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-200">{published} live</span>
               </p>
-              <button type="button" onClick={function () { onNavigate('posts'); }} aria-label="Manage blog posts" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white">
+              <button type="button" onClick={function () { onNavigate('posts'); }} aria-label="Manage blog posts" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white">
                 +
               </button>
             </div>
             <div className="space-y-2">
               {boardPosts.length === 0 && (
-                <button type="button" onClick={function () { onNavigate('posts'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#5B5BF6]/45 hover:text-white">
+                <button type="button" onClick={function () { onNavigate('posts'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#C6F432]/45 hover:text-white">
                   + Write a blog post
                 </button>
               )}
@@ -475,7 +475,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                     key={post.id}
                     type="button"
                     onClick={function () { onNavigate('posts'); }}
-                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#121521] px-3.5 py-3 text-left"
+                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#17191D] px-3.5 py-3 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 text-xs font-semibold leading-snug text-white">{post.title}</p>
@@ -495,20 +495,20 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
           </div>
 
           {/* Skills column */}
-          <div className="rounded-xl border border-white/[0.06] bg-[#0B0D14] p-3">
+          <div className="rounded-xl border border-white/[0.06] bg-[#0D0E11] p-3">
             <div className="mb-3 flex items-center justify-between gap-2 px-1">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
                 Skills
                 <span className="rounded-md bg-sky-400/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-200">{data.skills.length}</span>
               </p>
-              <button type="button" onClick={function () { onNavigate('skills'); }} aria-label="Manage skills" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white">
+              <button type="button" onClick={function () { onNavigate('skills'); }} aria-label="Manage skills" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white">
                 +
               </button>
             </div>
             <div className="space-y-2">
               {boardSkills.length === 0 && (
-                <button type="button" onClick={function () { onNavigate('skills'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#5B5BF6]/45 hover:text-white">
+                <button type="button" onClick={function () { onNavigate('skills'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#C6F432]/45 hover:text-white">
                   + List your skills
                 </button>
               )}
@@ -519,7 +519,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                     key={skill.id}
                     type="button"
                     onClick={function () { onNavigate('skills'); }}
-                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#121521] px-3.5 py-3 text-left"
+                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#17191D] px-3.5 py-3 text-left"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-xs font-semibold text-white">{skill.name}</p>
@@ -528,7 +528,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                     {skill.category && <p className="mt-1 truncate font-mono text-[9px] uppercase tracking-[0.08em] text-neutral-500">{skill.category}</p>}
                     <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="dash-bar-x h-full rounded-full bg-gradient-to-r from-[#5B5BF6] to-[#818CF8]"
+                        className="dash-bar-x h-full rounded-full bg-gradient-to-r from-[#C6F432] to-[#C6F432]"
                         style={{ width: pct + '%', animationDelay: (index * 70) + 'ms' }}
                       />
                     </div>
@@ -539,20 +539,20 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
           </div>
 
           {/* Experience column */}
-          <div className="rounded-xl border border-white/[0.06] bg-[#0B0D14] p-3">
+          <div className="rounded-xl border border-white/[0.06] bg-[#0D0E11] p-3">
             <div className="mb-3 flex items-center justify-between gap-2 px-1">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-lime-400" aria-hidden="true" />
                 Experience
                 <span className="rounded-md bg-lime-400/15 px-1.5 py-0.5 text-[9px] font-semibold text-lime-200">{data.experience.length}</span>
               </p>
-              <button type="button" onClick={function () { onNavigate('experience'); }} aria-label="Manage experience" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#5B5BF6]/45 hover:text-white">
+              <button type="button" onClick={function () { onNavigate('experience'); }} aria-label="Manage experience" className="grid h-6 w-6 place-items-center rounded-md border border-white/[0.08] text-lightgrey transition-colors hover:border-[#C6F432]/45 hover:text-white">
                 +
               </button>
             </div>
             <div className="space-y-2">
               {boardExperience.length === 0 && (
-                <button type="button" onClick={function () { onNavigate('experience'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#5B5BF6]/45 hover:text-white">
+                <button type="button" onClick={function () { onNavigate('experience'); }} className="w-full rounded-lg border border-dashed border-white/12 px-3 py-4 text-left font-mono text-[10px] text-lightgrey hover:border-[#C6F432]/45 hover:text-white">
                   + Add work experience
                 </button>
               )}
@@ -564,7 +564,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                     key={job.id}
                     type="button"
                     onClick={function () { onNavigate('experience'); }}
-                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#121521] px-3.5 py-3 text-left"
+                    className="dash-card group w-full rounded-lg border border-white/[0.07] bg-[#17191D] px-3.5 py-3 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 text-xs font-semibold leading-snug text-white">{job.role}</p>
@@ -583,20 +583,20 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* Setup checklist */}
-        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '300ms' }}>
+        <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '300ms' }}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Setup checklist</p>
               <h2 className="mt-1.5 font-display text-lg font-semibold tracking-tight text-white">Finish your portfolio</h2>
             </div>
-            <p className="font-mono text-[11px] text-[#A5B4FC]">{doneCount} / {checklist.length} done</p>
+            <p className="font-mono text-[11px] text-[#C6F432]">{doneCount} / {checklist.length} done</p>
           </div>
           <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-            <div className="dash-bar-x h-full rounded-full bg-gradient-to-r from-[#5B5BF6] to-[#818CF8] transition-all duration-500" style={{ width: donePct + '%' }} />
+            <div className="dash-bar-x h-full rounded-full bg-gradient-to-r from-[#C6F432] to-[#C6F432] transition-all duration-500" style={{ width: donePct + '%' }} />
           </div>
-          <div className="grid gap-1 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
             {checklist.map(function (item) {
               return (
                 <button
@@ -605,7 +605,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
                   onClick={function () { onNavigate(item.go); }}
                   className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-white/[0.04]"
                 >
-                  <span className={'grid h-5 w-5 shrink-0 place-items-center rounded-md border text-[10px] transition-colors ' + (item.done ? 'border-[#5B5BF6] bg-[#5B5BF6] text-white' : 'border-white/15 bg-white/[0.03] text-transparent')}>
+                  <span className={'grid h-5 w-5 shrink-0 place-items-center rounded-md border text-[10px] transition-colors ' + (item.done ? 'border-[#C6F432] bg-[#C6F432] text-black' : 'border-white/15 bg-white/[0.03] text-transparent')}>
                     &#10003;
                   </span>
                   <span className={item.done ? 'text-neutral-500 line-through' : 'text-whitish group-hover:text-white'}>{item.text}</span>
@@ -617,19 +617,19 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
 
         <div className="space-y-4">
           {data.upcoming.length > 0 && (
-            <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '340ms' }}>
+            <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '340ms' }}>
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Next appointments</p>
                   <h2 className="mt-1.5 font-display text-lg font-semibold tracking-tight text-white">Timeline</h2>
                 </div>
-                <button type="button" onClick={function () { onNavigate('appointments'); }} className="font-mono text-[10px] text-[#A5B4FC] hover:text-white hover:underline">View all</button>
+                <button type="button" onClick={function () { onNavigate('appointments'); }} className="font-mono text-[10px] text-[#C6F432] hover:text-white hover:underline">View all</button>
               </div>
               <ul className="relative space-y-3 border-l border-white/[0.08] pl-4">
                 {data.upcoming.slice(0, 3).map(function (appointment) {
                   return (
                     <li key={appointment.id} className="relative rounded-lg border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-sm">
-                      <span aria-hidden="true" className="absolute -left-[1.22rem] top-4 h-2 w-2 rounded-full border-2 border-[#0F1119] bg-[#818CF8]" />
+                      <span aria-hidden="true" className="absolute -left-[1.22rem] top-4 h-2 w-2 rounded-full border-2 border-[#111216] bg-[#C6F432]" />
                       <p className="truncate font-medium text-white">{appointment.eventTitle || 'Appointment'}</p>
                       <p className="mt-0.5 truncate font-mono text-[10px] text-lightgrey">
                         {new Date(appointment.startTime).toLocaleString()} · {appointment.attendeeName || appointment.attendeeEmail}
@@ -641,7 +641,7 @@ export default function OverviewPanel({ onNavigate, settings: settingsProp }) {
             </div>
           )}
 
-          <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#0F1119] p-5 sm:p-6" style={{ animationDelay: '380ms' }}>
+          <div className="dash-anim rounded-xl border border-white/[0.07] bg-[#111216] p-5 sm:p-6" style={{ animationDelay: '380ms' }}>
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-lightgrey">Resume</p>
             <p className="mt-3 text-sm font-medium text-white">{source}</p>
             <p className="mt-1 font-mono text-[10px] text-lightgrey">Public link: /api/resume</p>

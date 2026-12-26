@@ -46,7 +46,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
 
   return (
     <footer className="relative border-t border-white/[0.07] bg-[#0A0B0E]/90 backdrop-blur">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-10">
+      <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] lg:px-10">
         <div>
           <Logo size={30} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-lightgrey">

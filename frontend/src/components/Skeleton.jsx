@@ -18,7 +18,7 @@ export function SkeletonText({ lines = 3, className = '' }) {
 
 export function BlogGridSkeleton({ count = 4 }) {
   return (
-    <div role="status" aria-live="polite" aria-label="Loading articles" className="mt-10 grid gap-6 sm:grid-cols-2">
+    <div role="status" aria-live="polite" aria-label="Loading articles" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
       <span className="sr-only">Loading articles...</span>
       {Array.from({ length: count }).map(function (_, index) {
         return (
@@ -151,7 +151,7 @@ export function InboxListSkeleton({ rows = 5 }) {
 
 export function ConversationsSkeleton() {
   return (
-    <div role="status" aria-live="polite" aria-label="Loading conversations" className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div role="status" aria-live="polite" aria-label="Loading conversations" className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
       <span className="sr-only">Loading conversations...</span>
       <div aria-hidden="true" className="panel overflow-hidden">
         {Array.from({ length: 5 }).map(function (_, index) {
@@ -221,7 +221,7 @@ export function TableSkeleton({ rows = 6 }) {
 
 export function MediaGridSkeleton({ count = 6 }) {
   return (
-    <div role="status" aria-live="polite" aria-label="Loading media" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div role="status" aria-live="polite" aria-label="Loading media" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <span className="sr-only">Loading media...</span>
       {Array.from({ length: count }).map(function (_, index) {
         return (
@@ -278,7 +278,7 @@ export function OverviewSkeleton() {
     <div role="status" aria-live="polite" aria-label="Loading overview" className="space-y-8">
       <span className="sr-only">Loading overview...</span>
       <div aria-hidden="true" className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Array.from({ length: 3 }).map(function (_, index) {
             return (
               <div key={index} className="panel space-y-3 p-5">
@@ -289,7 +289,7 @@ export function OverviewSkeleton() {
             );
           })}
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {Array.from({ length: 2 }).map(function (_, index) {
             return (
               <div key={index} className="panel space-y-4 p-5">
@@ -312,7 +312,7 @@ export function OverviewSkeleton() {
         })}
       </div>
 
-      <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div aria-hidden="true" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="panel space-y-4 p-6">
           <div className="flex items-center justify-between">
             <Skeleton className="skeleton-pill h-5 w-32" />
@@ -362,7 +362,7 @@ export function AnalyticsSkeleton() {
           </div>
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {Array.from({ length: 2 }).map(function (_, index) {
             return (
               <div key={index} className="panel space-y-4 p-5">
@@ -380,7 +380,7 @@ export function AnalyticsSkeleton() {
           })}
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map(function (_, index) {
             return (
               <div key={index} className="panel space-y-4 p-5">
@@ -400,7 +400,7 @@ export function HomeSkeleton() {
     <div role="status" aria-live="polite" aria-label="Loading portfolio" className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
       <span className="sr-only">Loading portfolio...</span>
       <div aria-hidden="true">
-        <div className="grid items-center gap-12 py-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div className="grid grid-cols-1 items-center gap-12 py-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div className="space-y-5">
             <Skeleton className="skeleton-pill h-8 w-48" />
             <div className="space-y-3 pt-3">
@@ -456,7 +456,7 @@ export function HomeSkeleton() {
         <div className="space-y-5 border-t border-secondgrey/70 py-16">
           <Skeleton className="skeleton-pill h-6 w-40" />
           <Skeleton className="h-10 w-64 rounded-2xl" />
-          <div className="grid gap-6 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 pt-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map(function (_, index) {
               return (
                 <div key={index} className="overflow-hidden rounded-3xl border border-secondgrey/70 bg-surface-1/80 shadow-card">
@@ -505,7 +505,7 @@ export function CalendarSkeleton() {
 
 export function LiveSummarySkeleton() {
   return (
-    <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[1.3fr_1fr_1fr]">
+    <div aria-hidden="true" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <div className="panel space-y-4 p-5">
         <Skeleton className="h-3 w-40" />
         <div className="flex h-24 items-end gap-1.5">

@@ -153,14 +153,14 @@ export default function NotificationsPanel({ onNavigate }) {
                 type="button"
                 aria-pressed={active}
                 onClick={function () { setStatusFilter(option.value); }}
-                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-white bg-white text-black shadow-[0_8px_16px_-12px_rgba(13,148,136,0.9)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
+                className={'rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition-all duration-200 ' + (active ? 'border-acid bg-acid text-black shadow-[0_8px_16px_-12px_rgba(198,244,50,0.45)]' : 'border-transparent bg-transparent text-lightgrey hover:bg-white/[0.06] hover:text-whitish')}
               >
                 {option.label}
               </button>
             );
           })}
         </div>
-        <div className="min-w-[180px]">
+        <div className="min-w-0 flex-1 sm:min-w-[180px] sm:flex-none">
           <label className="sr-only" htmlFor="notification-type">Notification type</label>
           <select id="notification-type" className="input-sm" value={typeFilter} onChange={function (e) { setTypeFilter(e.target.value); }}>
             {TYPES.map(function (type) { return <option key={type.value} value={type.value}>{type.label}</option>; })}
@@ -206,7 +206,7 @@ export default function NotificationsPanel({ onNavigate }) {
           {items.map(function (item) {
             return (
               <div key={item.id} className={'flex flex-wrap items-start gap-3 border-b border-secondgrey/70 px-4 py-4 transition-colors last:border-b-0 sm:px-5 ' + (item.read ? 'bg-surface-1 hover:bg-mint-soft/25' : 'bg-mint-soft/55 hover:bg-mint-soft/70')}>
-                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal shadow-[0_0_0_4px_rgba(13,148,136,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
+                <span className={'mt-2 h-2 w-2 shrink-0 rounded-full ' + (item.read ? 'bg-secondgrey' : 'bg-teal shadow-[0_0_0_4px_rgba(198,244,50,0.12)]')} aria-label={item.read ? 'Read' : 'Unread'} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={'badge ' + (TYPE_CLASS[item.type] || 'border-secondgrey bg-surface-0 text-lightgrey')}>

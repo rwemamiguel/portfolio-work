@@ -137,7 +137,7 @@ export default function ResourceManager({ config }) {
                   <p className="truncate text-sm font-medium text-whitish">{config.rowTitle(item)}</p>
                   <p className="mt-0.5 truncate font-mono text-[11px] text-lightgrey">{config.rowSubtitle(item)}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px]">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
                   {config.reorderable && (
                     <span className="mr-1 flex gap-1">
                       <button type="button" title="Move up" aria-label="Move up" disabled={searching || index === 0} onClick={function () { move(index, -1); }} className="grid h-7 w-7 place-items-center rounded-lg border border-secondgrey/80 bg-surface-1 text-lightgrey transition-colors hover:border-teal/40 hover:text-teal-deep disabled:opacity-25">&uarr;</button>

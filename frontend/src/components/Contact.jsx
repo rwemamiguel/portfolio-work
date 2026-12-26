@@ -139,7 +139,7 @@ export default function Contact({ settings }) {
     <section id="contact" className="relative overflow-hidden border-t border-white/[0.06]">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-acid/[0.07] blur-[120px]" />
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
           {/* Left: intro + unified contact details box */}
           <div className="animate-enter">
             <p className="mb-6 flex items-center gap-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.24em] text-acid">
@@ -157,7 +157,7 @@ export default function Contact({ settings }) {
                 <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-acid/[0.08] blur-3xl" />
                 <p className="relative font-mono text-[9px] uppercase tracking-[0.24em] text-acid">Contact details</p>
 
-                <div className="relative mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="relative mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className={infoTileClass}>
                     <span className={iconTileClass}><EmailIcon /></span>
                     <span className="min-w-0 flex-1">
