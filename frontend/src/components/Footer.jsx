@@ -68,22 +68,36 @@ export default function Footer({ settings, hiddenSections = [] }) {
       if (!(inkWidth > 0)) return;
 
       const scale = available / inkWidth;
-      el.style.fontSize = size * scale + 'px';
-      el.style.textAlign = 'left';
-      el.style.textIndent = -inkLeft * scale + 'px';
+      const fittedSize = size * scale;
+      const indent = -inkLeft * scale;
+      if (el.style.fontSize !== fittedSize + 'px') el.style.fontSize = fittedSize + 'px';
+      if (el.style.textAlign !== 'left') el.style.textAlign = 'left';
+      if (el.style.textIndent !== indent + 'px') el.style.textIndent = indent + 'px';
     }
 
     fitWatermark();
     let observer;
+    let probe;
+    let frame = 0;
+    function scheduleFit() {
+      if (!frame) frame = window.requestAnimationFrame(function () { frame = 0; fitWatermark(); });
+    }
     if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(fitWatermark);
-      observer.observe(wrap);
+      // Observe a width-only probe and defer fitting out of the observer callback to avoid resize loops.
+      probe = document.createElement('span');
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:1px;visibility:hidden;pointer-events:none;';
+      wrap.appendChild(probe);
+      observer = new ResizeObserver(scheduleFit);
+      observer.observe(probe);
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fitWatermark).catch(function () {});
     }
     return function () {
       if (observer) observer.disconnect();
+      if (probe) probe.remove();
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, [fullName]);
 
@@ -218,7 +232,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-4 font-mono text-[10.5px] text-neutral-500">
+        <div data-footer-bottom className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] py-4 font-mono text-[10.5px] text-neutral-500">
           <div className="flex flex-wrap items-center gap-3">
             <p>&copy; {year} {fullName}. All rights reserved.</p>
             <Link
@@ -240,7 +254,7 @@ export default function Footer({ settings, hiddenSections = [] }) {
         </div>
       </div>
 
-      <div className="pointer-events-none relative w-full select-none overflow-hidden pb-[4.25rem] sm:pb-14 lg:pb-10" aria-hidden="true">
+      <div className="pointer-events-none relative w-full select-none overflow-hidden" aria-hidden="true">
         <p ref={watermarkRef} className="footer-watermark">{fullName}</p>
       </div>
     </footer>

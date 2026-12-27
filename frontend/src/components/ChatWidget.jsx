@@ -26,6 +26,7 @@ export default function ChatWidget() {
   const hidden = pathname.startsWith('/admin');
 
   const [open, setOpen] = useState(false);
+  const [compactLauncher, setCompactLauncher] = useState(false);
   const [online, setOnline] = useState(null); // null = still checking with the server
   const [started, setStarted] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -40,6 +41,7 @@ export default function ChatWidget() {
   const openRef = useRef(false);
   const startedRef = useRef(false);
   const closedRef = useRef(false);
+  const widgetRef = useRef(null);
   const listRef = useRef(null);
   const launcherRef = useRef(null);
 
@@ -111,6 +113,59 @@ export default function ChatWidget() {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, open, started]);
 
+  // When the footer approaches, lift the launcher above its bottom bar and wordmark,
+  // collapsing it to an icon so it covers neither the footer content nor the wordmark.
+  useEffect(function () {
+    const widget = widgetRef.current;
+    if (hidden || !widget) return undefined;
+
+    let frame = 0;
+    let compactNow = false;
+
+    function update() {
+      frame = 0;
+      const watermark = document.querySelector('.footer-watermark');
+      const bottomBar = document.querySelector('[data-footer-bottom]');
+      const viewport = window.innerHeight || document.documentElement.clientHeight;
+      let lift = 0;
+      const anchor = bottomBar || watermark;
+      if (anchor) {
+        const rect = anchor.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < viewport) {
+          lift = Math.max(0, Math.ceil(viewport - rect.top + 12 - 20));
+        }
+      }
+      // An open 460px chat panel plus the launcher must still fit above the viewport bottom.
+      if (open) lift = Math.min(lift, Math.max(0, viewport - 526 - 20));
+      widget.style.bottom = lift > 0 ? 20 + lift + 'px' : '';
+      const nextCompact = lift > 0;
+      if (nextCompact !== compactNow) {
+        compactNow = nextCompact;
+        setCompactLauncher(nextCompact);
+      }
+    }
+
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const footer = document.querySelector('.site-footer');
+    let observer;
+    if (footer && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(schedule);
+      observer.observe(footer);
+    }
+    return function () {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (observer) observer.disconnect();
+    };
+  }, [hidden, pathname, open]);
+
   // Escape closes the chat panel and returns keyboard focus to the launcher.
   useEffect(function () {
     if (!open) return undefined;
@@ -173,7 +228,7 @@ export default function ChatWidget() {
   const placeholder = closed ? 'Conversation archived' : online === false ? 'Chat is offline' : 'Type a message...';
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3">
+    <div ref={widgetRef} className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-3">
       {open && (
         <div
           id="live-chat-dialog"
@@ -321,13 +376,16 @@ export default function ChatWidget() {
         aria-label={open ? 'Close chat' : 'Open live chat'}
         aria-expanded={open}
         aria-controls="live-chat-dialog"
-        className="group relative flex items-center gap-2.5 rounded-full border border-acid/60 bg-acid px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.7)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D] hover:shadow-glow"
+        className={
+          'group relative flex items-center justify-center rounded-full border border-acid/60 bg-acid font-mono text-xs font-medium uppercase tracking-wider text-black shadow-[0_16px_34px_-18px_rgba(198,244,50,0.7)] transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:bg-[#D4FF4D] hover:shadow-glow ' +
+          (compactLauncher ? 'p-3' : 'gap-2.5 px-4 py-3')
+        }
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform duration-300 group-hover:scale-110">
           <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.6-.8L3 20l1.1-4.6A8.4 8.4 0 1 1 21 11.5z" />
         </svg>
-        <span>{online ? 'Chat' : 'Message'}</span>
-        {online === true && <span className="h-2 w-2 rounded-full bg-black" aria-hidden="true" />}
+        {!compactLauncher && <span>{online ? 'Chat' : 'Message'}</span>}
+        {!compactLauncher && online === true && <span className="h-2 w-2 rounded-full bg-black" aria-hidden="true" />}
         {unread > 0 && (
           <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-black px-1 text-[10px] text-white shadow-card ring-2 ring-white">
             {unread}

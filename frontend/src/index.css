@@ -501,7 +501,7 @@ p {
 }
 .footer-watermark {
   margin: 0;
-  padding: 0 0 0.2em;
+  padding: 0;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-size: 16.1vw;
   font-weight: 700;
